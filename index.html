@@ -100,7 +100,7 @@ function save(){
  if(!supabaseClient){setSyncStatus("Sem conexão com o banco · alterações salvas apenas neste celular", "#ffd27a");return}
  const snapshot=JSON.parse(JSON.stringify(state));
  syncQueue=syncQueue.then(async()=>{
-   const {error}=await supabaseClient.from("app_state").upsert({id:"principal",data:snapshot,updated_at:new Date().toISOString()},{onConflict:"id"});
+   const {error}=await supabaseClient.from("app_state").upsert({id:"principal",data:snapshot,updated_at:new Date().toISOString()});
    if(error) throw error;
    setSyncStatus("Sincronizado · alterações compartilhadas", "#a9f0c8");
  }).catch(err=>{console.error("Falha ao sincronizar:",err);setSyncStatus("Falha na sincronização · confira sua internet", "#ffd27a")});
