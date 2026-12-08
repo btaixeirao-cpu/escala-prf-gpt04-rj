@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escala PRF — GPT 04 RJ</title>
+<style>
+:root{--navy:#10243a;--blue:#173e60;--gold:#f2c94c;--red:#d94b4b;--bg:#f3f6fa;--ink:#172536;--muted:#64748b;--line:#dce4ed;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:linear-gradient(120deg,var(--navy),var(--blue));color:white;padding:22px max(18px,calc((100% - 1250px)/2));}
+.brand{display:flex;align-items:center;gap:12px}.shield{width:58px;height:70px;object-fit:contain;display:block;flex:0 0 auto;filter:drop-shadow(0 2px 3px #0005)}
+h1{font-size:22px;margin:0}header p{margin:3px 0 0;color:#c8d7e5}
+main{max-width:1250px;margin:20px auto;padding:0 16px}.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:16px}.tab{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 14px;border-radius:10px;white-space:nowrap;cursor:pointer;font-weight:650}.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.panel{display:none}.panel.active{display:block}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #10243a08}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 9px}label{display:block;font-weight:650;color:#405268;margin:7px 0 4px}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:white;color:var(--ink);font:inherit}input[type=checkbox]{width:auto}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--blue);color:white;font-weight:700;cursor:pointer}button.secondary{background:#e8eef5;color:var(--navy)}button.danger{background:#b93838}button.good{background:var(--green)}button:disabled{opacity:.45;cursor:not-allowed}
+.small{font-size:12px;color:var(--muted)}.metric{padding:13px;border-radius:11px;background:#f5f8fb;border:1px solid var(--line)}.metric strong{display:block;font-size:22px;color:var(--navy)}.metric span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:#52657a;background:#f7f9fc}.tablewrap{overflow:auto}
+.day{border:1px solid var(--line);border-radius:10px;padding:8px;min-height:100px;background:white}.day.weekend{background:#fff5c9}.day.holiday{background:#ffe1e1;border-color:#efb0b0}.day.muted{opacity:.35}.dayhead{display:flex;justify-content:space-between;font-weight:800}.day small{display:block;color:#5d6c7b}.assignment{font-size:11px;background:#e9f0f7;padding:3px 5px;border-radius:5px;margin-top:4px;display:block}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.dow{text-align:center;font-weight:800;color:#64748b;padding:5px}
+.pill{display:inline-block;padding:3px 7px;border-radius:20px;background:#edf2f7;font-size:11px;font-weight:700}.pill.red{background:#ffe1e1;color:#a52b2b}.pill.gold{background:#fff0b3;color:#765500}
+.operator{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.operator:last-child{border:0}
+.notice{background:#fff8df;border:1px solid #f0d98b;padding:11px;border-radius:10px;color:#614d12}.success{background:#e8f7ef;border:1px solid #b5e3c9;color:#176443;padding:10px;border-radius:9px}.alert-item{padding:11px;border:1px solid var(--line);border-left:4px solid #d69b21;border-radius:10px;margin:8px 0;background:#fffdf6}.alert-item.critical{border-left-color:#c53b3b;background:#fff7f7}.alert-item.ok{border-left-color:#16845b;background:#f5fcf8}.rankbar{height:7px;background:#e8eef5;border-radius:9px;overflow:hidden;min-width:75px}.rankbar span{display:block;height:100%;background:var(--green)}.pro-metric{background:linear-gradient(145deg,#fff,#f4f7fb)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:7px 9px;font-size:12px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#0b1728a8;z-index:50;padding:16px;align-items:center;justify-content:center}.modal-backdrop.open{display:flex}.modal{background:white;border-radius:16px;width:min(560px,100%);max-height:90vh;overflow:auto;padding:18px;box-shadow:0 20px 60px #0004}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.operator-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:12px 0}.operator-check{display:flex;align-items:center;gap:9px;border:1px solid var(--line);padding:10px;border-radius:9px;margin:0}.operator-check input{width:auto}.operator-check.unavailable{opacity:.5;background:#f5f6f8}.modal-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:650px){header{padding:18px}h1{font-size:19px}.calendar{gap:3px}.day{padding:5px;min-height:85px}.assignment{font-size:9px;padding:2px}.dayhead{font-size:12px}.dow{font-size:11px}td,th{padding:7px 5px}}
+</style></head>
+<body>
+<header><div class="brand"><img class="shield" src="https://upload.wikimedia.org/wikipedia/commons/1/1b/PRF_new.png" alt="Brasão da Polícia Rodoviária Federal"><div><h1>ESCALA PRF · GPT 04 RJ</h1><p>Planejamento anual, plantões e banco de horas</p><p id="syncStatus" style="font-size:12px;color:#d7e8f5;margin-top:5px">Conectando ao banco compartilhado…</p></div></div></header>
+<main>
+<div class="tabs">
+<button class="tab active" data-tab="painel">Painel</button><button class="tab" data-tab="calendario">Calendário</button><button class="tab" data-tab="operadores">Operadores e férias</button><button class="tab" data-tab="banco">Banco de horas</button><button class="tab" data-tab="ranking">Ranking</button><button class="tab" data-tab="disponibilidade">Disponibilidade</button><button class="tab" data-tab="individual">Minha área</button><button class="tab" data-tab="whatsapp">WhatsApp e alertas</button><button class="tab" data-tab="config">Regras e dados</button>
+</div>
+<section id="painel" class="panel active">
+<div class="card"><div class="row between"><div><h2>Planejamento anual</h2><div class="small">Prévia editável · ano-base 2027</div></div><div class="actions"><button id="generate">Gerar / recalcular prévia</button><button class="secondary" id="export">Exportar backup</button><button class="secondary" id="openScreen">Modo telão</button></div></div><div class="notice" style="margin-top:12px">A escala gerada é uma sugestão inicial. Confira férias, feriados e regras operacionais antes de publicar.</div></div>
+<div class="grid" id="metrics"></div>
+<div class="grid" id="proMetrics"></div>
+<div class="card"><div class="row between"><h2>Alertas inteligentes</h2><button class="secondary" id="enableNotifications">Ativar notificações</button></div><div id="smartAlerts"></div><p class="small">Os alertas são calculados ao abrir/atualizar o aplicativo. Notificações do navegador dependem de permissão e de o app estar aberto.</p></div>
+<div class="card"><h2>Próximos plantões</h2><div class="tablewrap"><table><thead><tr><th>Data</th><th>Dia</th><th>Operadores</th><th>Horário</th><th>Ação</th></tr></thead><tbody id="upcoming"></tbody></table></div></div>
+<div class="card"><h2>Resumo das regras</h2><div class="grid"><div class="metric"><strong>3+</strong><span>operadores por plantão</span></div><div class="metric"><strong>2</strong><span>plantões por operador/semana (máximo)</span></div><div class="metric"><strong>3</strong><span>plantões do grupo/semana (máximo)</span></div><div class="metric"><strong>16 h</strong><span>por plantão</span></div></div></div>
+</section>
+<section id="calendario" class="panel">
+<div class="card"><div class="row between"><h2>Calendário anual</h2><div class="row"><button class="secondary" id="prevMonth">‹</button><select id="monthSelect" style="width:auto"></select><select id="yearSelect" style="width:auto"></select><button class="secondary" id="nextMonth">›</button></div></div><div class="row small" style="margin:8px 0 12px"><span class="pill gold">Final de semana</span><span class="pill red">Feriado nacional</span><span class="pill">Plantão agendado</span></div><div class="calendar" id="calendar"></div><p class="small">Toque em um dia para adicionar, editar ou remover um plantão. Os feriados nacionais cadastrados aparecem em vermelho.</p></div>
+<div class="card"><h2>Plantões do mês</h2><div class="tablewrap"><table><thead><tr><th>Data</th><th>Equipe</th><th>Início</th><th>Término</th><th></th></tr></thead><tbody id="monthShifts"></tbody></table></div></div>
+</section>
+<section id="operadores" class="panel">
+<div class="card"><h2>Cadastro de operadores</h2><div class="grid"><div><label>Nome completo</label><input id="newName" placeholder="Nome do operador"></div><div><label>WhatsApp com DDD (pode incluir vários)</label><input id="newPhone" placeholder="Ex.: 21999999999, 21988888888"></div><div style="align-self:end"><button id="addOperator">Adicionar operador</button></div></div><div id="operatorList" style="margin-top:12px"></div></div>
+<div class="card"><h2>Cadastro de férias / indisponibilidade</h2><div class="grid"><div><label>Operador</label><select id="vacOperator"></select></div><div><label>Início das férias</label><input type="date" id="vacStart"></div><div><label>Fim das férias</label><input type="date" id="vacEnd"></div><div style="align-self:end"><button id="addVacation">Adicionar período</button></div></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Operador</th><th>Período</th><th></th></tr></thead><tbody id="vacationList"></tbody></table></div></div>
+</section>
+<section id="banco" class="panel">
+<div class="card"><h2>Banco de horas individual</h2><p class="small">Estimativa: dias úteis × 8 h, descontando férias; plantões realizados de 16 h geram crédito de 1,5 h cada. Cada feriado nacional no mês gera +8 h. A cada dois feriados nacionais no mesmo mês, a prévia reduz um plantão do grupo naquele mês.</p><div class="tablewrap"><table><thead><tr><th>Operador</th><th>Horas previstas</th><th>Plantões</th><th>Crédito plantões</th><th>Crédito feriados</th><th>Saldo estimado</th></tr></thead><tbody id="bankTable"></tbody></table></div></div>
+<div class="card"><h2>Detalhamento mensal</h2><div class="tablewrap"><table><thead><tr><th>Mês</th><th>Dias úteis</th><th>Horas-base</th><th>Feriados</th><th>Plantões grupo</th></tr></thead><tbody id="monthBank"></tbody></table></div></div>
+</section>
+<section id="ranking" class="panel"><div class="card"><h2>Ranking de equilíbrio da escala</h2><p class="small">Comparativo por quantidade de plantões, sábados e feriados. O índice considera a diferença entre a maior e a menor carga; não é avaliação de desempenho individual.</p><div id="rankingSummary" class="grid"></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Posição</th><th>Operador</th><th>Plantões</th><th>Sábados</th><th>Feriados</th><th>Férias no ano</th><th>Índice de equilíbrio</th></tr></thead><tbody id="rankingTable"></tbody></table></div></div></section>
+<section id="disponibilidade" class="panel">
+<div class="card"><div class="row between"><div><h2>Calendário de disponibilidade</h2><p class="small">Cada operador pode registrar preferências e restrições. O motor inteligente usa essas informações na geração da escala.</p></div><span class="pill">Atualizado neste navegador</span></div>
+<div class="grid"><div><label>Operador</label><select id="availOperator"></select></div><div><label>Mês</label><select id="availMonth"></select></div><div><label>Ano</label><select id="availYear"></select></div></div>
+<div class="row" style="margin:12px 0"><span class="pill" style="background:#e7f7ed;color:#176443">● Disponível</span><span class="pill gold">● Preferência</span><span class="pill red">● Indisponível</span><span class="pill">Sem marcação</span></div>
+<div class="calendar" id="availabilityCalendar"></div>
+<div class="row" style="margin-top:12px"><button class="secondary" id="clearAvailability">Limpar marcações deste mês</button><span class="small">Toque em um dia para alternar: sem marcação → disponível → preferência → indisponível.</span></div></div>
+</section>
+<section id="individual" class="panel">
+<div class="card"><h2>Área individual do operador</h2><p class="small">Consulta individual de escala, férias, banco de horas e disponibilidade. Nesta versão, a seleção é local; login seguro por usuário exige backend.</p><div class="grid"><div><label>Selecionar operador</label><select id="individualOperator"></select></div><div class="metric"><strong id="individualNext">—</strong><span>Próximo plantão</span></div><div class="metric"><strong id="individualCount">0</strong><span>Plantões no ano</span></div><div class="metric"><strong id="individualVacation">0</strong><span>Dias de férias no ano</span></div><div class="metric"><strong id="individualBank">0 h</strong><span>Créditos estimados</span></div></div>
+<div class="grid" style="margin-top:12px"><div class="card"><h3>Meus próximos plantões</h3><div id="individualShifts"></div></div><div class="card"><h3>Meu calendário de férias</h3><div id="individualVacations"></div></div></div>
+<div class="card"><h3>Minha disponibilidade</h3><p id="individualAvailability" class="small">Selecione um operador.</p><button class="secondary" id="goAvailability">Editar minha disponibilidade</button></div></div>
+</section>
+<div id="screenMode" style="display:none;position:fixed;inset:0;z-index:100;background:#0b1b2c;color:white;padding:clamp(14px,3vw,36px);overflow:auto">
+<div class="row between"><div><div style="font-size:12px;letter-spacing:2px;color:#b8c9d8">POLÍCIA RODOVIÁRIA FEDERAL · GPT 04 RJ</div><h1 style="font-size:clamp(24px,4vw,42px);margin:5px 0">Painel operacional</h1><div id="screenDate" style="color:#c8d7e5"></div></div><button id="closeScreen" class="secondary">Sair do modo telão ✕</button></div>
+<div id="screenMetrics" class="grid" style="margin:22px 0"></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><div class="card"><h2>Equipe de serviço hoje</h2><div id="screenToday" style="font-size:clamp(18px,2vw,28px)"></div></div><div class="card"><h2>Próximos plantões</h2><div id="screenUpcoming"></div></div><div class="card"><h2>Avisos importantes</h2><div id="screenAlerts"></div></div></div>
+</div>
+<section id="whatsapp" class="panel">
+<div class="card"><h2>Central de comunicação</h2><p>Mensagens individuais com escala, alterações, lembretes e avisos de férias. Selecione o operador e o número para abrir a conversa já com o texto preparado.</p><div class="notice">O envio automático sem interação exige WhatsApp Business Platform/API, autorização dos operadores e um serviço de backend. Este arquivo não envia mensagens em segundo plano.</div><div id="waList" style="margin-top:12px"></div></div>
+<div class="card"><h3>Mensagens inteligentes</h3><p class="small">Modelos prontos para avisos de plantão próximo, mudança de escala e férias. Confira o texto antes de enviar.</p><div class="grid"><div><label>Operador</label><select id="alertOperator"></select></div><div><label>Tipo de mensagem</label><select id="alertType"><option value="next">Próximo plantão</option><option value="change">Alteração de escala</option><option value="vacation">Aviso de férias</option><option value="custom">Comunicado personalizado</option></select></div></div><label>Mensagem</label><textarea id="alertMessage" rows="4" placeholder="A mensagem será montada automaticamente; você pode editar."></textarea><button id="prepareAlert" style="margin-top:8px">Preparar no WhatsApp</button></div>
+<div class="card"><h3>Mensagem geral</h3><label>Texto</label><textarea id="broadcast" rows="3" placeholder="Comunicado do grupo..."></textarea><button id="sendAll" style="margin-top:8px">Preparar mensagens individuais</button></div>
+</section>
+<section id="config" class="panel">
+<div class="card"><h2>Parâmetros da escala</h2><div class="grid"><div><label>Ano-base</label><input type="number" id="baseYear" min="2026" max="2040" value="2027"></div><div><label>Horário de início padrão</label><input type="time" id="defaultStart" value="07:00"></div><div><label>Horas por plantão</label><input type="number" id="shiftHours" value="16" min="1" max="24"></div><div><label>Crédito por plantão (h)</label><input type="number" id="shiftCredit" value="1.5" min="0" step=".5"></div></div><p class="small">A jornada padrão termina 16 horas após o início. Você pode alterar o horário em cada plantão.</p><button id="saveConfig">Salvar parâmetros</button></div>
+<div class="card"><h2>Regras aplicadas</h2><ul><li>Mínimo de três operadores por plantão.</li><li>Máximo de dois plantões por operador na mesma semana.</li><li>Máximo de três plantões do grupo por semana.</li><li>Preferência por dias úteis; um sábado por mês, com três operadores, em rodízio.</li><li>Férias retiram o operador da disponibilidade no período cadastrado.</li><li>Finais de semana em amarelo e feriados nacionais em vermelho.</li></ul><p class="small">A regra de “cada operador trabalha no máximo duas vezes por semana” pode limitar o preenchimento quando houver muitos afastamentos. A geração tenta equilibrar a distribuição, mas a conferência humana é necessária.</p><div class="actions"><button class="secondary" id="downloadCsv">Baixar escala CSV</button><button class="danger" id="reset">Apagar dados locais</button></div></div>
+</section>
+<div class="modal-backdrop" id="shiftModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modal-head"><div><h2 id="modalTitle">Editar plantão</h2><div class="small" id="modalDate"></div></div><button class="secondary" type="button" onclick="closeShiftModal()">Fechar</button></div><p class="small">Marque quem vai trabalhar neste dia. Operadores em férias aparecem desabilitados.</p><div id="modalOperators" class="operator-checks"></div><label for="modalStart">Horário de início</label><input id="modalStart" type="time"><div class="small" id="modalEnd" style="margin-top:6px"></div><div class="modal-actions"><button class="danger" id="deleteShift" type="button" onclick="deleteCurrentShift()">Remover plantão</button><div class="actions"><button class="secondary" type="button" onclick="closeShiftModal()">Cancelar</button><button class="good" type="button" onclick="saveShiftModal()">Salvar alterações</button></div></div></div></div>
+<footer class="small" style="text-align:center;padding:12px">Escala PRF · Dados compartilhados pelo Supabase. Faça backups periódicos.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://xnwlohjvqblwdwyhveap.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_foOClkFuHYuMqwBv0Ne_CA_LERHc67U";
+const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let realtimeChannel = null;
+let syncQueue = Promise.resolve();
+const $=id=>document.getElementById(id);
+const defaultOps=["Bruno Taixeirao","Átila Gomes","Victor Lima","Evaldo Netto","Marcos Valner"].map((name,i)=>({id:"op"+(i+1),name,phone:""}));
+const holidays={"2027-01-01":"Confraternização Universal","2027-04-21":"Tiradentes","2027-05-01":"Dia do Trabalho","2027-09-07":"Independência do Brasil","2027-10-12":"Nossa Senhora Aparecida","2027-11-02":"Finados","2027-11-15":"Proclamação da República","2027-11-20":"Dia Nacional de Zumbi e da Consciência Negra","2027-12-25":"Natal"};
+let state=load(), viewYear=Number(state.config.year)||2027,viewMonth=0;
+function load(){try{let x=JSON.parse(localStorage.getItem("escalaPRF_v1"))||fresh();x.availability=x.availability||{};return x}catch(e){return fresh()}}
+function fresh(){return {ops:defaultOps,vacations:[],shifts:[],availability:{},config:{year:2027,start:"07:00",hours:16,credit:1.5}}}
+function setSyncStatus(message, color="#d7e8f5") { const el=$("syncStatus"); if(el){el.textContent=message;el.style.color=color;} }
+function save(){
+ localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
+ render();
+ if(!supabaseClient){setSyncStatus("Sem conexão com o banco · alterações salvas apenas neste celular", "#ffd27a");return}
+ const snapshot=JSON.parse(JSON.stringify(state));
+ syncQueue=syncQueue.then(async()=>{
+   const {error}=await supabaseClient.from("app_state").upsert({id:"principal",data:snapshot,updated_at:new Date().toISOString()},{onConflict:"id"});
+   if(error) throw error;
+   setSyncStatus("Sincronizado · alterações compartilhadas", "#a9f0c8");
+ }).catch(err=>{console.error("Falha ao sincronizar:",err);setSyncStatus("Falha na sincronização · confira sua internet", "#ffd27a")});
+}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function date(s){return new Date(s+"T12:00:00")}
+function fmt(s){return date(s).toLocaleDateString("pt-BR")}
+function dayName(s){return date(s).toLocaleDateString("pt-BR",{weekday:"long"})}
+function endTime(start,h){let [a,b]=start.split(":").map(Number),m=a*60+b+h*60;return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0")+" ("+(Math.floor(m/1440)?"dia seguinte":"mesmo dia")+")"}
+function isVacation(id,s){return state.vacations.some(v=>v.op===id&&s>=v.start&&s<=v.end)}
+function shiftOn(s){return state.shifts.find(x=>x.date===s)}
+function weekKey(s){let d=date(s),day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return iso(d)}
+function monthHolidays(y,m){return Object.keys(holidays).filter(s=>s.startsWith(y+"-"+String(m+1).padStart(2,"0"))).length}
+function workingDays(y,m){let n=0;for(let d=1;d<=new Date(y,m+1,0).getDate();d++){let x=new Date(y,m,d),s=iso(x);if(x.getDay()!=0&&x.getDay()!=6&&!holidays[s])n++}return n}
+function generate(){
+ const y=Number(state.config.year),ops=state.ops;if(ops.length<3){alert("Cadastre pelo menos três operadores.");return}
+ if(state.shifts.length&&!confirm("Gerar uma nova prévia substituirá os plantões atuais. Deseja continuar?"))return;
+ let shifts=[],weekCount={},opWeek={},totalCount={},satCount={},holidayCount={},skipped=[];ops.forEach(o=>{totalCount[o.id]=0;satCount[o.id]=0;holidayCount[o.id]=0});
+ let candidates=[];for(let d=new Date(y,0,1);d<=new Date(y,11,31);d.setDate(d.getDate()+1)){const s=iso(d),dow=d.getDay(),firstSat=dow===6&&d.getDate()<=7,firstFri=dow===5&&d.getDate()<=7;if([1,3,5].includes(dow)&&!firstFri)candidates.push({date:s,saturday:false});if(firstSat)candidates.push({date:s,saturday:true})}candidates.sort((a,b)=>a.date.localeCompare(b.date));let monthCount={};
+ for(const c of candidates){const s=c.date,dt=date(s),month=dt.getMonth(),wk=weekKey(s),mk=s.slice(0,7),target=Math.max(0,13-Math.floor(monthHolidays(y,month)/2));if((weekCount[wk]||0)>=3||(monthCount[mk]||0)>=target)continue;if(c.saturday&&shifts.some(x=>x.date.startsWith(mk)&&x.saturday))continue;
+ const available=ops.filter(o=>!isVacation(o.id,s)&&((state.availability[o.id]||{})[s]||'')!=='unavailable');if(available.length<3){skipped.push(s);continue}
+ let sorted=available.map(o=>({o,week:opWeek[wk]?.[o.id]||0,total:totalCount[o.id]||0,sat:satCount[o.id]||0,hol:holidayCount[o.id]||0,pref:((state.availability[o.id]||{})[s]||'')==='preferred'?1:0}));sorted.sort((a,b)=>b.pref-a.pref||a.week-b.week||(c.saturday?a.sat-b.sat:a.total-b.total)||a.hol-b.hol||a.total-b.total);let chosen=sorted.filter(x=>x.week<2).slice(0,3).map(x=>x.o.id);if(chosen.length<3){skipped.push(s);continue}
+ shifts.push({id:'sh'+Date.now()+Math.random().toString(16).slice(2),date:s,ops:chosen,start:state.config.start,saturday:c.saturday,notes:''});weekCount[wk]=(weekCount[wk]||0)+1;monthCount[mk]=(monthCount[mk]||0)+1;let holiday=!!holidayFor(s);chosen.forEach(id=>{opWeek[wk]=opWeek[wk]||{};opWeek[wk][id]=(opWeek[wk][id]||0)+1;totalCount[id]++;if(c.saturday)satCount[id]++;if(holiday)holidayCount[id]++})
+ }
+ state.shifts=shifts;save();alert(`Prévia gerada: ${shifts.length} plantões. ${skipped.length?skipped.length+' datas foram puladas por falta de operadores elegíveis ou limites.':'Todas as datas candidatas foram avaliadas.'} Revise antes de publicar.`)
+}
+function render(){populateNewSelects();renderMetrics();renderProPanel();renderSmartAlerts();renderRanking();renderUpcoming();renderCalendar();renderOps();renderVacations();renderBank();renderWhatsApp();populateSelects();populateAlertOperators();renderAvailability();renderIndividual()}
+
+function holidayFor(s){return holidays[s]||""}
+function vacationDaysFor(id){let n=0;state.vacations.filter(v=>v.op===id).forEach(v=>{let a=date(v.start),b=date(v.end);for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1))if(d.getFullYear()===Number(state.config.year))n++});return n}
+function renderProPanel(){let today=iso(new Date()),todayShift=state.shifts.find(s=>s.date===today),next=state.shifts.filter(s=>s.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0],onVacation=state.ops.filter(o=>isVacation(o.id,today)).length;
+ $('proMetrics').innerHTML=[['Equipe de serviço hoje',todayShift?todayShift.ops.length:0],['Próximo plantão',next?fmt(next.date):'—'],['Operadores de férias hoje',onVacation],['Operadores cadastrados',state.ops.length]].map(x=>`<div class="metric pro-metric"><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join('')}
+function smartAlertData(){let today=iso(new Date()),now=new Date(),alerts=[];state.shifts.filter(s=>s.date>=today).sort((a,b)=>a.date.localeCompare(b.date)).forEach(s=>{let d=date(s.date),days=Math.round((d-new Date(today+'T12:00:00'))/86400000);if(days<=1)alerts.push({level:days===0?'critical':'warning',title:days===0?'Plantão hoje':'Plantão amanhã',body:`${fmt(s.date)} às ${s.start} · ${names(s.ops)}`,shift:s});
+ let away=s.ops.filter(id=>isVacation(id,s.date));if(away.length)alerts.push({level:'critical',title:'Conflito com férias',body:`${fmt(s.date)}: ${names(away)} consta(m) de férias.`,shift:s});
+ if(s.ops.length<3)alerts.push({level:'critical',title:'Equipe incompleta',body:`${fmt(s.date)} tem menos de 3 operadores.`,shift:s});
+ let wk=weekKey(s.date),sameWeek=state.shifts.filter(x=>weekKey(x.date)===wk);if(sameWeek.length>3)alerts.push({level:'critical',title:'Limite semanal excedido',body:`Semana de ${fmt(wk)} tem ${sameWeek.length} plantões do grupo.`,shift:s});
+ s.ops.forEach(id=>{let count=state.shifts.filter(x=>weekKey(x.date)===wk&&x.ops.includes(id)).length;if(count>2)alerts.push({level:'critical',title:'Limite individual excedido',body:`${state.ops.find(o=>o.id===id)?.name||'Operador'} aparece em ${count} plantões na semana de ${fmt(wk)}.`,shift:s})});
+ });
+ state.vacations.filter(v=>v.end>=today).forEach(v=>{let op=state.ops.find(o=>o.id===v.op);if(op&&v.start>=today){let days=Math.round((date(v.start)-date(today))/86400000);if(days<=14)alerts.push({level:'warning',title:'Férias próximas',body:`${op.name}: ${fmt(v.start)} a ${fmt(v.end)}.`})}});
+ return alerts.slice(0,20)}
+function renderSmartAlerts(){let a=smartAlertData();$('smartAlerts').innerHTML=a.length?a.map(x=>`<div class="alert-item ${x.level==='critical'?'critical':''}"><b>${x.title}</b><div>${x.body}</div>${x.shift?`<div class="actions" style="margin-top:7px"><button class="secondary" onclick="messageShift('${x.shift.id}')">Avisar equipe pelo WhatsApp</button></div>`:''}</div>`).join(''):'<div class="alert-item ok">Nenhum alerta identificado na escala cadastrada.</div>';if('Notification' in window&&Notification.permission==='granted'){a.filter(x=>x.shift&&['Plantão hoje','Plantão amanhã'].includes(x.title)).forEach(x=>{let key='prf-alert-'+x.title+'-'+x.shift.id;if(!localStorage.getItem(key)){new Notification('Escala PRF · GPT 04 RJ',{body:x.title+': '+fmt(x.shift.date)+' às '+x.shift.start});localStorage.setItem(key,'1')}})}}
+function renderRanking(){let rows=state.ops.map(o=>{let shifts=state.shifts.filter(s=>s.ops.includes(o.id)),sat=shifts.filter(s=>s.saturday||date(s.date).getDay()===6).length,hol=shifts.filter(s=>holidayFor(s.date)).length;return {o,n:shifts.length,sat,hol,vac:vacationDaysFor(o.id)}});let max=Math.max(1,...rows.map(x=>x.n)),min=Math.min(0,...rows.map(x=>x.n)),spread=max-min;rows.sort((a,b)=>a.n-b.n||a.sat-b.sat||a.hol-b.hol);let score=Math.max(0,100-spread*15);$('rankingSummary').innerHTML=[['Diferença de plantões',spread],['Índice geral de equilíbrio',score+' / 100'],['Sábados distribuídos',rows.reduce((a,x)=>a+x.sat,0)]].map(x=>`<div class="metric"><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join('');$('rankingTable').innerHTML=rows.map((x,i)=>`<tr><td>${i+1}º</td><td><b>${x.o.name}</b></td><td>${x.n}</td><td>${x.sat}</td><td>${x.hol}</td><td>${x.vac} dias</td><td><div class="rankbar"><span style="width:${Math.max(8,100-(x.n-min)*15)}%"></span></div><span class="small">${Math.max(0,100-(x.n-min)*15)}/100</span></td></tr>`).join('')||'<tr><td colspan="7">Cadastre operadores para visualizar o ranking.</td></tr>'}
+function populateAlertOperators(){let el=$('alertOperator');if(!el)return;let old=el.value;el.innerHTML=state.ops.map(o=>`<option value="${o.id}">${o.name}</option>`).join('');if(state.ops.some(o=>o.id===old))el.value=old}
+function messageShift(id){let s=state.shifts.find(x=>x.id===id);if(!s)return;let text=`Atenção, equipe! Lembrete de plantão em ${fmt(s.date)} (${dayName(s.date)}), início às ${s.start} e término previsto às ${endTime(s.start,Number(state.config.hours))}. Equipe: ${names(s.ops)}.\n\nEscala PRF — GPT 04 RJ`;let first=state.ops.find(o=>s.ops.includes(o.id)&&operatorPhones(o).length);if(!first){alert('Nenhum integrante deste plantão tem WhatsApp cadastrado.');return}sendWhats(first.id,text,0)}
+function buildAlertMessage(){let id=$('alertOperator').value,o=state.ops.find(x=>x.id===id);if(!o)return '';let type=$('alertType').value,sh=state.shifts.filter(s=>s.ops.includes(id)&&s.date>=iso(new Date())).sort((a,b)=>a.date.localeCompare(b.date));if(type==='next'){let s=sh[0];return s?`Olá, ${o.name}! Lembrete do seu próximo plantão: ${fmt(s.date)} (${dayName(s.date)}), das ${s.start} às ${endTime(s.start,Number(state.config.hours))}.\n\nEscala PRF — GPT 04 RJ`:`Olá, ${o.name}! Não há plantões futuros cadastrados para você.\n\nEscala PRF — GPT 04 RJ`}if(type==='change')return `Olá, ${o.name}! Houve uma atualização na escala. Confira seus próximos plantões: ${sh.slice(0,5).map(s=>fmt(s.date)+' às '+s.start).join('; ')||'sem plantões futuros'}.\n\nEscala PRF — GPT 04 RJ`;if(type==='vacation'){let v=state.vacations.filter(v=>v.op===id&&v.end>=iso(new Date())).sort((a,b)=>a.start.localeCompare(b.start))[0];return v?`Olá, ${o.name}! Lembrete do período de férias cadastrado: ${fmt(v.start)} a ${fmt(v.end)}.\n\nEscala PRF — GPT 04 RJ`:`Olá, ${o.name}! Não há férias futuras cadastradas no sistema.`}return $('alertMessage').value}
+
+function renderMetrics(){let y=Number(state.config.year),total=state.shifts.length,ops=state.ops.length,weekends=state.shifts.filter(s=>s.saturday).length;
+ $("metrics").innerHTML=[["Operadores",ops],["Plantões previstos",total],["Plantões aos sábados",weekends],["Horas de plantão",total*3*Number(state.config.hours)+" h"]].map(x=>`<div class="metric"><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join("")}
+function renderUpcoming(){let now=iso(new Date()),list=state.shifts.filter(s=>s.date>=now).slice(0,8);$("upcoming").innerHTML=list.length?list.map(s=>`<tr><td>${fmt(s.date)}</td><td>${dayName(s.date)}</td><td>${names(s.ops)}</td><td>${s.start}–${endTime(s.start,Number(state.config.hours))}</td><td><button class="secondary" onclick="editShift('${s.id}')">Editar</button></td></tr>`).join(""):`<tr><td colspan="5">Nenhum plantão futuro cadastrado.</td></tr>`}
+function names(ids){return ids.map(id=>state.ops.find(o=>o.id===id)?.name||"Operador removido").join(", ")}
+function renderCalendar(){
+ let y=viewYear,m=viewMonth,first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+ $("monthSelect").value=m;$("yearSelect").value=y;
+ let out=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(x=>`<div class="dow">${x}</div>`).join("");
+ for(let i=0;i<offset;i++)out+=`<div class="day muted"></div>`;
+ for(let d=1;d<=days;d++){let s=iso(new Date(y,m,d)),dt=date(s),holiday=holidays[s],wk=dt.getDay()===0||dt.getDay()===6,sh=shiftOn(s);
+ out+=`<div class="day ${holiday?"holiday":wk?"weekend":""}" onclick="dayAction('${s}')"><div class="dayhead"><span>${d}</span>${holiday?"🔴":wk?"🟡":""}</div>${holiday?`<small>${holiday}</small>`:""}${sh?`<span class="assignment">${names(sh.ops)}</span>`:""}</div>`}
+ $("calendar").innerHTML=out;
+ let ms=state.shifts.filter(s=>s.date.startsWith(y+"-"+String(m+1).padStart(2,"0")));
+ $("monthShifts").innerHTML=ms.length?ms.map(s=>`<tr><td>${fmt(s.date)}</td><td>${names(s.ops)}</td><td>${s.start}</td><td>${endTime(s.start,Number(state.config.hours))}</td><td><button class="secondary" onclick="editShift('${s.id}')">Editar</button></td></tr>`).join(""):`<tr><td colspan="5">Sem plantões neste mês.</td></tr>`;
+}
+let editingShiftId=null,editingShiftDate=null;
+function dayAction(s){openShiftModal(s,shiftOn(s));}
+function editShift(id){let sh=state.shifts.find(x=>x.id===id);if(sh)openShiftModal(sh.date,sh);}
+function openShiftModal(s,sh){editingShiftId=sh?.id||null;editingShiftDate=s;$("modalTitle").textContent=sh?"Editar plantão":"Adicionar plantão";$('modalDate').textContent=fmt(s)+" · "+dayName(s);$('modalStart').value=sh?.start||state.config.start;$('deleteShift').style.display=sh?"inline-block":"none";
+ $('modalOperators').innerHTML=state.ops.map(o=>{let unavailable=isVacation(o.id,s),checked=sh?sh.ops.includes(o.id):!unavailable;return `<label class="operator-check ${unavailable?"unavailable":""}"><input type="checkbox" value="${o.id}" ${checked?"checked":""} ${unavailable?"disabled":""}><span>${o.name}${unavailable?" · em férias":""}</span></label>`}).join("");
+ $('modalStart').oninput=updateModalEnd;updateModalEnd();$('shiftModal').classList.add('open');}
+function updateModalEnd(){let t=$('modalStart').value||state.config.start;$('modalEnd').textContent="Término previsto: "+endTime(t,Number(state.config.hours));}
+function closeShiftModal(){$('shiftModal').classList.remove('open');editingShiftId=null;editingShiftDate=null;}
+function saveShiftModal(){let ids=[...$('modalOperators').querySelectorAll('input:checked')].map(x=>x.value);if(ids.length<3){alert("Selecione pelo menos três operadores para o plantão.");return}let start=$('modalStart').value;if(!start){alert("Informe o horário de início.");return}let sh=editingShiftId?state.shifts.find(x=>x.id===editingShiftId):null;if(sh){sh.ops=ids;sh.start=start}else{state.shifts.push({id:"sh"+Date.now(),date:editingShiftDate,ops:ids,start,saturday:date(editingShiftDate).getDay()===6,notes:""})}closeShiftModal();save();}
+function deleteCurrentShift(){if(!editingShiftId)return;if(!confirm("Remover o plantão deste dia?"))return;state.shifts=state.shifts.filter(x=>x.id!==editingShiftId);closeShiftModal();save();}
+function operatorPhones(o){let raw=Array.isArray(o.phones)?o.phones:(o.phone?[o.phone]:[]);return [...new Set(raw.map(x=>String(x).replace(/\D/g,"")).filter(Boolean))]}
+function renderOps(){$("operatorList").innerHTML=state.ops.map(o=>{let ps=operatorPhones(o);return `<div class="operator"><div><b>${o.name}</b><div class="small">${ps.length?ps.map((p,i)=>`WhatsApp ${i+1}: ${p}`).join("<br>"):"WhatsApp não cadastrado"}</div></div><div class="actions"><button class="secondary" onclick="editOperator('${o.id}')">Editar</button><button class="danger" onclick="removeOperator('${o.id}')">Excluir</button></div></div>`}).join("")}
+function editOperator(id){let o=state.ops.find(x=>x.id===id);if(!o)return;let n=prompt("Nome do operador:",o.name);if(n===null)return;let p=prompt("WhatsApp(s) com DDD. Digite um ou mais números separados por vírgula, ponto e vírgula ou quebra de linha:",operatorPhones(o).join(", "));if(p===null)return;o.name=n.trim()||o.name;o.phones=[...new Set(p.split(/[;,\n]+/).map(x=>x.replace(/\D/g,"")).filter(Boolean))];o.phone=o.phones[0]||"";save()}
+function removeOperator(id){if(!confirm("Excluir operador? Os plantões e férias associados também serão removidos."))return;state.ops=state.ops.filter(o=>o.id!==id);state.vacations=state.vacations.filter(v=>v.op!==id);state.shifts.forEach(s=>s.ops=s.ops.filter(x=>x!==id));state.shifts=state.shifts.filter(s=>s.ops.length>=3);save()}
+function populateSelects(){let opts=state.ops.map(o=>`<option value="${o.id}">${o.name}</option>`).join("");$("vacOperator").innerHTML=opts}
+function renderVacations(){$("vacationList").innerHTML=state.vacations.map((v,i)=>`<tr><td>${state.ops.find(o=>o.id===v.op)?.name||"—"}</td><td>${fmt(v.start)} a ${fmt(v.end)}</td><td><button class="danger" onclick="removeVacation(${i})">Excluir</button></td></tr>`).join("")||`<tr><td colspan="3">Nenhum período cadastrado.</td></tr>`}
+function removeVacation(i){state.vacations.splice(i,1);save()}
+function vacationDays(id,y,m){let set=new Set();state.vacations.filter(v=>v.op===id).forEach(v=>{let a=date(v.start),b=date(v.end);for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1))if(d.getFullYear()===y&&d.getMonth()===m)set.add(iso(d))});return set}
+function renderBank(){let y=Number(state.config.year),hours=Number(state.config.hours),credit=Number(state.config.credit);
+$("bankTable").innerHTML=state.ops.map(o=>{let weekdays=0,leave=0;for(let m=0;m<12;m++){let wd=workingDays(y,m),vac=vacationDays(o.id,y,m);weekdays+=wd;leave+=Array.from(vac).filter(s=>{let d=date(s);return d.getDay()!==0&&d.getDay()!==6&&!holidays[s]}).length}
+let shifts=state.shifts.filter(s=>s.ops.includes(o.id)).length,hol=Object.keys(holidays).filter(s=>s.startsWith(y+"-")).length*8,plant=shifts*credit,base=(weekdays-leave)*8, balance=plant+hol;
+return `<tr><td><b>${o.name}</b></td><td>${base.toFixed(1)} h</td><td>${shifts}</td><td>+${plant.toFixed(1)} h</td><td>+${hol.toFixed(1)} h</td><td><b>${balance.toFixed(1)} h</b></td></tr>`}).join("");
+$("monthBank").innerHTML=Array.from({length:12},(_,m)=>{let wd=workingDays(y,m),h=monthHolidays(y,m),sh=state.shifts.filter(s=>date(s.date).getMonth()===m).length;return `<tr><td>${new Date(y,m,1).toLocaleDateString("pt-BR",{month:"long"})}</td><td>${wd}</td><td>${wd*8} h</td><td>${h} (+${h*8} h)</td><td>${sh}</td></tr>`}).join("")}
+function renderWhatsApp(){$("waList").innerHTML=state.ops.map(o=>{let ps=operatorPhones(o);return `<div class="operator"><div><b>${o.name}</b><div class="small">${ps.length?ps.map((p,i)=>`<div>${p} <button class="secondary" onclick="sendWhats('${o.id}',null,${i})">Enviar para este número</button></div>`).join(""):"Cadastre ao menos um número na aba Operadores e férias"}</div></div></div>`}).join("")}
+function sendWhats(id,custom,phoneIndex=0){let o=state.ops.find(x=>x.id===id),ps=o?operatorPhones(o):[],phone=ps[phoneIndex];if(!o||!phone){alert("Cadastre o WhatsApp do operador.");return}let shifts=state.shifts.filter(s=>s.ops.includes(id)&&s.date>=iso(new Date())).slice(0,8);
+let msg=custom||`Olá, ${o.name}! Segue sua programação de plantões:\n`+(shifts.length?shifts.map(s=>`• ${fmt(s.date)} (${dayName(s.date)}) — ${s.start} às ${endTime(s.start,Number(state.config.hours))}`).join("\n"):"Nenhum plantão futuro cadastrado.")+`\n\nEscala PRF — GPT 04 RJ`;
+location.href="https://wa.me/55"+phone+"?text="+encodeURIComponent(msg)}
+function populateNewSelects(){
+ const fill=(id,keep=true)=>{let el=$(id);if(!el)return;let old=el.value;el.innerHTML=state.ops.map(o=>`<option value="${o.id}">${o.name}</option>`).join('');if(keep&&state.ops.some(o=>o.id===old))el.value=old};
+ fill('availOperator');fill('individualOperator');
+ $('availMonth').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2020,i,1).toLocaleDateString('pt-BR',{month:'long'})}</option>`).join('');
+ $('availYear').innerHTML=Array.from({length:15},(_,i)=>`<option value="${2026+i}">${2026+i}</option>`).join('');
+ if(!$('availMonth').dataset.ready){$('availMonth').value=0;$('availYear').value=state.config.year;$('availMonth').dataset.ready='1'}
+}
+function renderAvailability(){let op=$('availOperator')?.value;if(!op)return;let y=Number($('availYear').value||state.config.year),m=Number($('availMonth').value||0),first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),marks=state.availability[op]||{};let out=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<div class="dow">${x}</div>`).join('');for(let i=0;i<offset;i++)out+='<div class="day muted"></div>';for(let d=1;d<=days;d++){let s=iso(new Date(y,m,d)),v=marks[s]||'',cl=v==='available'?'style="background:#e7f7ed;border-color:#8ac9a6"':v==='preferred'?'style="background:#fff0b3;border-color:#e2c45e"':v==='unavailable'?'style="background:#ffe1e1;border-color:#e9a0a0"':'';let label=v==='available'?'Disponível':v==='preferred'?'Preferência':v==='unavailable'?'Indisponível':'';out+=`<div class="day" ${cl} onclick="cycleAvailability('${op}','${s}')"><div class="dayhead"><span>${d}</span></div><small>${label||'Toque para marcar'}</small></div>`}$('availabilityCalendar').innerHTML=out}
+function cycleAvailability(op,s){state.availability[op]=state.availability[op]||{};let cur=state.availability[op][s]||'',next=cur===''?'available':cur==='available'?'preferred':cur==='preferred'?'unavailable':'';if(next)state.availability[op][s]=next;else delete state.availability[op][s];save()}
+function renderIndividual(){let id=$('individualOperator')?.value,o=state.ops.find(x=>x.id===id);if(!o)return;let today=iso(new Date()),mine=state.shifts.filter(s=>s.ops.includes(id)).sort((a,b)=>a.date.localeCompare(b.date)),future=mine.filter(s=>s.date>=today),next=future[0],vac=state.vacations.filter(v=>v.op===id),vacDays=vacationDaysFor(id),marks=state.availability[id]||{},marked=Object.entries(marks).filter(([d,v])=>d.startsWith(String(state.config.year))&&v).length;
+ $('individualNext').textContent=next?fmt(next.date):'—';$('individualCount').textContent=mine.length;$('individualVacation').textContent=vacDays;let credits=mine.length*Number(state.config.credit)+Object.keys(holidays).filter(d=>d.startsWith(String(state.config.year)+'-')).length*8;$('individualBank').textContent=credits.toFixed(1)+' h';
+ $('individualShifts').innerHTML=future.slice(0,10).map(s=>`<div class="operator"><div><b>${fmt(s.date)}</b><div class="small">${dayName(s.date)} · ${s.start}–${endTime(s.start,Number(state.config.hours))}</div></div><span class="pill">${s.saturday?'Sábado':'Plantão'}</span></div>`).join('')||'<p class="small">Nenhum plantão futuro.</p>';
+ $('individualVacations').innerHTML=vac.map(v=>`<div class="operator"><b>${fmt(v.start)} a ${fmt(v.end)}</b></div>`).join('')||'<p class="small">Nenhum período de férias cadastrado.</p>';
+ $('individualAvailability').textContent=`${marked} dias com disponibilidade marcada em ${state.config.year}. A disponibilidade é usada pelo motor inteligente.`;
+}
+function openScreen(){let el=$('screenMode');el.style.display='block';let today=iso(new Date()),sh=shiftOn(today),next=state.shifts.filter(x=>x.date>today).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8),alerts=smartAlertData();$('screenDate').textContent=new Date().toLocaleString('pt-BR',{dateStyle:'full',timeStyle:'short'});$('screenMetrics').innerHTML=[['Operadores',state.ops.length],['Plantões previstos',state.shifts.length],['Férias hoje',state.ops.filter(o=>isVacation(o.id,today)).length],['Alertas',alerts.length]].map(x=>`<div class="metric" style="background:#18344d;border-color:#31516b;color:white"><strong style="color:#fff;font-size:clamp(24px,3vw,38px)">${x[1]}</strong><span style="color:#c8d7e5">${x[0]}</span></div>`).join('');$('screenToday').innerHTML=sh?`<b>${names(sh.ops)}</b><div style="color:#c8d7e5;margin-top:8px">Início ${sh.start} · término ${endTime(sh.start,Number(state.config.hours))}</div>`:'<span style="color:#c8d7e5">Nenhum plantão cadastrado para hoje.</span>';$('screenUpcoming').innerHTML=next.map(x=>`<div style="padding:8px 0;border-bottom:1px solid #31516b"><b>${fmt(x.date)}</b><div style="color:#c8d7e5">${names(x.ops)} · ${x.start}</div></div>`).join('')||'Sem próximos plantões';$('screenAlerts').innerHTML=alerts.slice(0,6).map(x=>`<div style="padding:8px 0;border-bottom:1px solid #31516b"><b>${x.title}</b><div style="color:#c8d7e5">${x.body}</div></div>`).join('')||'Nenhum alerta';}
+function setup(){document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active")});
+$("openScreen").onclick=openScreen;$("closeScreen").onclick=()=>{$("screenMode").style.display="none"};$("availOperator").onchange=renderAvailability;$("availMonth").onchange=renderAvailability;$("availYear").onchange=renderAvailability;$("individualOperator").onchange=renderIndividual;$("clearAvailability").onclick=()=>{let id=$("availOperator").value,y=Number($("availYear").value),m=Number($("availMonth").value);if(!id)return;Object.keys(state.availability[id]||{}).forEach(d=>{let dt=date(d);if(dt.getFullYear()===y&&dt.getMonth()===m)delete state.availability[id][d]});save()};$("goAvailability").onclick=()=>{document.querySelector('[data-tab="disponibilidade"]').click();$("availOperator").value=$("individualOperator").value;renderAvailability()};
+$("addOperator").onclick=()=>{let n=$("newName").value.trim();if(!n)return alert("Informe o nome.");let phones=[...new Set($("newPhone").value.split(/[;,\n]+/).map(x=>x.replace(/\D/g,"")).filter(Boolean))];state.ops.push({id:"op"+Date.now(),name:n,phones,phone:phones[0]||""});$("newName").value="";$("newPhone").value="";save()};
+$("addVacation").onclick=()=>{let op=$("vacOperator").value,a=$("vacStart").value,b=$("vacEnd").value;if(!op||!a||!b||a>b)return alert("Informe operador e período válido.");state.vacations.push({op,start:a,end:b});save()};
+$("generate").onclick=generate;$("saveConfig").onclick=()=>{state.config.year=Number($("baseYear").value);state.config.start=$("defaultStart").value;state.config.hours=Number($("shiftHours").value);state.config.credit=Number($("shiftCredit").value);viewYear=state.config.year;save();alert("Parâmetros salvos.")};
+$("monthSelect").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2020,i,1).toLocaleDateString("pt-BR",{month:"long"})}</option>`).join("");
+$("yearSelect").innerHTML=Array.from({length:15},(_,i)=>`<option>${2026+i}</option>`).join("");$("monthSelect").onchange=()=>{viewMonth=Number($("monthSelect").value);renderCalendar()};$("yearSelect").onchange=()=>{viewYear=Number($("yearSelect").value);renderCalendar()};
+$("prevMonth").onclick=()=>{viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--}renderCalendar()};$("nextMonth").onclick=()=>{viewMonth++;if(viewMonth>11){viewMonth=0;viewYear++}renderCalendar()};
+$("export").onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});download(blob,"backup_escala_prf.json")};
+$("downloadCsv").onclick=()=>{let rows=[["Data","Operadores","Inicio","Termino"],...state.shifts.map(s=>[s.date,names(s.ops),s.start,endTime(s.start,Number(state.config.hours))])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\n");download(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),"escala_prf.csv")};
+$("reset").onclick=()=>{if(confirm("Apagar todos os dados salvos neste navegador?")){state=fresh();viewYear=2027;save()}};
+$('enableNotifications').onclick=async()=>{if(!('Notification' in window)){alert('Este navegador não oferece notificações.');return}let p=await Notification.requestPermission();alert(p==='granted'?'Notificações autorizadas. Elas serão exibidas quando o aplicativo estiver aberto e houver alertas.':'Permissão de notificação não concedida.')};
+$('prepareAlert').onclick=()=>{let msg=$('alertMessage').value.trim()||buildAlertMessage();$('alertMessage').value=msg;let id=$('alertOperator').value,o=state.ops.find(x=>x.id===id);if(!o||!operatorPhones(o).length){alert('Cadastre um WhatsApp para este operador.');return}sendWhats(id,msg,0)};
+$('alertType').onchange=()=>{$('alertMessage').value=buildAlertMessage()};$('alertOperator').onchange=()=>{$('alertMessage').value=buildAlertMessage()};
+$("sendAll").onclick=()=>{let msg=$("broadcast").value.trim();if(!msg)return alert("Digite o comunicado.");let ops=state.ops.filter(o=>operatorPhones(o).length);if(!ops.length)return alert("Cadastre os números de WhatsApp.");let i=0;function next(){if(i>=ops.length)return;sendWhats(ops[i++].id,msg);if(i<ops.length&&confirm("Preparar mensagem para o próximo operador?"))next()}next()};
+}
+function download(blob,name){let a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("screenMode").style.display="none"});
+function init(){setup();$("baseYear").value=state.config.year;$("defaultStart").value=state.config.start;$("shiftHours").value=state.config.hours;$("shiftCredit").value=state.config.credit;viewYear=state.config.year;$("yearSelect").value=viewYear;render()}
+async function startSharedApp(){
+ if(!supabaseClient){setSyncStatus("Biblioteca de conexão indisponível · modo local", "#ffd27a");init();return}
+ setSyncStatus("Conectando ao banco compartilhado…");
+ try{
+   const {data,error}=await supabaseClient.from("app_state").select("data,updated_at").eq("id","principal").maybeSingle();
+   if(error) throw error;
+   if(data?.data && Array.isArray(data.data.ops)){
+     state=data.data; state.availability=state.availability||{};
+     localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
+   } else {
+     const {error:writeError}=await supabaseClient.from("app_state").upsert({id:"principal",data:state,updated_at:new Date().toISOString()},{onConflict:"id"});
+     if(writeError) throw writeError;
+   }
+   init();
+   setSyncStatus("Conectado · escala compartilhada em tempo real", "#a9f0c8");
+   realtimeChannel=supabaseClient.channel("escala-prf-compartilhada")
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"app_state",filter:"id=eq.principal"},payload=>{
+      const incoming=payload.new?.data;
+      if(incoming && Array.isArray(incoming.ops)){
+        state=incoming; state.availability=state.availability||{};
+        localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
+        render(); setSyncStatus("Atualizado por outro operador · sincronizado", "#a9f0c8");
+      }
+    })
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"app_state",filter:"id=eq.principal"},payload=>{
+      const incoming=payload.new?.data;
+      if(incoming && Array.isArray(incoming.ops)){state=incoming;state.availability=state.availability||{};localStorage.setItem("escalaPRF_v1",JSON.stringify(state));render();}
+    })
+    .subscribe(status=>{if(status==="SUBSCRIBED")setSyncStatus("Conectado · escala compartilhada em tempo real", "#a9f0c8");else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")setSyncStatus("Banco acessível, mas atualização em tempo real falhou", "#ffd27a")});
+ }catch(err){
+   console.error("Erro ao iniciar sincronização:",err);
+   setSyncStatus("Não foi possível conectar · usando dados locais neste celular", "#ffd27a");
+   init();
+ }
+}
+startSharedApp();
+</script></body></html>
