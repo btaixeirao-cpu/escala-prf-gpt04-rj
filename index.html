@@ -228,9 +228,16 @@ location.href="https://wa.me/55"+phone+"?text="+encodeURIComponent(msg)}
 function populateNewSelects(){
  const fill=(id,keep=true)=>{let el=$(id);if(!el)return;let old=el.value;el.innerHTML=state.ops.map(o=>`<option value="${o.id}">${o.name}</option>`).join('');if(keep&&state.ops.some(o=>o.id===old))el.value=old};
  fill('availOperator');fill('individualOperator');
- $('availMonth').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2020,i,1).toLocaleDateString('pt-BR',{month:'long'})}</option>`).join('');
- $('availYear').innerHTML=Array.from({length:15},(_,i)=>`<option value="${2026+i}">${2026+i}</option>`).join('');
- if(!$('availMonth').dataset.ready){$('availMonth').value=0;$('availYear').value=state.config.year;$('availMonth').dataset.ready='1'}
+ const monthEl=$('availMonth'),yearEl=$('availYear');
+ const oldMonth=monthEl.value,oldYear=yearEl.value,wasReady=monthEl.dataset.ready==='1';
+ monthEl.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2020,i,1).toLocaleDateString('pt-BR',{month:'long'})}</option>`).join('');
+ yearEl.innerHTML=Array.from({length:15},(_,i)=>`<option value="${2026+i}">${2026+i}</option>`).join('');
+ if(wasReady){
+  monthEl.value=oldMonth!==''?oldMonth:'0';
+  yearEl.value=oldYear!==''?oldYear:String(state.config.year);
+ }else{
+  monthEl.value='0';yearEl.value=String(state.config.year);monthEl.dataset.ready='1';
+ }
 }
 function renderAvailability(){let op=$('availOperator')?.value;if(!op)return;let y=Number($('availYear').value||state.config.year),m=Number($('availMonth').value||0),first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),marks=state.availability[op]||{};let out=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<div class="dow">${x}</div>`).join('');for(let i=0;i<offset;i++)out+='<div class="day muted"></div>';for(let d=1;d<=days;d++){let s=iso(new Date(y,m,d)),v=marks[s]||'',cl=v==='available'?'style="background:#e7f7ed;border-color:#8ac9a6"':v==='preferred'?'style="background:#fff0b3;border-color:#e2c45e"':v==='unavailable'?'style="background:#ffe1e1;border-color:#e9a0a0"':'';let label=v==='available'?'Disponível':v==='preferred'?'Preferência':v==='unavailable'?'Indisponível':'';out+=`<div class="day" ${cl} onclick="cycleAvailability('${op}','${s}')"><div class="dayhead"><span>${d}</span></div><small>${label||'Toque para marcar'}</small></div>`}$('availabilityCalendar').innerHTML=out}
 function cycleAvailability(op,s){state.availability[op]=state.availability[op]||{};let cur=state.availability[op][s]||'',next=cur===''?'available':cur==='available'?'preferred':cur==='preferred'?'unavailable':'';if(next)state.availability[op][s]=next;else delete state.availability[op][s];save()}
