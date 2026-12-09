@@ -87,6 +87,8 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_foOClkFuHYuMqwBv0Ne_CA_LERHc67U
 const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let realtimeChannel = null;
 let syncQueue = Promise.resolve();
+let lastRemoteUpdatedAt = "";
+let syncPollTimer = null;
 const $=id=>document.getElementById(id);
 const defaultOps=["Bruno Taixeirao","Átila Gomes","Victor Lima","Evaldo Netto","Marcos Valner"].map((name,i)=>({id:"op"+(i+1),name,phone:""}));
 const holidays={"2027-01-01":"Confraternização Universal","2027-04-21":"Tiradentes","2027-05-01":"Dia do Trabalho","2027-09-07":"Independência do Brasil","2027-10-12":"Nossa Senhora Aparecida","2027-11-02":"Finados","2027-11-15":"Proclamação da República","2027-11-20":"Dia Nacional de Zumbi e da Consciência Negra","2027-12-25":"Natal"};
@@ -100,8 +102,10 @@ function save(){
  if(!supabaseClient){setSyncStatus("Sem conexão com o banco · alterações salvas apenas neste celular", "#ffd27a");return}
  const snapshot=JSON.parse(JSON.stringify(state));
  syncQueue=syncQueue.then(async()=>{
-   const {error}=await supabaseClient.from("app_state").upsert({id:"principal",data:snapshot,updated_at:new Date().toISOString()});
+   const savedAt=new Date().toISOString();
+   const {error}=await supabaseClient.from("app_state").upsert({id:"principal",data:snapshot,updated_at:savedAt},{onConflict:"id"});
    if(error) throw error;
+   lastRemoteUpdatedAt=savedAt;
    setSyncStatus("Sincronizado · alterações compartilhadas", "#a9f0c8");
  }).catch(err=>{console.error("Falha ao sincronizar:",err);setSyncStatus("Falha na sincronização · confira sua internet", "#ffd27a")});
 }
@@ -116,16 +120,48 @@ function weekKey(s){let d=date(s),day=(d.getDay()+6)%7;d.setDate(d.getDate()-day
 function monthHolidays(y,m){return Object.keys(holidays).filter(s=>s.startsWith(y+"-"+String(m+1).padStart(2,"0"))).length}
 function workingDays(y,m){let n=0;for(let d=1;d<=new Date(y,m+1,0).getDate();d++){let x=new Date(y,m,d),s=iso(x);if(x.getDay()!=0&&x.getDay()!=6&&!holidays[s])n++}return n}
 function generate(){
- const y=Number(state.config.year),ops=state.ops;if(ops.length<3){alert("Cadastre pelo menos três operadores.");return}
+ const y=Number(state.config.year),ops=state.ops;
+ if(ops.length<3){alert("Cadastre pelo menos três operadores.");return}
  if(state.shifts.length&&!confirm("Gerar uma nova prévia substituirá os plantões atuais. Deseja continuar?"))return;
- let shifts=[],weekCount={},opWeek={},totalCount={},satCount={},holidayCount={},skipped=[];ops.forEach(o=>{totalCount[o.id]=0;satCount[o.id]=0;holidayCount[o.id]=0});
- let candidates=[];for(let d=new Date(y,0,1);d<=new Date(y,11,31);d.setDate(d.getDate()+1)){const s=iso(d),dow=d.getDay(),firstSat=dow===6&&d.getDate()<=7,firstFri=dow===5&&d.getDate()<=7;if([1,3,5].includes(dow)&&!firstFri)candidates.push({date:s,saturday:false});if(firstSat)candidates.push({date:s,saturday:true})}candidates.sort((a,b)=>a.date.localeCompare(b.date));let monthCount={};
- for(const c of candidates){const s=c.date,dt=date(s),month=dt.getMonth(),wk=weekKey(s),mk=s.slice(0,7),target=Math.max(0,13-Math.floor(monthHolidays(y,month)/2));if((weekCount[wk]||0)>=3||(monthCount[mk]||0)>=target)continue;if(c.saturday&&shifts.some(x=>x.date.startsWith(mk)&&x.saturday))continue;
- const available=ops.filter(o=>!isVacation(o.id,s)&&((state.availability[o.id]||{})[s]||'')!=='unavailable');if(available.length<3){skipped.push(s);continue}
- let sorted=available.map(o=>({o,week:opWeek[wk]?.[o.id]||0,total:totalCount[o.id]||0,sat:satCount[o.id]||0,hol:holidayCount[o.id]||0,pref:((state.availability[o.id]||{})[s]||'')==='preferred'?1:0}));sorted.sort((a,b)=>b.pref-a.pref||a.week-b.week||(c.saturday?a.sat-b.sat:a.total-b.total)||a.hol-b.hol||a.total-b.total);let chosen=sorted.filter(x=>x.week<2).slice(0,3).map(x=>x.o.id);if(chosen.length<3){skipped.push(s);continue}
- shifts.push({id:'sh'+Date.now()+Math.random().toString(16).slice(2),date:s,ops:chosen,start:state.config.start,saturday:c.saturday,notes:''});weekCount[wk]=(weekCount[wk]||0)+1;monthCount[mk]=(monthCount[mk]||0)+1;let holiday=!!holidayFor(s);chosen.forEach(id=>{opWeek[wk]=opWeek[wk]||{};opWeek[wk][id]=(opWeek[wk][id]||0)+1;totalCount[id]++;if(c.saturday)satCount[id]++;if(holiday)holidayCount[id]++})
+ let shifts=[],weekCount={},opWeek={},totalCount={},satCount={},holidayCount={},skipped=[],monthCount={};
+ ops.forEach(o=>{totalCount[o.id]=0;satCount[o.id]=0;holidayCount[o.id]=0});
+ const byWeek={};
+ for(let d=new Date(y,0,1);d<=new Date(y,11,31);d.setDate(d.getDate()+1)){
+  const s=iso(d),wk=weekKey(s);
+  const eligible=ops.filter(o=>!isVacation(o.id,s)&&((state.availability[o.id]||{})[s]||'')!=='unavailable');
+  const explicit=ops.filter(o=>!isVacation(o.id,s)&&['available','preferred'].includes((state.availability[o.id]||{})[s]||''));
+  if(!byWeek[wk])byWeek[wk]=[];
+  if(eligible.length>=3)byWeek[wk].push({date:s,priority:explicit.length>=3,explicitCount:explicit.length,eligibleCount:eligible.length});
+  else skipped.push(s);
  }
- state.shifts=shifts;save();alert(`Prévia gerada: ${shifts.length} plantões. ${skipped.length?skipped.length+' datas foram puladas por falta de operadores elegíveis ou limites.':'Todas as datas candidatas foram avaliadas.'} Revise antes de publicar.`)
+ const weeks=Object.keys(byWeek).sort();
+ for(const wk of weeks){
+  const dates=byWeek[wk];
+  const priority=dates.filter(x=>x.priority).sort((a,b)=>b.explicitCount-a.explicitCount);
+  const alternatives=dates.filter(x=>!x.priority);
+  for(let i=alternatives.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[alternatives[i],alternatives[j]]=[alternatives[j],alternatives[i]]}
+  const ordered=[...priority,...alternatives];
+  let weekSlots=0;
+  for(const c of ordered){
+   if(weekSlots>=3)break;
+   const s=c.date,dt=date(s),mk=s.slice(0,7),target=Math.max(0,13-Math.floor(monthHolidays(y,dt.getMonth())/2));
+   if((monthCount[mk]||0)>=target)continue;
+   const available=ops.filter(o=>!isVacation(o.id,s)&&((state.availability[o.id]||{})[s]||'')!=='unavailable');
+   const sorted=available.map(o=>({o,week:opWeek[wk]?.[o.id]||0,total:totalCount[o.id]||0,sat:satCount[o.id]||0,hol:holidayCount[o.id]||0,mark:(state.availability[o.id]||{})[s]||'',pref:((state.availability[o.id]||{})[s]||'')==='preferred'?2:((state.availability[o.id]||{})[s]||'')==='available'?1:0}));
+   sorted.sort((a,b)=>b.pref-a.pref||a.week-b.week||a.total-b.total||a.sat-b.sat||a.hol-b.hol);
+   const chosen=sorted.filter(x=>x.week<2).slice(0,3).map(x=>x.o.id);
+   if(chosen.length<3){skipped.push(s);continue}
+   const saturday=dt.getDay()===6;
+   shifts.push({id:'sh'+Date.now()+Math.random().toString(16).slice(2),date:s,ops:chosen,start:state.config.start,saturday,notes:''});
+   weekSlots++;weekCount[wk]=(weekCount[wk]||0)+1;monthCount[mk]=(monthCount[mk]||0)+1;
+   const holiday=!!holidayFor(s);
+   chosen.forEach(id=>{opWeek[wk]=opWeek[wk]||{};opWeek[wk][id]=(opWeek[wk][id]||0)+1;totalCount[id]++;if(saturday)satCount[id]++;if(holiday)holidayCount[id]++});
+  }
+ }
+ shifts.sort((a,b)=>a.date.localeCompare(b.date));
+ state.shifts=shifts;save();
+ const priorityUsed=shifts.filter(x=>ops.filter(o=>!isVacation(o.id,x.date)&&['available','preferred'].includes((state.availability[o.id]||{})[x.date]||'')).length>=3).length;
+ alert(`Prévia gerada: ${shifts.length} plantões. ${priorityUsed} em datas com pelo menos 3 indicações de disponibilidade. Os demais foram sorteados entre datas elegíveis. ${skipped.length?skipped.length+' datas foram descartadas por falta de equipe ou limites.':''} Revise antes de publicar.`)
 }
 function render(){populateNewSelects();renderMetrics();renderProPanel();renderSmartAlerts();renderRanking();renderUpcoming();renderCalendar();renderOps();renderVacations();renderBank();renderWhatsApp();populateSelects();populateAlertOperators();renderAvailability();renderIndividual()}
 
@@ -224,35 +260,56 @@ $("sendAll").onclick=()=>{let msg=$("broadcast").value.trim();if(!msg)return ale
 function download(blob,name){let a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("screenMode").style.display="none"});
 function init(){setup();$("baseYear").value=state.config.year;$("defaultStart").value=state.config.start;$("shiftHours").value=state.config.hours;$("shiftCredit").value=state.config.credit;viewYear=state.config.year;$("yearSelect").value=viewYear;render()}
+function applyRemoteRow(row){
+ if(!row || !row.data || !Array.isArray(row.data.ops)) return false;
+ const stamp=row.updated_at || "";
+ if(stamp && lastRemoteUpdatedAt && stamp <= lastRemoteUpdatedAt) return false;
+ state=row.data; state.availability=state.availability||{};
+ localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
+ if(stamp) lastRemoteUpdatedAt=stamp;
+ render();
+ setSyncStatus("Atualizado automaticamente · escala sincronizada", "#a9f0c8");
+ return true;
+}
+async function checkSharedState(){
+ if(!supabaseClient) return;
+ try{
+   const {data,error}=await supabaseClient.from("app_state").select("data,updated_at").eq("id","principal").maybeSingle();
+   if(error) throw error;
+   if(data) applyRemoteRow(data);
+ }catch(err){console.warn("Verificação automática da escala:",err);}
+}
 async function startSharedApp(){
- if(!supabaseClient){setSyncStatus("Biblioteca de conexão indisponível · modo local", "#ffd27a");init();return}
+ if(!supabaseClient){setSyncStatus("Sem conexão com o banco · modo local", "#ffd27a");init();return}
  setSyncStatus("Conectando ao banco compartilhado…");
  try{
    const {data,error}=await supabaseClient.from("app_state").select("data,updated_at").eq("id","principal").maybeSingle();
    if(error) throw error;
    if(data?.data && Array.isArray(data.data.ops)){
      state=data.data; state.availability=state.availability||{};
+     lastRemoteUpdatedAt=data.updated_at||"";
      localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
    } else {
-     const {error:writeError}=await supabaseClient.from("app_state").upsert({id:"principal",data:state,updated_at:new Date().toISOString()},{onConflict:"id"});
+     const savedAt=new Date().toISOString();
+     const {error:writeError}=await supabaseClient.from("app_state").upsert({id:"principal",data:state,updated_at:savedAt},{onConflict:"id"});
      if(writeError) throw writeError;
+     lastRemoteUpdatedAt=savedAt;
    }
    init();
-   setSyncStatus("Conectado · escala compartilhada em tempo real", "#a9f0c8");
-   realtimeChannel=supabaseClient.channel("escala-prf-compartilhada")
-    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"app_state",filter:"id=eq.principal"},payload=>{
-      const incoming=payload.new?.data;
-      if(incoming && Array.isArray(incoming.ops)){
-        state=incoming; state.availability=state.availability||{};
-        localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
-        render(); setSyncStatus("Atualizado por outro operador · sincronizado", "#a9f0c8");
-      }
+   realtimeChannel=supabaseClient.channel("escala-prf-compartilhada-v2")
+    .on("postgres_changes",{event:"*",schema:"public",table:"app_state",filter:"id=eq.principal"},payload=>{
+      if(payload.eventType==="DELETE") return;
+      applyRemoteRow(payload.new);
     })
-    .on("postgres_changes",{event:"INSERT",schema:"public",table:"app_state",filter:"id=eq.principal"},payload=>{
-      const incoming=payload.new?.data;
-      if(incoming && Array.isArray(incoming.ops)){state=incoming;state.availability=state.availability||{};localStorage.setItem("escalaPRF_v1",JSON.stringify(state));render();}
-    })
-    .subscribe(status=>{if(status==="SUBSCRIBED")setSyncStatus("Conectado · escala compartilhada em tempo real", "#a9f0c8");else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")setSyncStatus("Banco acessível, mas atualização em tempo real falhou", "#ffd27a")});
+    .subscribe(status=>{
+      if(status==="SUBSCRIBED") setSyncStatus("Conectado · atualizações automáticas ativas", "#a9f0c8");
+      else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT") setSyncStatus("Realtime indisponível · verificando alterações automaticamente", "#ffd27a");
+      else if(status==="CLOSED") setSyncStatus("Canal em reconexão · verificação automática ativa", "#ffd27a");
+    });
+   // Plano de segurança: consulta o banco a cada 5 segundos caso o navegador
+   // ou a conexão não entregue um evento Realtime.
+   if(syncPollTimer) clearInterval(syncPollTimer);
+   syncPollTimer=setInterval(checkSharedState,5000);
  }catch(err){
    console.error("Erro ao iniciar sincronização:",err);
    setSyncStatus("Não foi possível conectar · usando dados locais neste celular", "#ffd27a");
