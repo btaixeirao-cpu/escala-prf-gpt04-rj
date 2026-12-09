@@ -93,6 +93,7 @@ const $=id=>document.getElementById(id);
 const defaultOps=["Bruno Taixeirao","Átila Gomes","Victor Lima","Evaldo Netto","Marcos Valner"].map((name,i)=>({id:"op"+(i+1),name,phone:""}));
 const holidays={"2027-01-01":"Confraternização Universal","2027-04-21":"Tiradentes","2027-05-01":"Dia do Trabalho","2027-09-07":"Independência do Brasil","2027-10-12":"Nossa Senhora Aparecida","2027-11-02":"Finados","2027-11-15":"Proclamação da República","2027-11-20":"Dia Nacional de Zumbi e da Consciência Negra","2027-12-25":"Natal"};
 let state=load(), viewYear=Number(state.config.year)||2027,viewMonth=0;
+let availabilityView={month:0,year:Number(state.config.year)||2027,operator:null};
 function load(){try{let x=JSON.parse(localStorage.getItem("escalaPRF_v1"))||fresh();x.availability=x.availability||{};return x}catch(e){return fresh()}}
 function fresh(){return {ops:defaultOps,vacations:[],shifts:[],availability:{},config:{year:2027,start:"07:00",hours:16,credit:1.5}}}
 function setSyncStatus(message, color="#d7e8f5") { const el=$("syncStatus"); if(el){el.textContent=message;el.style.color=color;} }
@@ -232,15 +233,48 @@ function populateNewSelects(){
  const oldMonth=monthEl.value,oldYear=yearEl.value,wasReady=monthEl.dataset.ready==='1';
  monthEl.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2020,i,1).toLocaleDateString('pt-BR',{month:'long'})}</option>`).join('');
  yearEl.innerHTML=Array.from({length:15},(_,i)=>`<option value="${2026+i}">${2026+i}</option>`).join('');
- if(wasReady){
-  monthEl.value=oldMonth!==''?oldMonth:'0';
-  yearEl.value=oldYear!==''?oldYear:String(state.config.year);
- }else{
-  monthEl.value='0';yearEl.value=String(state.config.year);monthEl.dataset.ready='1';
- }
+ const wantedMonth=wasReady?(oldMonth!==''?Number(oldMonth):availabilityView.month):0;
+ const wantedYear=wasReady?(oldYear!==''?Number(oldYear):availabilityView.year):(Number(state.config.year)||2027);
+ monthEl.value=String(Number.isInteger(wantedMonth)&&wantedMonth>=0&&wantedMonth<12?wantedMonth:0);
+ yearEl.value=String(wantedYear>=2026&&wantedYear<=2040?wantedYear:(Number(state.config.year)||2027));
+ if(!$('availOperator').value && availabilityView.operator) $('availOperator').value=availabilityView.operator;
+ monthEl.dataset.ready='1';
+ availabilityView.month=Number(monthEl.value);availabilityView.year=Number(yearEl.value);availabilityView.operator=$('availOperator').value;
 }
-function renderAvailability(){let op=$('availOperator')?.value;if(!op)return;let y=Number($('availYear').value||state.config.year),m=Number($('availMonth').value||0),first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),marks=state.availability[op]||{};let out=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<div class="dow">${x}</div>`).join('');for(let i=0;i<offset;i++)out+='<div class="day muted"></div>';for(let d=1;d<=days;d++){let s=iso(new Date(y,m,d)),v=marks[s]||'',cl=v==='available'?'style="background:#e7f7ed;border-color:#8ac9a6"':v==='preferred'?'style="background:#fff0b3;border-color:#e2c45e"':v==='unavailable'?'style="background:#ffe1e1;border-color:#e9a0a0"':'';let label=v==='available'?'Disponível':v==='preferred'?'Preferência':v==='unavailable'?'Indisponível':'';out+=`<div class="day" ${cl} onclick="cycleAvailability('${op}','${s}')"><div class="dayhead"><span>${d}</span></div><small>${label||'Toque para marcar'}</small></div>`}$('availabilityCalendar').innerHTML=out}
-function cycleAvailability(op,s){state.availability[op]=state.availability[op]||{};let cur=state.availability[op][s]||'',next=cur===''?'available':cur==='available'?'preferred':cur==='preferred'?'unavailable':'';if(next)state.availability[op][s]=next;else delete state.availability[op][s];save()}
+function renderAvailability(){
+ let op=$('availOperator')?.value;if(!op)return;
+ let y=Number($('availYear').value||state.config.year),m=Number($('availMonth').value||0);
+ availabilityView={month:m,year:y,operator:op};
+ let first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),marks=state.availability[op]||{};
+ let out=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<div class="dow">${x}</div>`).join('');
+ for(let i=0;i<offset;i++)out+='<div class="day muted"></div>';
+ for(let d=1;d<=days;d++){
+  let s=iso(new Date(y,m,d)),v=marks[s]||'',cl=v==='available'?'style="background:#e7f7ed;border-color:#8ac9a6"':v==='preferred'?'style="background:#fff0b3;border-color:#e2c45e"':v==='unavailable'?'style="background:#ffe1e1;border-color:#e9a0a0"':'';
+  let label=v==='available'?'Disponível':v==='preferred'?'Preferência':v==='unavailable'?'Indisponível':'';
+  out+=`<div class="day" ${cl} onclick="cycleAvailability('${op}','${s}')"><div class="dayhead"><span>${d}</span></div><small>${label||'Toque para marcar'}</small></div>`;
+ }
+ $('availabilityCalendar').innerHTML=out;
+}
+function saveAvailabilityOnly(){
+ localStorage.setItem('escalaPRF_v1',JSON.stringify(state));
+ if(!supabaseClient){setSyncStatus('Sem conexão com o banco · alterações salvas apenas neste celular','#ffd27a');return}
+ const snapshot=JSON.parse(JSON.stringify(state));
+ syncQueue=syncQueue.then(async()=>{
+  const savedAt=new Date().toISOString();
+  const {error}=await supabaseClient.from('app_state').upsert({id:'principal',data:snapshot,updated_at:savedAt},{onConflict:'id'});
+  if(error)throw error;
+  lastRemoteUpdatedAt=savedAt;
+  setSyncStatus('Sincronizado · alterações compartilhadas','#a9f0c8');
+ }).catch(err=>{console.error('Falha ao sincronizar:',err);setSyncStatus('Falha na sincronização · confira sua internet','#ffd27a')});
+}
+function cycleAvailability(op,s){
+ state.availability[op]=state.availability[op]||{};
+ let cur=state.availability[op][s]||'',next=cur===''?'available':cur==='available'?'preferred':cur==='preferred'?'unavailable':'';
+ if(next)state.availability[op][s]=next;else delete state.availability[op][s];
+ availabilityView.operator=op;
+ saveAvailabilityOnly();
+ renderAvailability();
+}
 function renderIndividual(){let id=$('individualOperator')?.value,o=state.ops.find(x=>x.id===id);if(!o)return;let today=iso(new Date()),mine=state.shifts.filter(s=>s.ops.includes(id)).sort((a,b)=>a.date.localeCompare(b.date)),future=mine.filter(s=>s.date>=today),next=future[0],vac=state.vacations.filter(v=>v.op===id),vacDays=vacationDaysFor(id),marks=state.availability[id]||{},marked=Object.entries(marks).filter(([d,v])=>d.startsWith(String(state.config.year))&&v).length;
  $('individualNext').textContent=next?fmt(next.date):'—';$('individualCount').textContent=mine.length;$('individualVacation').textContent=vacDays;let credits=mine.length*Number(state.config.credit)+Object.keys(holidays).filter(d=>d.startsWith(String(state.config.year)+'-')).length*8;$('individualBank').textContent=credits.toFixed(1)+' h';
  $('individualShifts').innerHTML=future.slice(0,10).map(s=>`<div class="operator"><div><b>${fmt(s.date)}</b><div class="small">${dayName(s.date)} · ${s.start}–${endTime(s.start,Number(state.config.hours))}</div></div><span class="pill">${s.saturday?'Sábado':'Plantão'}</span></div>`).join('')||'<p class="small">Nenhum plantão futuro.</p>';
@@ -249,7 +283,7 @@ function renderIndividual(){let id=$('individualOperator')?.value,o=state.ops.fi
 }
 function openScreen(){let el=$('screenMode');el.style.display='block';let today=iso(new Date()),sh=shiftOn(today),next=state.shifts.filter(x=>x.date>today).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8),alerts=smartAlertData();$('screenDate').textContent=new Date().toLocaleString('pt-BR',{dateStyle:'full',timeStyle:'short'});$('screenMetrics').innerHTML=[['Operadores',state.ops.length],['Plantões previstos',state.shifts.length],['Férias hoje',state.ops.filter(o=>isVacation(o.id,today)).length],['Alertas',alerts.length]].map(x=>`<div class="metric" style="background:#18344d;border-color:#31516b;color:white"><strong style="color:#fff;font-size:clamp(24px,3vw,38px)">${x[1]}</strong><span style="color:#c8d7e5">${x[0]}</span></div>`).join('');$('screenToday').innerHTML=sh?`<b>${names(sh.ops)}</b><div style="color:#c8d7e5;margin-top:8px">Início ${sh.start} · término ${endTime(sh.start,Number(state.config.hours))}</div>`:'<span style="color:#c8d7e5">Nenhum plantão cadastrado para hoje.</span>';$('screenUpcoming').innerHTML=next.map(x=>`<div style="padding:8px 0;border-bottom:1px solid #31516b"><b>${fmt(x.date)}</b><div style="color:#c8d7e5">${names(x.ops)} · ${x.start}</div></div>`).join('')||'Sem próximos plantões';$('screenAlerts').innerHTML=alerts.slice(0,6).map(x=>`<div style="padding:8px 0;border-bottom:1px solid #31516b"><b>${x.title}</b><div style="color:#c8d7e5">${x.body}</div></div>`).join('')||'Nenhum alerta';}
 function setup(){document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active")});
-$("openScreen").onclick=openScreen;$("closeScreen").onclick=()=>{$("screenMode").style.display="none"};$("availOperator").onchange=renderAvailability;$("availMonth").onchange=renderAvailability;$("availYear").onchange=renderAvailability;$("individualOperator").onchange=renderIndividual;$("clearAvailability").onclick=()=>{let id=$("availOperator").value,y=Number($("availYear").value),m=Number($("availMonth").value);if(!id)return;Object.keys(state.availability[id]||{}).forEach(d=>{let dt=date(d);if(dt.getFullYear()===y&&dt.getMonth()===m)delete state.availability[id][d]});save()};$("goAvailability").onclick=()=>{document.querySelector('[data-tab="disponibilidade"]').click();$("availOperator").value=$("individualOperator").value;renderAvailability()};
+$("openScreen").onclick=openScreen;$("closeScreen").onclick=()=>{$("screenMode").style.display="none"};$("availOperator").onchange=renderAvailability;$("availMonth").onchange=renderAvailability;$("availYear").onchange=renderAvailability;$("individualOperator").onchange=renderIndividual;$("clearAvailability").onclick=()=>{let id=$("availOperator").value,y=Number($("availYear").value),m=Number($("availMonth").value);if(!id)return;Object.keys(state.availability[id]||{}).forEach(d=>{let dt=date(d);if(dt.getFullYear()===y&&dt.getMonth()===m)delete state.availability[id][d]});saveAvailabilityOnly();renderAvailability()};$("goAvailability").onclick=()=>{document.querySelector('[data-tab="disponibilidade"]').click();$("availOperator").value=$("individualOperator").value;renderAvailability()};
 $("addOperator").onclick=()=>{let n=$("newName").value.trim();if(!n)return alert("Informe o nome.");let phones=[...new Set($("newPhone").value.split(/[;,\n]+/).map(x=>x.replace(/\D/g,"")).filter(Boolean))];state.ops.push({id:"op"+Date.now(),name:n,phones,phone:phones[0]||""});$("newName").value="";$("newPhone").value="";save()};
 $("addVacation").onclick=()=>{let op=$("vacOperator").value,a=$("vacStart").value,b=$("vacEnd").value;if(!op||!a||!b||a>b)return alert("Informe operador e período válido.");state.vacations.push({op,start:a,end:b});save()};
 $("generate").onclick=generate;$("saveConfig").onclick=()=>{state.config.year=Number($("baseYear").value);state.config.start=$("defaultStart").value;state.config.hours=Number($("shiftHours").value);state.config.credit=Number($("shiftCredit").value);viewYear=state.config.year;save();alert("Parâmetros salvos.")};
