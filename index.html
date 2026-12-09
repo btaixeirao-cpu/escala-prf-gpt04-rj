@@ -62,7 +62,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;b
 <section id="individual" class="panel">
 <div class="card"><h2>Área individual do operador</h2><p class="small">Consulta individual de escala, férias, banco de horas e disponibilidade. Nesta versão, a seleção é local; login seguro por usuário exige backend.</p><div class="grid"><div><label>Selecionar operador</label><select id="individualOperator"></select></div><div class="metric"><strong id="individualNext">—</strong><span>Próximo plantão</span></div><div class="metric"><strong id="individualCount">0</strong><span>Plantões no ano</span></div><div class="metric"><strong id="individualVacation">0</strong><span>Dias de férias no ano</span></div><div class="metric"><strong id="individualBank">0 h</strong><span>Créditos estimados</span></div></div>
 <div class="grid" style="margin-top:12px"><div class="card"><h3>Meus próximos plantões</h3><div id="individualShifts"></div></div><div class="card"><h3>Meu calendário de férias</h3><div id="individualVacations"></div></div></div>
-<div class="card"><h3>Minha disponibilidade</h3><p id="individualAvailability" class="small">Selecione um operador.</p><button class="secondary" id="goAvailability">Editar minha disponibilidade</button></div></div>
+<div class="card"><h3>Minha disponibilidade</h3><p id="individualAvailability" class="small">Selecione um operador.</p><button class="secondary" id="goAvailability">Editar minha disponibilidade</button></div>
+<div class="card"><h3>Meus lembretes</h3><p class="small">Audiência, Missão ou Outros. O aviso é programado para 24 horas antes do compromisso.</p><div class="grid"><div><label>Categoria</label><select id="reminderCategory"><option>Audiência</option><option>Missão</option><option>Outros</option></select></div><div><label>Título</label><input id="reminderTitle" placeholder="Ex.: Audiência — processo..."></div><div><label>Data</label><input type="date" id="reminderDate"></div><div><label>Horário</label><input type="time" id="reminderTime" value="09:00"></div></div><label>Descrição</label><textarea id="reminderDescription" rows="2" placeholder="Detalhes do compromisso (opcional)"></textarea><button id="addReminder" style="margin-top:9px">Salvar lembrete</button><div id="reminderList" style="margin-top:12px"></div></div>
+<div class="card"><h3>Missões e períodos de indisponibilidade</h3><p class="small">Ao cadastrar uma missão, o operador ficará automaticamente indisponível para escala durante todo o período.</p><div class="grid"><div><label>Nome da missão</label><input id="missionTitle" placeholder="Ex.: Operação especial"></div><div><label>Início</label><input type="date" id="missionStart"></div><div><label>Fim</label><input type="date" id="missionEnd"></div></div><label>Descrição (opcional)</label><textarea id="missionDescription" rows="2" placeholder="Local, atividade ou observações"></textarea><button id="addMission" style="margin-top:9px">Cadastrar missão e bloquear período</button><div id="missionList" style="margin-top:12px"></div></div></div>
 </section>
 <div id="screenMode" style="display:none;position:fixed;inset:0;z-index:100;background:#0b1b2c;color:white;padding:clamp(14px,3vw,36px);overflow:auto">
 <div class="row between"><div><div style="font-size:12px;letter-spacing:2px;color:#b8c9d8">POLÍCIA RODOVIÁRIA FEDERAL · GPT 04 RJ</div><h1 style="font-size:clamp(24px,4vw,42px);margin:5px 0">Painel operacional</h1><div id="screenDate" style="color:#c8d7e5"></div></div><button id="closeScreen" class="secondary">Sair do modo telão ✕</button></div>
@@ -94,8 +96,8 @@ const defaultOps=["Bruno Taixeirao","Átila Gomes","Victor Lima","Evaldo Netto",
 const holidays={"2027-01-01":"Confraternização Universal","2027-04-21":"Tiradentes","2027-05-01":"Dia do Trabalho","2027-09-07":"Independência do Brasil","2027-10-12":"Nossa Senhora Aparecida","2027-11-02":"Finados","2027-11-15":"Proclamação da República","2027-11-20":"Dia Nacional de Zumbi e da Consciência Negra","2027-12-25":"Natal"};
 let state=load(), viewYear=Number(state.config.year)||2027,viewMonth=0;
 let availabilityView={month:0,year:Number(state.config.year)||2027,operator:null};
-function load(){try{let x=JSON.parse(localStorage.getItem("escalaPRF_v1"))||fresh();x.availability=x.availability||{};return x}catch(e){return fresh()}}
-function fresh(){return {ops:defaultOps,vacations:[],shifts:[],availability:{},config:{year:2027,start:"07:00",hours:16,credit:1.5}}}
+function load(){try{let x=JSON.parse(localStorage.getItem("escalaPRF_v1"))||fresh();x.availability=x.availability||{};x.missions=x.missions||[];x.reminders=x.reminders||[];return x}catch(e){return fresh()}}
+function fresh(){return {ops:defaultOps,vacations:[],shifts:[],availability:{},missions:[],reminders:[],config:{year:2027,start:"07:00",hours:16,credit:1.5}}}
 function setSyncStatus(message, color="#d7e8f5") { const el=$("syncStatus"); if(el){el.textContent=message;el.style.color=color;} }
 function save(){
  localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
@@ -116,6 +118,8 @@ function fmt(s){return date(s).toLocaleDateString("pt-BR")}
 function dayName(s){return date(s).toLocaleDateString("pt-BR",{weekday:"long"})}
 function endTime(start,h){let [a,b]=start.split(":").map(Number),m=a*60+b+h*60;return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0")+" ("+(Math.floor(m/1440)?"dia seguinte":"mesmo dia")+")"}
 function isVacation(id,s){return state.vacations.some(v=>v.op===id&&s>=v.start&&s<=v.end)}
+function isMissionUnavailable(id,s){return (state.missions||[]).some(m=>m.op===id&&s>=m.start&&s<=m.end)}
+function isUnavailable(id,s){return isVacation(id,s)||isMissionUnavailable(id,s)}
 function shiftOn(s){return state.shifts.find(x=>x.date===s)}
 function weekKey(s){let d=date(s),day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return iso(d)}
 function monthHolidays(y,m){return Object.keys(holidays).filter(s=>s.startsWith(y+"-"+String(m+1).padStart(2,"0"))).length}
@@ -129,8 +133,8 @@ function generate(){
  const byWeek={};
  for(let d=new Date(y,0,1);d<=new Date(y,11,31);d.setDate(d.getDate()+1)){
   const s=iso(d),wk=weekKey(s);
-  const eligible=ops.filter(o=>!isVacation(o.id,s)&&((state.availability[o.id]||{})[s]||'')!=='unavailable');
-  const explicit=ops.filter(o=>!isVacation(o.id,s)&&['available','preferred'].includes((state.availability[o.id]||{})[s]||''));
+  const eligible=ops.filter(o=>!isUnavailable(o.id,s)&&((state.availability[o.id]||{})[s]||'')!=='unavailable');
+  const explicit=ops.filter(o=>!isUnavailable(o.id,s)&&['available','preferred'].includes((state.availability[o.id]||{})[s]||''));
   if(!byWeek[wk])byWeek[wk]=[];
   if(eligible.length>=3)byWeek[wk].push({date:s,priority:explicit.length>=3,explicitCount:explicit.length,eligibleCount:eligible.length});
   else skipped.push(s);
@@ -147,7 +151,7 @@ function generate(){
    if(weekSlots>=3)break;
    const s=c.date,dt=date(s),mk=s.slice(0,7),target=Math.max(0,13-Math.floor(monthHolidays(y,dt.getMonth())/2));
    if((monthCount[mk]||0)>=target)continue;
-   const available=ops.filter(o=>!isVacation(o.id,s)&&((state.availability[o.id]||{})[s]||'')!=='unavailable');
+   const available=ops.filter(o=>!isUnavailable(o.id,s)&&((state.availability[o.id]||{})[s]||'')!=='unavailable');
    const sorted=available.map(o=>({o,week:opWeek[wk]?.[o.id]||0,total:totalCount[o.id]||0,sat:satCount[o.id]||0,hol:holidayCount[o.id]||0,mark:(state.availability[o.id]||{})[s]||'',pref:((state.availability[o.id]||{})[s]||'')==='preferred'?2:((state.availability[o.id]||{})[s]||'')==='available'?1:0}));
    sorted.sort((a,b)=>b.pref-a.pref||a.week-b.week||a.total-b.total||a.sat-b.sat||a.hol-b.hol);
    const chosen=sorted.filter(x=>x.week<2).slice(0,3).map(x=>x.o.id);
@@ -249,8 +253,8 @@ function renderAvailability(){
  let out=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<div class="dow">${x}</div>`).join('');
  for(let i=0;i<offset;i++)out+='<div class="day muted"></div>';
  for(let d=1;d<=days;d++){
-  let s=iso(new Date(y,m,d)),v=marks[s]||'',cl=v==='available'?'style="background:#e7f7ed;border-color:#8ac9a6"':v==='preferred'?'style="background:#fff0b3;border-color:#e2c45e"':v==='unavailable'?'style="background:#ffe1e1;border-color:#e9a0a0"':'';
-  let label=v==='available'?'Disponível':v==='preferred'?'Preferência':v==='unavailable'?'Indisponível':'';
+  let s=iso(new Date(y,m,d)),v=marks[s]||'',missionBlocked=isMissionUnavailable(op,s),cl=missionBlocked?'style="background:#ffe1e1;border-color:#e9a0a0"':v==='available'?'style="background:#e7f7ed;border-color:#8ac9a6"':v==='preferred'?'style="background:#fff0b3;border-color:#e2c45e"':v==='unavailable'?'style="background:#ffe1e1;border-color:#e9a0a0"':'';
+  let label=missionBlocked?'Missão':v==='available'?'Disponível':v==='preferred'?'Preferência':v==='unavailable'?'Indisponível':'';
   out+=`<div class="day" ${cl} onclick="cycleAvailability('${op}','${s}')"><div class="dayhead"><span>${d}</span></div><small>${label||'Toque para marcar'}</small></div>`;
  }
  $('availabilityCalendar').innerHTML=out;
@@ -275,15 +279,27 @@ function cycleAvailability(op,s){
  saveAvailabilityOnly();
  renderAvailability();
 }
-function renderIndividual(){let id=$('individualOperator')?.value,o=state.ops.find(x=>x.id===id);if(!o)return;let today=iso(new Date()),mine=state.shifts.filter(s=>s.ops.includes(id)).sort((a,b)=>a.date.localeCompare(b.date)),future=mine.filter(s=>s.date>=today),next=future[0],vac=state.vacations.filter(v=>v.op===id),vacDays=vacationDaysFor(id),marks=state.availability[id]||{},marked=Object.entries(marks).filter(([d,v])=>d.startsWith(String(state.config.year))&&v).length;
+function renderIndividual(){let id=$('individualOperator')?.value,o=state.ops.find(x=>x.id===id);if(!o)return;state.missions=state.missions||[];state.reminders=state.reminders||[];let today=iso(new Date()),mine=state.shifts.filter(s=>s.ops.includes(id)).sort((a,b)=>a.date.localeCompare(b.date)),future=mine.filter(s=>s.date>=today),next=future[0],vac=state.vacations.filter(v=>v.op===id),vacDays=vacationDaysFor(id),marks=state.availability[id]||{},marked=Object.entries(marks).filter(([d,v])=>d.startsWith(String(state.config.year))&&v).length;
  $('individualNext').textContent=next?fmt(next.date):'—';$('individualCount').textContent=mine.length;$('individualVacation').textContent=vacDays;let credits=mine.length*Number(state.config.credit)+Object.keys(holidays).filter(d=>d.startsWith(String(state.config.year)+'-')).length*8;$('individualBank').textContent=credits.toFixed(1)+' h';
  $('individualShifts').innerHTML=future.slice(0,10).map(s=>`<div class="operator"><div><b>${fmt(s.date)}</b><div class="small">${dayName(s.date)} · ${s.start}–${endTime(s.start,Number(state.config.hours))}</div></div><span class="pill">${s.saturday?'Sábado':'Plantão'}</span></div>`).join('')||'<p class="small">Nenhum plantão futuro.</p>';
  $('individualVacations').innerHTML=vac.map(v=>`<div class="operator"><b>${fmt(v.start)} a ${fmt(v.end)}</b></div>`).join('')||'<p class="small">Nenhum período de férias cadastrado.</p>';
  $('individualAvailability').textContent=`${marked} dias com disponibilidade marcada em ${state.config.year}. A disponibilidade é usada pelo motor inteligente.`;
+ const missions=state.missions.filter(m=>m.op===id).sort((a,b)=>a.start.localeCompare(b.start));
+ $('missionList').innerHTML=missions.map(m=>`<div class="operator"><div><b>${escapeHtml(m.title)}</b><div class="small">${fmt(m.start)} a ${fmt(m.end)}${m.description?' · '+escapeHtml(m.description):''}</div><span class="pill red">Indisponível no período</span></div><button class="danger" onclick="removeMission('${m.id}')">Excluir</button></div>`).join('')||'<p class="small">Nenhuma missão cadastrada.</p>';
+ const reminders=state.reminders.filter(r=>r.op===id).sort((a,b)=>(a.date+'T'+(a.time||'00:00')).localeCompare(b.date+'T'+(b.time||'00:00')));
+ $('reminderList').innerHTML=reminders.map(r=>`<div class="operator"><div><b>${escapeHtml(r.category)} · ${escapeHtml(r.title)}</b><div class="small">${fmt(r.date)} às ${r.time||'09:00'}${r.description?' · '+escapeHtml(r.description):''}</div><span class="pill">Alerta: 1 dia antes</span></div><button class="danger" onclick="removeReminder('${r.id}')">Excluir</button></div>`).join('')||'<p class="small">Nenhum lembrete cadastrado.</p>';
+ checkReminderNotifications(id);
 }
+function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function checkReminderNotifications(id){if(!('Notification' in window)||Notification.permission!=='granted')return;let now=Date.now();(state.reminders||[]).filter(r=>r.op===id).forEach(r=>{let due=new Date(r.date+'T'+(r.time||'09:00')+':00').getTime(),key='prf-reminder-'+r.id;if(now>=due-24*60*60*1000&&now<due&&!localStorage.getItem(key)){new Notification('Lembrete · Escala PRF',{body:`${r.category}: ${r.title} — amanhã às ${r.time||'09:00'}`});localStorage.setItem(key,'1')}})}
+function removeMission(id){if(!confirm('Excluir esta missão e liberar o período na disponibilidade?'))return;state.missions=state.missions.filter(m=>m.id!==id);save()}
+function removeReminder(id){if(!confirm('Excluir este lembrete?'))return;state.reminders=state.reminders.filter(r=>r.id!==id);localStorage.removeItem('prf-reminder-'+id);save()}
+
 function openScreen(){let el=$('screenMode');el.style.display='block';let today=iso(new Date()),sh=shiftOn(today),next=state.shifts.filter(x=>x.date>today).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8),alerts=smartAlertData();$('screenDate').textContent=new Date().toLocaleString('pt-BR',{dateStyle:'full',timeStyle:'short'});$('screenMetrics').innerHTML=[['Operadores',state.ops.length],['Plantões previstos',state.shifts.length],['Férias hoje',state.ops.filter(o=>isVacation(o.id,today)).length],['Alertas',alerts.length]].map(x=>`<div class="metric" style="background:#18344d;border-color:#31516b;color:white"><strong style="color:#fff;font-size:clamp(24px,3vw,38px)">${x[1]}</strong><span style="color:#c8d7e5">${x[0]}</span></div>`).join('');$('screenToday').innerHTML=sh?`<b>${names(sh.ops)}</b><div style="color:#c8d7e5;margin-top:8px">Início ${sh.start} · término ${endTime(sh.start,Number(state.config.hours))}</div>`:'<span style="color:#c8d7e5">Nenhum plantão cadastrado para hoje.</span>';$('screenUpcoming').innerHTML=next.map(x=>`<div style="padding:8px 0;border-bottom:1px solid #31516b"><b>${fmt(x.date)}</b><div style="color:#c8d7e5">${names(x.ops)} · ${x.start}</div></div>`).join('')||'Sem próximos plantões';$('screenAlerts').innerHTML=alerts.slice(0,6).map(x=>`<div style="padding:8px 0;border-bottom:1px solid #31516b"><b>${x.title}</b><div style="color:#c8d7e5">${x.body}</div></div>`).join('')||'Nenhum alerta';}
 function setup(){document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active")});
 $("openScreen").onclick=openScreen;$("closeScreen").onclick=()=>{$("screenMode").style.display="none"};$("availOperator").onchange=renderAvailability;$("availMonth").onchange=renderAvailability;$("availYear").onchange=renderAvailability;$("individualOperator").onchange=renderIndividual;$("clearAvailability").onclick=()=>{let id=$("availOperator").value,y=Number($("availYear").value),m=Number($("availMonth").value);if(!id)return;Object.keys(state.availability[id]||{}).forEach(d=>{let dt=date(d);if(dt.getFullYear()===y&&dt.getMonth()===m)delete state.availability[id][d]});saveAvailabilityOnly();renderAvailability()};$("goAvailability").onclick=()=>{document.querySelector('[data-tab="disponibilidade"]').click();$("availOperator").value=$("individualOperator").value;renderAvailability()};
+$('addMission').onclick=()=>{let op=$('individualOperator').value,title=$('missionTitle').value.trim(),start=$('missionStart').value,end=$('missionEnd').value;if(!op||!title||!start||!end||start>end)return alert('Informe o nome da missão e um período válido.');state.missions=state.missions||[];state.missions.push({id:'ms'+Date.now(),op,title,start,end,description:$('missionDescription').value.trim()});$('missionTitle').value='';$('missionDescription').value='';$('missionStart').value='';$('missionEnd').value='';save();alert('Missão cadastrada. O operador ficará indisponível em todo o período.');};
+$('addReminder').onclick=()=>{let op=$('individualOperator').value,title=$('reminderTitle').value.trim(),dateValue=$('reminderDate').value,time=$('reminderTime').value||'09:00';if(!op||!title||!dateValue)return alert('Informe o título e a data do lembrete.');state.reminders=state.reminders||[];let id='rd'+Date.now();state.reminders.push({id,op,category:$('reminderCategory').value,title,date:dateValue,time,description:$('reminderDescription').value.trim()});$('reminderTitle').value='';$('reminderDescription').value='';$('reminderDate').value='';save();if('Notification' in window&&Notification.permission==='default')alert('Lembrete salvo. Ative as notificações do navegador para receber o aviso 1 dia antes.');};
 $("addOperator").onclick=()=>{let n=$("newName").value.trim();if(!n)return alert("Informe o nome.");let phones=[...new Set($("newPhone").value.split(/[;,\n]+/).map(x=>x.replace(/\D/g,"")).filter(Boolean))];state.ops.push({id:"op"+Date.now(),name:n,phones,phone:phones[0]||""});$("newName").value="";$("newPhone").value="";save()};
 $("addVacation").onclick=()=>{let op=$("vacOperator").value,a=$("vacStart").value,b=$("vacEnd").value;if(!op||!a||!b||a>b)return alert("Informe operador e período válido.");state.vacations.push({op,start:a,end:b});save()};
 $("generate").onclick=generate;$("saveConfig").onclick=()=>{state.config.year=Number($("baseYear").value);state.config.start=$("defaultStart").value;state.config.hours=Number($("shiftHours").value);state.config.credit=Number($("shiftCredit").value);viewYear=state.config.year;save();alert("Parâmetros salvos.")};
@@ -305,7 +321,7 @@ function applyRemoteRow(row){
  if(!row || !row.data || !Array.isArray(row.data.ops)) return false;
  const stamp=row.updated_at || "";
  if(stamp && lastRemoteUpdatedAt && stamp <= lastRemoteUpdatedAt) return false;
- state=row.data; state.availability=state.availability||{};
+ state=row.data; state.availability=state.availability||{};state.missions=state.missions||[];state.reminders=state.reminders||[];
  localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
  if(stamp) lastRemoteUpdatedAt=stamp;
  render();
@@ -327,7 +343,7 @@ async function startSharedApp(){
    const {data,error}=await supabaseClient.from("app_state").select("data,updated_at").eq("id","principal").maybeSingle();
    if(error) throw error;
    if(data?.data && Array.isArray(data.data.ops)){
-     state=data.data; state.availability=state.availability||{};
+     state=data.data; state.availability=state.availability||{};state.missions=state.missions||[];state.reminders=state.reminders||[];
      lastRemoteUpdatedAt=data.updated_at||"";
      localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
    } else {
