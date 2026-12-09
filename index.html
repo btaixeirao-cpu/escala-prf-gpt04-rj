@@ -92,19 +92,54 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 <header><div class="brand"><img class="shield" src="https://upload.wikimedia.org/wikipedia/commons/1/1b/PRF_new.png" alt="Brasão da Polícia Rodoviária Federal"><div><h1>ESCALA PRF · GPT 04 RJ</h1><p>Planejamento anual, plantões e carga horária mensal</p><p id="syncStatus" style="font-size:12px;color:#d7e8f5;margin-top:5px">Conectando ao banco compartilhado…</p></div></div></header>
 <main>
 <div class="tabs" aria-label="Navegação principal">
-<button class="tab active destaque-nav" data-tab="individual"><span class="nav-ico">⌂</span><span>Meu Plantão</span></button><button class="tab destaque-nav" data-tab="disponibilidade"><span class="nav-ico">◷</span><span>Disponibilidade</span></button><button class="tab" data-tab="gestao"><span class="nav-ico">▤</span><span>Gestão e Escala</span></button><button class="tab" data-tab="operadores"><span class="nav-ico">♙</span><span>Operadores</span></button><button class="tab" data-tab="whatsapp"><span class="nav-ico">◉</span><span>WhatsApp</span></button><button class="tab" data-tab="config"><span class="nav-ico">⚙</span><span>Configurações</span></button>
+<button class="tab active destaque-nav" data-tab="individual"><span class="nav-ico">⌂</span><span>Meu Plantão</span></button><button class="tab destaque-nav" data-tab="disponibilidade"><span class="nav-ico">◷</span><span>Disponibilidade</span></button><button class="tab" data-tab="gestao"><span class="nav-ico">▤</span><span>Gestão e Escala</span></button><button class="tab" data-tab="operadores"><span class="nav-ico">♙</span><span>Operadores</span></button><button class="tab" data-tab="config"><span class="nav-ico">⚙</span><span>Configurações</span></button><button class="tab" data-tab="supervisao"><span class="nav-ico">◈</span><span>Supervisão</span></button>
 </div>
 <section id="gestao" class="panel">
-<div class="card schedule-primary"><div class="row between schedule-heading"><div class="row schedule-title-actions"><h2>📅 Escala do grupo</h2><button id="generate" class="generate-icon" type="button" title="Gerar escala anual" aria-label="Gerar escala anual">⚙</button><button id="generateMonth" class="generate-month-quick secondary" type="button" title="Gerar escala mensal">▦ Gerar mensal</button></div><div class="row"><button class="secondary" id="prevMonth">‹</button><select id="monthSelect" style="width:auto"></select><select id="yearSelect" style="width:auto"></select><button class="secondary" id="nextMonth">›</button></div></div><div class="row small" style="margin:8px 0 12px"><span class="pill gold">Final de semana</span><span class="pill red">Feriado nacional</span><span class="pill">Plantão agendado</span></div><div class="calendar" id="calendar"></div><details class="schedule-note"><summary>Como usar a escala</summary><p class="small">Toque em qualquer dia para adicionar, editar ou remover um plantão. O gerador automático usa apenas segunda a sexta; fins de semana podem ser cadastrados manualmente. Os feriados nacionais cadastrados aparecem em vermelho.</p></details></div>
+<div class="card schedule-primary"><div class="row between schedule-heading"><div class="row schedule-title-actions"><h2>📅 Escala do grupo</h2><button id="generate" class="generate-icon" type="button" title="Gerar escala anual" aria-label="Gerar escala anual">⚙</button><button id="generateMonth" class="generate-month-quick secondary" type="button" title="Gerar escala mensal">▦ Gerar mensal</button></div><div class="row"><button class="secondary" id="prevMonth">‹</button><select id="monthSelect" style="width:auto"></select><select id="yearSelect" style="width:auto"></select><button class="secondary" id="nextMonth">›</button></div></div><div class="row between" style="margin:10px 0 12px;gap:8px"><div class="row small"><span class="pill gold">Final de semana</span><span class="pill red">Feriado nacional</span><span class="pill">Plantão agendado</span></div><div class="actions"><button type="button" class="secondary" id="downloadSchedule">⬇ Baixar escala</button><button type="button" class="good" id="uploadSchedule">⬆ Enviar escala</button><input id="scheduleFile" type="file" accept=".csv,text/csv,.txt,text/plain" hidden></div></div><p class="small" style="margin:-4px 0 10px">Baixe a escala para compartilhar ou importe uma tabela externa no padrão: Data · Operadores · Inicio.</p><div class="calendar" id="calendar"></div><details class="schedule-note"><summary>Como usar a escala</summary><p class="small">Toque em qualquer dia para adicionar, editar ou remover um plantão. O gerador automático usa apenas segunda a sexta; fins de semana podem ser cadastrados manualmente. Os feriados nacionais cadastrados aparecem em vermelho.</p></details></div>
 <details class="more-personal"><summary>Agenda do grupo · calendário da equipe</summary><div class="details-content"><div class="card"><h2>Calendário da equipe</h2><p class="small">Consulte a escala e os compromissos de todos os operadores.</p><div class="grid"><div><label>Operador</label><select id="adminOperatorFilter"><option value="all">Todos os operadores</option></select></div><div><label>Mês</label><select id="adminMonth"></select></div><div><label>Ano</label><select id="adminYear"></select></div></div><div class="calendar" id="adminCalendar" style="margin-top:12px"></div><div id="adminAgenda" style="margin-top:12px"></div></div></div></details>
 <details class="more-personal"><summary>Gestão geral · geração e backup da escala</summary><div class="details-content"><div class="card admin-tools"><div class="row between"><div><h2>Gestão Geral</h2><p class="small">Área de administração: visão consolidada e geração da escala.</p></div><span class="pill gold">ADMINISTRAÇÃO</span></div><p class="small" style="margin:8px 0 0">Planeja o ano inteiro. Meses anteriores são preservados; o mês vigente exige sua aprovação e meses futuros podem ser atualizados automaticamente.</p><div class="grid" style="margin-top:12px"><div><label for="monthlyGenerateMonth">Mês para geração mensal</label><select id="monthlyGenerateMonth"></select></div><div><label for="monthlyGenerateYear">Ano</label><select id="monthlyGenerateYear"></select></div></div><p class="small" style="margin:7px 0 0">Recalcula somente o mês escolhido. No mês vigente, pede aprovação antes de aplicar.</p><div class="actions" style="margin-top:12px"><button class="secondary" id="export">Exportar backup</button></div></div></div></details>
 <details class="more-personal"><summary>Histórico de atualizações</summary><div class="details-content"><div class="card"><h2>Histórico de atualizações da escala</h2><div id="scheduleHistoryList"><p class="small">Nenhuma atualização registrada.</p></div></div></div></details>
 <details class="more-personal"><summary>Plantões do mês · lista detalhada</summary><div class="details-content"><div class="card"><h2>Plantões do mês</h2><div class="tablewrap"><table><thead><tr><th>Data</th><th>Equipe</th><th>Início</th><th>Término</th><th></th></tr></thead><tbody id="monthShifts"></tbody></table></div></div></div></details>
 <details class="more-personal"><summary>Carga horária mensal · saldo dos operadores</summary><div class="details-content"><div class="card"><h2>Controle de carga horária mensal</h2><p class="small">Compare a carga horária prevista no mês com as horas de plantão atribuídas a cada operador. A carga prevista considera 8 horas por dia útil, descontando feriados nacionais e férias cadastradas. Cada plantão conta conforme a duração configurada na escala.</p><div class="grid" style="margin:12px 0"><div><label for="bankMonthSelect">Mês</label><select id="bankMonthSelect"></select></div><div><label for="bankYearSelect">Ano</label><select id="bankYearSelect"></select></div></div><div class="tablewrap"><table><thead><tr><th>Operador</th><th>Dias úteis</th><th>Carga prevista</th><th>Plantões</th><th>Horas na escala</th><th>Crédito férias</th><th>Diferença</th></tr></thead><tbody id="bankTable"></tbody></table></div><p class="small" id="bankMonthSummary" style="margin-top:10px"></p></div></div></details>
 </section>
+<section id="supervisao" class="panel">
+<div class="card">
+  <h2>Supervisão</h2>
+  <p class="small">Cadastre a chefia que receberá os relatórios da escala.</p>
+  <div class="grid">
+    <div><label for="chiefName">Nome da chefia</label><input id="chiefName" type="text" placeholder="Nome completo"></div>
+    <div><label for="chiefPhone">Telefone / WhatsApp com DDD</label><input id="chiefPhone" type="tel" inputmode="tel" placeholder="Ex.: 21999999999"></div>
+  </div>
+  <div class="actions" style="margin-top:12px">
+    <button id="saveChief" type="button">Salvar chefia</button>
+    <button id="cancelChiefEdit" class="secondary" type="button" hidden>Cancelar edição</button>
+  </div>
+  <div id="chiefList" style="margin-top:14px"></div>
+</div>
+<div class="card">
+  <h3>Relatórios da escala</h3>
+  <p class="small">Gere o relatório mensal (opção prioritária) ou anual. Exporte em CSV para importar em outro sistema, em PDF ou prepare o envio pelo WhatsApp.</p>
+  <div class="grid">
+    <div><label for="reportType">Período do relatório</label><select id="reportType"><option value="monthly">Mensal</option><option value="annual">Anual</option></select></div>
+    <div><label for="reportMonth">Mês</label><select id="reportMonth"></select></div>
+    <div><label for="reportYear">Ano</label><select id="reportYear"></select></div>
+  </div>
+  <div class="actions" style="margin-top:12px;flex-wrap:wrap">
+    <button id="generateMonthlyReport" type="button">Gerar relatório mensal</button>
+    <button id="generateAnnualReport" class="secondary" type="button">Gerar relatório anual</button>
+  </div>
+  <div id="supervisionReportPreview" class="notice" style="margin-top:12px">Selecione o mês e o ano e gere o relatório.</div>
+  <div class="actions" style="margin-top:12px;flex-wrap:wrap">
+    <button id="downloadReportCsv" type="button">Baixar CSV</button>
+    <button id="downloadReportPdf" class="secondary" type="button">Baixar / salvar PDF</button>
+    <button id="sendReportWhatsapp" class="good" type="button">Preparar WhatsApp da chefia</button>
+  </div>
+  <p class="small">O WhatsApp será aberto para conferência e envio manual. Não há API nem envio automático. Para o PDF, use a opção “Salvar como PDF” na janela de impressão do navegador.</p>
+</div>
+</section>
 <section id="operadores" class="panel">
 <div class="card"><div class="row between" style="margin-bottom:12px"><div><h2 style="margin:0">Operadores cadastrados</h2><p class="small" style="margin:4px 0 0">Gerencie os integrantes da equipe.</p></div><button class="add-operator-icon" id="showAddOperator" type="button" aria-label="Cadastrar novo operador" title="Cadastrar novo operador"><span aria-hidden="true">＋</span><span class="add-operator-label">Novo operador</span></button></div><div id="newOperatorForm" class="new-operator-form" style="display:none"><div class="small" style="margin-bottom:8px">Preencha os dados para incluir um novo integrante.</div><div class="grid"><div><label>Nome completo</label><input id="newName" placeholder="Nome completo do policial"></div><div><label>Matrícula funcional</label><input id="newMatricula" placeholder="Matrícula PRF"></div><div><label>E-mail funcional da PRF</label><input id="newEmail" type="email" placeholder="nome@prf.gov.br"></div><div><label>CPF</label><input id="newCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"></div><div><label>Telefone / WhatsApp com DDD</label><input id="newPhone" placeholder="Ex.: 21999999999"></div><div><label>Data de nascimento</label><input id="newBirthDate" type="date" aria-label="Data de nascimento do operador"></div></div><div class="actions" style="margin-top:12px"><button id="addOperator" type="button">Salvar operador</button><button class="secondary" id="cancelAddOperator" type="button">Cancelar</button></div></div><div id="operatorList" style="margin-top:12px"></div></div>
-<div class="card"><h2>Convocação – Missão / IFR</h2><p class="small">Selecione os operadores que participarão da atividade. O relatório reunirá os dados funcionais cadastrados.</p><div class="grid"><div><label>Tipo</label><select id="callType"><option>Missão</option><option>IFR</option></select></div><div><label>Data</label><input id="callDate" type="date"></div><div><label>Local / destino</label><input id="callLocation" placeholder="Local da missão ou IFR"></div></div><label>Observações (opcional)</label><textarea id="callNotes" rows="2" placeholder="Orientações ou informações adicionais"></textarea><div class="small" style="margin:12px 0 6px">Operadores convocados</div><div id="callOperators" class="operator-checks"></div><div class="actions" style="margin-top:12px"><button id="makeCallReport">Gerar relatório</button><button class="secondary" id="shareCallWhats" disabled>Compartilhar no WhatsApp</button></div><label for="callReport" style="margin-top:12px">Relatório gerado</label><textarea id="callReport" rows="12" placeholder="O relatório aparecerá aqui."></textarea></div>
+<div class="card"><h2>Convocação – Missão / IFR</h2><p class="small">Selecione os operadores que participarão da atividade. O relatório reunirá os dados funcionais cadastrados.</p><div class="grid"><div><label>Tipo</label><select id="callType"><option>Missão</option><option>IFR</option></select></div><div><label>Data</label><input id="callDate" type="date"></div><div><label>Local / destino</label><input id="callLocation" placeholder="Local da missão ou IFR"></div></div><label>Observações (opcional)</label><textarea id="callNotes" rows="2" placeholder="Orientações ou informações adicionais"></textarea><div class="small" style="margin:12px 0 6px">Operadores convocados</div><div id="callOperators" class="operator-checks"></div><div class="actions" style="margin-top:12px"><button id="makeCallReport">Gerar relatório</button><button class="secondary" id="shareCallWhats" disabled>Enviar relatório pelo WhatsApp</button></div><label for="callReport" style="margin-top:12px">Relatório gerado</label><textarea id="callReport" rows="12" placeholder="O relatório aparecerá aqui."></textarea></div>
 <div class="card"><h2>Cadastro de férias / indisponibilidade</h2><div class="grid"><div><label>Operador</label><select id="vacOperator"></select></div><div><label>Início das férias</label><input type="date" id="vacStart"></div><div><label>Fim das férias</label><input type="date" id="vacEnd"></div><div style="align-self:end"><button id="addVacation">Adicionar período</button></div></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Operador</th><th>Período</th><th></th></tr></thead><tbody id="vacationList"></tbody></table></div></div>
 </section>
 
@@ -132,11 +167,7 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 <div class="card"><h3>Missões e períodos de indisponibilidade</h3><p class="small">Ao cadastrar uma missão, o operador ficará automaticamente indisponível para escala durante todo o período.</p><div class="grid"><div><label>Nome da missão</label><input id="missionTitle" placeholder="Ex.: Operação especial"></div><div><label>Início</label><input type="date" id="missionStart"></div><div><label>Fim</label><input type="date" id="missionEnd"></div></div><label>Descrição (opcional)</label><textarea id="missionDescription" rows="2" placeholder="Local, atividade ou observações"></textarea><button id="addMission" style="margin-top:9px">Cadastrar missão e bloquear período</button><div id="missionList" style="margin-top:12px"></div></div></div>
 </div></details>
 </section>
-<section id="whatsapp" class="panel">
-<div class="card"><h2>Central de comunicação</h2><p>Mensagens individuais com escala, alterações, lembretes e avisos de férias. Selecione o operador e o número para abrir a conversa já com o texto preparado.</p><div class="notice">O envio automático sem interação exige WhatsApp Business Platform/API, autorização dos operadores e um serviço de backend. Este arquivo não envia mensagens em segundo plano.</div><div id="waList" style="margin-top:12px"></div></div>
-<div class="card"><h3>Mensagens inteligentes</h3><p class="small">Modelos prontos para avisos de plantão próximo, mudança de escala e férias. Confira o texto antes de enviar.</p><div class="grid"><div><label>Operador</label><select id="alertOperator"></select></div><div><label>Tipo de mensagem</label><select id="alertType"><option value="next">Próximo plantão</option><option value="change">Alteração de escala</option><option value="vacation">Aviso de férias</option><option value="custom">Comunicado personalizado</option></select></div></div><label>Mensagem</label><textarea id="alertMessage" rows="4" placeholder="A mensagem será montada automaticamente; você pode editar."></textarea><button id="prepareAlert" style="margin-top:8px">Preparar no WhatsApp</button></div>
-<div class="card"><h3>Mensagem geral</h3><label>Texto</label><textarea id="broadcast" rows="3" placeholder="Comunicado do grupo..."></textarea><button id="sendAll" style="margin-top:8px">Preparar mensagens individuais</button></div>
-</section>
+
 <section id="config" class="panel">
 <div class="card"><h2>Parâmetros da escala</h2><div class="grid"><div><label>Ano-base</label><input type="number" id="baseYear" min="2026" max="2040" value="2027"></div><div><label>Horário de início padrão</label><input type="time" id="defaultStart" value="07:00"></div><div><label>Horas por plantão</label><input type="number" id="shiftHours" value="16" min="1" max="24"></div><div><label>Crédito por plantão (h)</label><input type="number" id="shiftCredit" value="1.5" min="0" step=".5"></div></div><p class="small">A jornada padrão termina 16 horas após o início. Você pode alterar o horário em cada plantão.</p><button id="saveConfig">Salvar parâmetros</button></div>
 <div class="card"><h2>Regras aplicadas</h2><ul><li>Mínimo de três operadores por plantão.</li><li>Máximo de dois plantões por operador na mesma semana.</li><li>Máximo de três plantões do grupo por semana.</li><li>O gerador automático escala somente de segunda a sexta-feira. Sábados e domingos ficam disponíveis para inclusão manual quando algum operador desejar.</li><li>Férias retiram o operador da disponibilidade no período cadastrado.</li><li>Finais de semana em amarelo e feriados nacionais em vermelho. O administrador pode cadastrar plantões manualmente em qualquer sábado ou domingo.</li></ul><p class="small">A regra de “cada operador trabalha no máximo duas vezes por semana” pode limitar o preenchimento quando houver muitos afastamentos. A geração tenta equilibrar a distribuição, mas a conferência humana é necessária.</p><div class="actions"><button class="secondary" id="downloadCsv">Baixar escala CSV</button><button class="danger" id="reset">Apagar dados locais</button></div></div>
@@ -162,7 +193,7 @@ let lastRemoteUpdatedAt = "";
 let syncPollTimer = null;
 const $=id=>document.getElementById(id);
 const defaultOps=["Bruno Taixeirao","Átila Gomes","Victor Lima","Evaldo Netto","Marcos Valner"].map((name,i)=>({id:"op"+(i+1),name,phone:""}));
-const holidays={"2027-01-01":"Confraternização Universal","2027-04-21":"Tiradentes","2027-05-01":"Dia do Trabalho","2027-09-07":"Independência do Brasil","2027-10-12":"Nossa Senhora Aparecida","2027-11-02":"Finados","2027-11-15":"Proclamação da República","2027-11-20":"Dia Nacional de Zumbi e da Consciência Negra","2027-12-25":"Natal"};
+const holidays=(()=>{const out={};for(let y=2020;y<=2045;y++){[[1,1,"Confraternização Universal"],[4,21,"Tiradentes"],[5,1,"Dia do Trabalho"],[9,7,"Independência do Brasil"],[10,12,"Nossa Senhora Aparecida"],[11,2,"Finados"],[11,15,"Proclamação da República"],[11,20,"Dia Nacional de Zumbi e da Consciência Negra"],[12,25,"Natal"]].forEach(([m,d,n])=>{out[`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`]=n});const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1,easter=new Date(y,month-1,day-2);out[`${y}-${String(easter.getMonth()+1).padStart(2,"0")}-${String(easter.getDate()).padStart(2,"0")}`]="Paixão de Cristo"}return out})();
 const startupDate=new Date();
 let state=load(), viewYear=startupDate.getFullYear(),viewMonth=startupDate.getMonth();
 let availabilityView={month:startupDate.getMonth(),year:startupDate.getFullYear(),operator:null};
@@ -223,12 +254,12 @@ function generate(mode='annual', monthOverride=null, silent=false){
  if(oldShifts.length&&!silent&&!confirm('Os plantões dos meses selecionados serão substituídos pela nova distribuição. Confirmar?'))return false;
  const shifts=state.shifts.filter(x=>!monthSet.has(x.date.slice(0,7)));
  let opWeek={},totalCount={},satCount={},holidayCount={},skipped=[],monthCount={};
- ops.forEach(o=>{totalCount[o.id]=state.shifts.filter(s=>s.date<rangeStart&&s.ops.includes(o.id)).length;satCount[o.id]=0;holidayCount[o.id]=0});
+ ops.forEach(o=>{const prior=shifts.filter(s=>s.ops.includes(o.id));totalCount[o.id]=prior.length;satCount[o.id]=prior.filter(s=>date(s.date).getDay()===6).length;holidayCount[o.id]=prior.filter(s=>holidayFor(s.date)).length});
  const byWeek={};
  for(let d=new Date(rangeStart+'T12:00:00');d<=last;d.setDate(d.getDate()+1)){
   const s=iso(d),wk=weekKey(s);if(s<today)continue;
   // O gerador automático só considera dias úteis (segunda a sexta). Sábados e domingos ficam livres para inclusão manual.
-  const weekday=d.getDay();if(weekday===0||weekday===6)continue;
+  const weekday=d.getDay();if(weekday===0||weekday===6||holidayFor(s))continue;
   const eligible=ops.filter(o=>!isUnavailableForShift(o.id,s,state.config.start,state.config.hours)&&((state.availability[o.id]||{})[s]||'')!=='unavailable');
   const explicit=ops.filter(o=>!isUnavailableForShift(o.id,s,state.config.start,state.config.hours)&&['available','preferred'].includes((state.availability[o.id]||{})[s]||''));
   if(!byWeek[wk])byWeek[wk]=[];if(eligible.length>=3)byWeek[wk].push({date:s,priority:explicit.length>=3,explicitCount:explicit.length});else skipped.push(s);
@@ -248,14 +279,66 @@ function generate(mode='annual', monthOverride=null, silent=false){
    chosen.forEach(id=>{opWeek[wk]=opWeek[wk]||{};opWeek[wk][id]=(opWeek[wk][id]||0)+1;totalCount[id]++;if(saturday)satCount[id]++;if(holidayFor(s))holidayCount[id]++});
   }
  }
+ // Um sábado por mês, com três operadores, quando houver equipe disponível e o limite semanal permitir.
+ for(const mk of months){
+  const [yy,mm]=mk.split('-').map(Number);
+  if(shifts.some(x=>x.date.startsWith(mk)&&date(x.date).getDay()===6))continue;
+  const candidates=[];for(let day=1;day<=new Date(yy,mm,0).getDate();day++){const dt=new Date(yy,mm-1,day),key=iso(dt);if(dt.getDay()!==6||key<today||holidayFor(key))continue;
+   const wk=weekKey(key),weekTotal=shifts.filter(x=>weekKey(x.date)===wk).length;if(weekTotal>=3)continue;
+   const eligible=ops.filter(o=>!isUnavailableForShift(o.id,key,state.config.start,state.config.hours)&&((state.availability[o.id]||{})[key]||'')!=='unavailable'&&!hasMonthlyOvertimeLimit(o.id,mk,shifts,Number(state.config.hours)||16));
+   if(eligible.length>=3)candidates.push({date:key,wk,eligible});
+  }
+  candidates.sort((a,b)=>b.eligible.length-a.eligible.length||a.date.localeCompare(b.date));
+  for(const c of candidates){const sorted=c.eligible.map(o=>({o,week:opWeek[c.wk]?.[o.id]||shifts.filter(x=>weekKey(x.date)===c.wk&&x.ops.includes(o.id)).length,total:totalCount[o.id]||0,sat:satCount[o.id]||0})).sort((a,b)=>a.sat-b.sat||a.week-b.week||a.total-b.total);
+   const chosen=sorted.filter(x=>x.week<2).slice(0,3).map(x=>x.o.id);if(chosen.length<3)continue;
+   shifts.push({id:'sh'+Date.now()+Math.random().toString(16).slice(2),date:c.date,ops:chosen,start:state.config.start,saturday:true,notes:'Rodízio mensal automático'});
+   chosen.forEach(id=>{opWeek[c.wk]=opWeek[c.wk]||{};opWeek[c.wk][id]=(opWeek[c.wk][id]||0)+1;totalCount[id]=(totalCount[id]||0)+1;satCount[id]=(satCount[id]||0)+1});
+   break;
+  }
+ }
  shifts.sort((a,b)=>a.date.localeCompare(b.date));state.shifts=shifts;
  state.scheduleHistory=state.scheduleHistory||[];state.scheduleHistory.push({at:new Date().toISOString(),mode,months:[...monthSet],automatic:!!silent,changes:months.map(m=>({month:m,previous:oldShifts.filter(x=>x.date.startsWith(m)).length,generated:shifts.filter(x=>x.date.startsWith(m)).length}))});
  save();if(!silent)alert(`Escala ${mode==='annual'?'anual':'mensal'} atualizada. ${months.length} mês(es) processado(s). ${skipped.length?skipped.length+' datas sem equipe elegível ou dentro dos limites.':''} Meses anteriores preservados.`);return true;
 }
 function autoRecalculateFutureMonths(dates){const today=new Date(),current=iso(today).slice(0,7),future=[...new Set((dates||[]).map(d=>String(d).slice(0,7)).filter(m=>m>current))];if(!future.length)return;future.sort().forEach(m=>{const [year,month]=m.split('-').map(Number);generate('monthly',{year,month:month-1},true)});}
 
-function render(){populateNewSelects();renderCalendar();renderOps();renderVacations();renderBank();renderWhatsApp();populateSelects();populateAlertOperators();renderAvailability();renderIndividual();renderPersonalCalendar();renderAdminCalendar();renderScheduleHistory()}
+function render(){populateNewSelects();renderCalendar();renderOps();renderVacations();renderBank();populateSelects();renderAvailability();renderIndividual();renderPersonalCalendar();renderAdminCalendar();renderScheduleHistory();renderSupervisor()}
 
+function renderSupervisor(){
+ const yearEl=$("supervisorYear"),monthEl=$("supervisorMonth");if(!yearEl||!monthEl)return;
+ const now=new Date(),cy=now.getFullYear(),oldYear=yearEl.value,oldMonth=monthEl.value;
+ if(!yearEl.options.length)yearEl.innerHTML=Array.from({length:15},(_,i)=>`<option value="${cy-2+i}">${cy-2+i}</option>`).join('');
+ if(!monthEl.options.length)monthEl.innerHTML='<option value="all">Ano inteiro</option>'+Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2020,i,1).toLocaleDateString("pt-BR",{month:"long"})}</option>`).join('');
+ yearEl.value=oldYear||String(cy);monthEl.value=oldMonth||'all';
+ const y=Number(yearEl.value),m=monthEl.value==='all'?null:Number(monthEl.value),prefix=String(y)+'-'+(m===null?'':String(m+1).padStart(2,'0'));
+ const shifts=state.shifts.filter(x=>x.date.startsWith(prefix)).sort((a,b)=>a.date.localeCompare(b.date));
+ const weeks={};shifts.forEach(sh=>{const wk=weekKey(sh.date);weeks[wk]=weeks[wk]||[];weeks[wk].push(sh)});
+ const issues=[];shifts.forEach(sh=>{
+  if(holidayFor(sh.date))issues.push(`Plantão em feriado: ${fmt(sh.date)} — ${holidayFor(sh.date)}. Remova ou realoque esse plantão manualmente.`);
+  if(sh.ops.length<3)issues.push(`Equipe incompleta: ${fmt(sh.date)} tem ${sh.ops.length} operador(es).`);
+  if(sh.ops.length>3)issues.push(`Equipe acima do mínimo previsto: ${fmt(sh.date)} tem ${sh.ops.length} operadores; confirme se a composição é intencional.`);
+  const bad=sh.ops.filter(id=>isUnavailableForShift(id,sh.date,sh.start||state.config.start,state.config.hours));
+  if(bad.length)issues.push(`Indisponibilidade/conflito em ${fmt(sh.date)}: ${names(bad)}.`);
+ });
+ Object.entries(weeks).forEach(([wk,list])=>{
+  if(list.length>3)issues.push(`Limite do grupo: semana de ${fmt(wk)} tem ${list.length} plantões.`);
+  state.ops.forEach(o=>{const n=list.filter(sh=>sh.ops.includes(o.id)).length;if(n>2)issues.push(`Limite individual: ${o.name} tem ${n} plantões na semana de ${fmt(wk)}.`)});
+ });
+ const satByMonth={};shifts.filter(sh=>date(sh.date).getDay()===6).forEach(sh=>{const mk=sh.date.slice(0,7);satByMonth[mk]=satByMonth[mk]||[];satByMonth[mk].push(sh)});
+ Object.entries(satByMonth).forEach(([mk,list])=>{if(list.length>1)issues.push(`${mk}: há ${list.length} plantões aos sábados; a meta é um por mês.`)});
+ const currentMonthKey=iso(new Date()).slice(0,7),monthsToCheck=m===null?Array.from({length:12},(_,i)=>`${y}-${String(i+1).padStart(2,'0')}`):[`${y}-${String(m+1).padStart(2,'0')}`];
+ monthsToCheck.filter(mk=>mk>=currentMonthKey&&!satByMonth[mk]?.length).forEach(mk=>issues.push(`${mk}: ainda não há sábado escalado; a meta é um plantão mensal com três operadores.`));
+ const counts=state.ops.map(o=>({o,shifts:shifts.filter(sh=>sh.ops.includes(o.id)).length,sats:shifts.filter(sh=>date(sh.date).getDay()===6&&sh.ops.includes(o.id)).length,vac:state.vacations.filter(v=>v.op===o.id).reduce((n,v)=>{const a=date(v.start),b=date(v.end);for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1))if(d.getFullYear()===y&&(m===null||d.getMonth()===m))n++;return n},0)}));
+ const totalHours=shifts.reduce((n,sh)=>n+sh.ops.length*Number(state.config.hours),0),saturdayCount=shifts.filter(sh=>date(sh.date).getDay()===6).length;
+ $("supervisorMetrics").innerHTML=[["Plantões no período",shifts.length],["Horas distribuídas",totalHours+" h"],["Sábados escalados",saturdayCount],["Alertas encontrados",issues.length]].map(x=>`<div class="metric"><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join('');
+ $("supervisorAlerts").innerHTML=issues.length?issues.map(x=>`<div class="alert-item critical">${escapeHtml(x)}</div>`).join(''):'<div class="alert-item ok">Nenhuma violação das regras verificadas foi encontrada no período.</div>';
+ $("supervisorOperators").innerHTML=counts.map(x=>{const hrs=x.shifts*Number(state.config.hours),monthKey=m===null?null:`${y}-${String(m+1).padStart(2,'0')}`,bank=monthKey?monthlyWorkload(x.o.id,y,m):null;return `<tr><td>${escapeHtml(x.o.name)}</td><td>${x.shifts}</td><td>${hrs} h</td><td>${x.sats}</td><td>${x.vac}</td><td>${bank?`${bank.difference>0?'+':''}${bank.difference.toFixed(1)} h`:'—'}</td></tr>`}).join('');
+ const months=m===null?Array.from({length:12},(_,i)=>i):[m],satRows=[];let cumulative={};state.ops.forEach(o=>cumulative[o.id]=0);
+ months.forEach(mi=>{const mk=`${y}-${String(mi+1).padStart(2,'0')}`,list=(satByMonth[mk]||[]);list.forEach(sh=>sh.ops.forEach(id=>cumulative[id]=(cumulative[id]||0)+1));satRows.push(`<tr><td>${new Date(y,mi,1).toLocaleDateString('pt-BR',{month:'long'})}</td><td>${list.length?list.map(sh=>fmt(sh.date)).join(', '):'Não escalado'}</td><td>${list.length?list.map(sh=>escapeHtml(names(sh.ops))).join('<br>'):'—'}</td><td>${state.ops.map(o=>`${escapeHtml(o.name.split(' ')[0])}: ${cumulative[o.id]||0}`).join(' · ')}</td></tr>`)});
+ $("supervisorSaturdays").innerHTML=satRows.join('');
+ const report=[`RELATÓRIO DE SUPERVISÃO — GPT 04 RJ`,`Período: ${m===null?y:new Date(y,m,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}`,`Plantões: ${shifts.length}`,`Horas distribuídas: ${totalHours}`,`Sábados: ${saturdayCount}`,`Alertas: ${issues.length}`,'',...issues.map(x=>'ALERTA: '+x),'','OPERADORES',...counts.map(x=>`${x.o.name}; ${x.shifts} plantões; ${x.shifts*Number(state.config.hours)} horas; ${x.sats} sábados; ${x.vac} dias de férias`)].join('\n');
+ $("supervisorReport").value=report;
+}
 function renderScheduleHistory(){const box=$("scheduleHistoryList");if(!box)return;const items=(state.scheduleHistory||[]).slice().reverse().slice(0,12);box.innerHTML=items.length?items.map(h=>`<div class="event-line"><span class="event-dot" style="background:${h.automatic?'#5bb98a':'#e2b93b'}"></span><div><b>${h.automatic?'Atualização automática':'Geração manual'} · ${h.mode==='annual'?'Anual':'Mensal'}</b><div class="small">${new Date(h.at).toLocaleString('pt-BR')} · ${h.months.map(m=>{const [y,n]=m.split('-').map(Number);return new Date(y,n-1,1).toLocaleDateString('pt-BR',{month:'short',year:'numeric'})}).join(', ')}</div><div class="small">${h.changes.map(c=>`${c.month}: ${c.previous} → ${c.generated} plantões`).join(' · ')}</div></div></div>`).join(''):'<p class="small">Nenhuma atualização registrada.</p>'}
 
 function holidayFor(s){return holidays[s]||""}
@@ -270,11 +353,7 @@ function smartAlertData(){let today=iso(new Date()),now=new Date(),alerts=[];sta
  });
  state.vacations.filter(v=>v.end>=today).forEach(v=>{let op=state.ops.find(o=>o.id===v.op);if(op&&v.start>=today){let days=Math.round((date(v.start)-date(today))/86400000);if(days<=14)alerts.push({level:'warning',title:'Férias próximas',body:`${op.name}: ${fmt(v.start)} a ${fmt(v.end)}.`})}});
  return alerts.slice(0,20)}
-function renderSmartAlerts(){let a=smartAlertData();$('smartAlerts').innerHTML=a.length?a.map(x=>`<div class="alert-item ${x.level==='critical'?'critical':''}"><b>${x.title}</b><div>${x.body}</div>${x.shift?`<div class="actions" style="margin-top:7px"><button class="secondary" onclick="messageShift('${x.shift.id}')">Avisar equipe pelo WhatsApp</button></div>`:''}</div>`).join(''):'<div class="alert-item ok">Nenhum alerta identificado na escala cadastrada.</div>';if('Notification' in window&&Notification.permission==='granted'){a.filter(x=>x.shift&&['Plantão hoje','Plantão amanhã'].includes(x.title)).forEach(x=>{let key='prf-alert-'+x.title+'-'+x.shift.id;if(!localStorage.getItem(key)){new Notification('Escala PRF · GPT 04 RJ',{body:x.title+': '+fmt(x.shift.date)+' às '+x.shift.start});localStorage.setItem(key,'1')}})}}
-function populateAlertOperators(){let el=$('alertOperator');if(!el)return;let old=el.value;el.innerHTML=state.ops.map(o=>`<option value="${o.id}">${o.name}</option>`).join('');if(state.ops.some(o=>o.id===old))el.value=old}
-function messageShift(id){let s=state.shifts.find(x=>x.id===id);if(!s)return;let text=`Atenção, equipe! Lembrete de plantão em ${fmt(s.date)} (${dayName(s.date)}), início às ${s.start} e término previsto às ${endTime(s.start,Number(state.config.hours))}. Equipe: ${names(s.ops)}.\n\nEscala PRF — GPT 04 RJ`;let first=state.ops.find(o=>s.ops.includes(o.id)&&operatorPhones(o).length);if(!first){alert('Nenhum integrante deste plantão tem WhatsApp cadastrado.');return}sendWhats(first.id,text,0)}
-function buildAlertMessage(){let id=$('alertOperator').value,o=state.ops.find(x=>x.id===id);if(!o)return '';let type=$('alertType').value,sh=state.shifts.filter(s=>s.ops.includes(id)&&s.date>=iso(new Date())).sort((a,b)=>a.date.localeCompare(b.date));if(type==='next'){let s=sh[0];return s?`Olá, ${o.name}! Lembrete do seu próximo plantão: ${fmt(s.date)} (${dayName(s.date)}), das ${s.start} às ${endTime(s.start,Number(state.config.hours))}.\n\nEscala PRF — GPT 04 RJ`:`Olá, ${o.name}! Não há plantões futuros cadastrados para você.\n\nEscala PRF — GPT 04 RJ`}if(type==='change')return `Olá, ${o.name}! Houve uma atualização na escala. Confira seus próximos plantões: ${sh.slice(0,5).map(s=>fmt(s.date)+' às '+s.start).join('; ')||'sem plantões futuros'}.\n\nEscala PRF — GPT 04 RJ`;if(type==='vacation'){let v=state.vacations.filter(v=>v.op===id&&v.end>=iso(new Date())).sort((a,b)=>a.start.localeCompare(b.start))[0];return v?`Olá, ${o.name}! Lembrete do período de férias cadastrado: ${fmt(v.start)} a ${fmt(v.end)}.\n\nEscala PRF — GPT 04 RJ`:`Olá, ${o.name}! Não há férias futuras cadastradas no sistema.`}return $('alertMessage').value}
-
+function renderSmartAlerts(){let a=smartAlertData();$('smartAlerts').innerHTML=a.length?a.map(x=>`<div class="alert-item ${x.level==='critical'?'critical':''}"><b>${x.title}</b><div>${x.body}</div></div>`).join(''):'<div class="alert-item ok">Nenhum alerta identificado na escala cadastrada.</div>';if('Notification' in window&&Notification.permission==='granted'){a.filter(x=>x.shift&&['Plantão hoje','Plantão amanhã'].includes(x.title)).forEach(x=>{let key='prf-alert-'+x.title+'-'+x.shift.id;if(!localStorage.getItem(key)){new Notification('Escala PRF · GPT 04 RJ',{body:x.title+': '+fmt(x.shift.date)+' às '+x.shift.start});localStorage.setItem(key,'1')}})}}
 function renderMetrics(){let y=Number(state.config.year),total=state.shifts.length,ops=state.ops.length,weekends=state.shifts.filter(s=>s.saturday).length;
  $("metrics").innerHTML=[["Operadores",ops],["Plantões previstos",total],["Plantões aos sábados",weekends],["Horas de plantão",total*3*Number(state.config.hours)+" h"]].map(x=>`<div class="metric"><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join("")}
 function renderUpcoming(){let now=iso(new Date()),list=state.shifts.filter(s=>s.date>=now).slice(0,8);$("upcoming").innerHTML=list.length?list.map(s=>`<tr><td>${fmt(s.date)}</td><td>${dayName(s.date)}</td><td>${names(s.ops)}</td><td>${s.start}–${endTime(s.start,Number(state.config.hours))}</td><td><button class="secondary" onclick="editShift('${s.id}')">Editar</button></td></tr>`).join(""):`<tr><td colspan="5">Nenhum plantão futuro cadastrado.</td></tr>`}
@@ -284,7 +363,7 @@ function renderCalendar(){
  $("monthSelect").value=m;$("yearSelect").value=y;
  let out=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(x=>`<div class="dow">${x}</div>`).join("");
  for(let i=0;i<offset;i++)out+=`<div class="day muted"></div>`;
- for(let d=1;d<=days;d++){let s=iso(new Date(y,m,d)),dt=date(s),holiday=holidays[s],wk=dt.getDay()===0||dt.getDay()===6,sh=shiftOn(s),birthdays=state.ops.filter(o=>o.birthDate&&o.birthDate.slice(5)===s.slice(5));
+ for(let d=1;d<=days;d++){let s=iso(new Date(y,m,d)),dt=date(s),holiday=holidayFor(s),wk=dt.getDay()===0||dt.getDay()===6,sh=shiftOn(s),birthdays=state.ops.filter(o=>o.birthDate&&o.birthDate.slice(5)===s.slice(5));
  out+=`<div class="day ${holiday?"holiday":wk?"weekend":""}" onclick="dayAction('${s}')"><div class="dayhead"><span>${d}</span>${holiday?"🔴":wk?"🟡":""}</div>${holiday?`<small>${holiday}</small>`:""}${birthdays.map(o=>`<span class="assignment" style="background:#fce7f3;color:#9d174d">🎂 ${escapeHtml(o.name.split(' ')[0])}</span>`).join("")}${sh?`<span class="assignment">${names(sh.ops)}</span>`:""}</div>`}
  $("calendar").innerHTML=out;
  let ms=state.shifts.filter(s=>s.date.startsWith(y+"-"+String(m+1).padStart(2,"0")));
@@ -300,7 +379,15 @@ function openShiftModal(s,sh){editingShiftId=sh?.id||null;editingShiftDate=s;$("
  $('modalStart').oninput=updateModalEnd;updateModalEnd();$('shiftModal').classList.add('open');}
 function updateModalEnd(){let t=$('modalStart').value||state.config.start;$('modalEnd').textContent="Término previsto: "+endTime(t,Number(state.config.hours));}
 function closeShiftModal(){$('shiftModal').classList.remove('open');editingShiftId=null;editingShiftDate=null;}
-function saveShiftModal(){let ids=[...$('modalOperators').querySelectorAll('input:checked')].map(x=>x.value);if(ids.length<3){alert("Selecione pelo menos três operadores para o plantão.");return}let start=$('modalStart').value;if(!start){alert("Informe o horário de início.");return}let sh=editingShiftId?state.shifts.find(x=>x.id===editingShiftId):null;let conflicts=ids.filter(id=>isUnavailableForShift(id,editingShiftDate,start,state.config.hours));if(conflicts.length){alert("Não é possível incluir: "+conflicts.map(id=>state.ops.find(o=>o.id===id)?.name||id).join(", ")+" está em férias, missão, IFR ou descanso obrigatório nesse horário.");return}const monthKey=editingShiftDate.slice(0,7),newAssignments=ids.filter(id=>!sh||!sh.ops.includes(id));const overtimeBlocked=newAssignments.filter(id=>hasMonthlyOvertimeLimit(id,monthKey,state.shifts,Number(state.config.hours)||16));if(overtimeBlocked.length){alert("Plantão bloqueado: "+overtimeBlocked.map(id=>state.ops.find(o=>o.id===id)?.name||id).join(", ")+" ultrapassaria o limite de 40 horas extras neste mês.");return}if(sh){sh.ops=ids;sh.start=start}else{state.shifts.push({id:"sh"+Date.now(),date:editingShiftDate,ops:ids,start,saturday:date(editingShiftDate).getDay()===6,notes:""})}closeShiftModal();save();}
+function validateShiftRules(shiftDate,ids,excludeId=null){
+ const holiday=holidayFor(shiftDate);if(holiday)return `Plantões não são permitidos em feriados: ${holiday}.`;
+ const wk=weekKey(shiftDate),others=state.shifts.filter(x=>weekKey(x.date)===wk&&x.id!==excludeId);
+ if(others.length>=3)return `Limite semanal do grupo: já existem ${others.length} plantões na semana.`;
+ const blocked=ids.filter(id=>others.filter(x=>x.ops.includes(id)).length>=2);
+ if(blocked.length)return `Limite individual de dois plantões na semana: ${names(blocked)} já atingiu(iram) o máximo.`;
+ return "";
+}
+function saveShiftModal(){let ids=[...$('modalOperators').querySelectorAll('input:checked')].map(x=>x.value);if(ids.length<3){alert("Selecione pelo menos três operadores para o plantão.");return}let holidayName=holidayFor(editingShiftDate);if(holidayName&&!confirm(`A data selecionada é feriado nacional (${holidayName}). O sistema não gera plantões automaticamente nesse dia. Deseja incluir este plantão manualmente mesmo assim?`))return;let ruleError=validateShiftRules(editingShiftDate,ids,editingShiftId);if(ruleError){alert(ruleError);return}let start=$('modalStart').value;if(!start){alert("Informe o horário de início.");return}let sh=editingShiftId?state.shifts.find(x=>x.id===editingShiftId):null;let conflicts=ids.filter(id=>isUnavailableForShift(id,editingShiftDate,start,state.config.hours));if(conflicts.length){alert("Não é possível incluir: "+conflicts.map(id=>state.ops.find(o=>o.id===id)?.name||id).join(", ")+" está em férias, missão, IFR ou descanso obrigatório nesse horário.");return}const monthKey=editingShiftDate.slice(0,7),newAssignments=ids.filter(id=>!sh||!sh.ops.includes(id));const overtimeBlocked=newAssignments.filter(id=>hasMonthlyOvertimeLimit(id,monthKey,state.shifts,Number(state.config.hours)||16));if(overtimeBlocked.length){alert("Plantão bloqueado: "+overtimeBlocked.map(id=>state.ops.find(o=>o.id===id)?.name||id).join(", ")+" ultrapassaria o limite de 40 horas extras neste mês.");return}if(sh){sh.ops=ids;sh.start=start}else{state.shifts.push({id:"sh"+Date.now(),date:editingShiftDate,ops:ids,start,saturday:date(editingShiftDate).getDay()===6,notes:""})}closeShiftModal();save();}
 function deleteCurrentShift(){if(!editingShiftId)return;if(!confirm("Remover o plantão deste dia?"))return;state.shifts=state.shifts.filter(x=>x.id!==editingShiftId);closeShiftModal();save();}
 function operatorPhones(o){let raw=Array.isArray(o.phones)?o.phones:(o.phone?[o.phone]:[]);return [...new Set(raw.map(x=>String(x).replace(/\D/g,"")).filter(Boolean))]}
 function renderOps(){$("operatorList").innerHTML=state.ops.map(o=>{let ps=operatorPhones(o);return `<div class="operator"><div><b>${escapeHtml(o.name)}</b><div class="small">Matrícula: ${escapeHtml(o.matricula||'Não cadastrada')} · E-mail: ${escapeHtml(o.email||'Não cadastrado')}<br>CPF: ${escapeHtml(o.cpf||'Não cadastrado')}<br>Nascimento: ${o.birthDate?fmt(o.birthDate):'Não cadastrada'}<br>${ps.length?ps.map((p,i)=>`WhatsApp ${i+1}: ${p}`).join("<br>"):"WhatsApp não cadastrado"}</div></div><div class="actions"><button class="secondary" onclick="editOperator('${o.id}')">Editar</button><button class="danger" onclick="removeOperator('${o.id}')">Excluir</button></div></div>`}).join("");renderCallOperators()}
@@ -344,10 +431,6 @@ function renderBank(){
  const totalDays=workingDays(year,month),totalShifts=state.shifts.filter(s=>s.date.startsWith(monthKey)).length;
  $('bankMonthSummary').textContent=`${new Date(year,month,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}: ${totalDays} dias úteis no calendário · ${totalShifts} plantões previstos para o grupo · férias em dias úteis contam como 8 horas por dia.`;
 }
-function renderWhatsApp(){$("waList").innerHTML=state.ops.map(o=>{let ps=operatorPhones(o);return `<div class="operator"><div><b>${o.name}</b><div class="small">${ps.length?ps.map((p,i)=>`<div>${p} <button class="secondary" onclick="sendWhats('${o.id}',null,${i})">Enviar para este número</button></div>`).join(""):"Cadastre ao menos um número na aba Operadores e férias"}</div></div></div>`}).join("")}
-function sendWhats(id,custom,phoneIndex=0){let o=state.ops.find(x=>x.id===id),ps=o?operatorPhones(o):[],phone=ps[phoneIndex];if(!o||!phone){alert("Cadastre o WhatsApp do operador.");return}let shifts=state.shifts.filter(s=>s.ops.includes(id)&&s.date>=iso(new Date())).slice(0,8);
-let msg=custom||`Olá, ${o.name}! Segue sua programação de plantões:\n`+(shifts.length?shifts.map(s=>`• ${fmt(s.date)} (${dayName(s.date)}) — ${s.start} às ${endTime(s.start,Number(state.config.hours))}`).join("\n"):"Nenhum plantão futuro cadastrado.")+`\n\nEscala PRF — GPT 04 RJ`;
-location.href="https://wa.me/55"+phone+"?text="+encodeURIComponent(msg)}
 function populateNewSelects(){
  const fill=(id,keep=true)=>{let el=$(id);if(!el)return;let old=el.value;el.innerHTML=state.ops.map(o=>`<option value="${o.id}">${o.name}</option>`).join('');if(keep&&state.ops.some(o=>o.id===old))el.value=old};
  fill('availOperator');fill('individualOperator');
@@ -440,7 +523,88 @@ function registerIfr(){let op=$('individualOperator').value,d=$('ifrDate').value
 function removeMission(id){if(!confirm('Excluir esta missão e liberar o período na disponibilidade?'))return;const m=state.missions.find(x=>x.id===id);state.missions=state.missions.filter(x=>x.id!==id);save();if(m){let dates=[];for(let d=new Date(m.start+'T12:00:00'),last=new Date(m.end+'T12:00:00');d<=last;d.setDate(d.getDate()+1))dates.push(iso(d));autoRecalculateFutureMonths(dates)}}
 function removeReminder(id){if(!confirm('Excluir este lembrete?'))return;const r=state.reminders.find(x=>x.id===id);state.reminders=state.reminders.filter(x=>x.id!==id);localStorage.removeItem('prf-reminder-'+id);save();if(r)autoRecalculateFutureMonths([r.date])}
 
+
+// Supervisão: cadastro local de chefias e relatórios exportáveis.
+let supervisionReportData = null;
+let editingChiefIndex = -1;
+const CHIEFS_STORAGE_KEY = 'prf-supervisao-chefias-v1';
+function getChiefs(){ try{return JSON.parse(localStorage.getItem(CHIEFS_STORAGE_KEY)||'[]')}catch(e){return []} }
+function saveChiefs(list){localStorage.setItem(CHIEFS_STORAGE_KEY,JSON.stringify(list));renderChiefs()}
+function digitsOnly(v){return String(v||'').replace(/\D/g,'')}
+function renderChiefs(){
+ const box=$('chiefList'); if(!box)return;
+ const list=getChiefs();
+ box.innerHTML=list.length?list.map((c,i)=>`<div class="event-line" style="justify-content:space-between;gap:10px"><div><b>${escapeHtml(c.name)}</b><div class="small">${escapeHtml(c.phone)}</div></div><div class="actions"><button type="button" class="secondary" data-chief-edit="${i}">Editar</button><button type="button" class="danger" data-chief-delete="${i}">Excluir</button></div></div>`).join(''):'<p class="small">Nenhuma chefia cadastrada.</p>';
+ box.querySelectorAll('[data-chief-edit]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.chiefEdit),c=getChiefs()[i];if(!c)return;$('chiefName').value=c.name;$('chiefPhone').value=c.phone;editingChiefIndex=i;$('saveChief').textContent='Atualizar chefia';$('cancelChiefEdit').hidden=false});
+ box.querySelectorAll('[data-chief-delete]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.chiefDelete);if(!confirm('Excluir este cadastro de chefia?'))return;const a=getChiefs();a.splice(i,1);saveChiefs(a)});
+}
+function initSupervisionReports(){
+ const months=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+ const now=new Date(),y=$('reportYear'),m=$('reportMonth');
+ if(!y||!m)return;
+ y.innerHTML=Array.from({length:15},(_,i)=>{const yr=now.getFullYear()-5+i;return `<option value="${yr}">${yr}</option>`}).join('');
+ y.value=String(now.getFullYear());
+ m.innerHTML=months.map((v,i)=>`<option value="${i}">${v}</option>`).join('');m.value=String(now.getMonth());
+ renderChiefs(); generateSupervisionReport('monthly');
+}
+function supervisionRows(type,year,month){
+ const shifts=(state.shifts||[]).filter(sh=>{const d=date(sh.date);return d.getFullYear()===year&&(type==='annual'||d.getMonth()===month)}).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ return shifts.map(sh=>({date:sh.date,operators:(sh.ops||[]).map(id=>{const o=state.ops.find(x=>x.id===id);return o?o.name:String(id)}),start:sh.start||state.config.start||'',hours:Number(state.config.hours)||16}));
+}
+function generateSupervisionReport(type){
+ const year=Number($('reportYear').value),month=Number($('reportMonth').value);
+ const rows=supervisionRows(type,year,month);
+ const label=type==='annual'?`Ano ${year}`:`${new Date(year,month,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}`;
+ const counts={};rows.forEach(r=>r.operators.forEach(n=>{counts[n]=(counts[n]||0)+1}));
+ const totalOperatorShifts=rows.reduce((n,r)=>n+r.operators.length,0);
+ supervisionReportData={type,year,month,label,rows,counts,totalHours:totalOperatorShifts*(Number(state.config.hours)||16)};
+ const box=$('supervisionReportPreview');
+ const summary=Object.keys(counts).length?Object.entries(counts).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,c])=>`${escapeHtml(n)}: ${c} plantão(ões), ${c*(Number(state.config.hours)||16)} h`).join('<br>'):'Nenhum plantão cadastrado no período.';
+ const byMonth=Array.from({length:12},(_,mi)=>({month:mi,rows:rows.filter(r=>date(r.date).getMonth()===mi)})).filter(g=>g.rows.length);
+ const monthlyDetails=byMonth.map(g=>`<h4 style="margin:12px 0 5px">${months[g.month]} de ${year} — ${g.rows.length} plantão(ões)</h4>${g.rows.map(r=>`${escapeHtml(r.date)} — ${escapeHtml(r.operators.join(', '))} — ${r.hours} h`).join('<br>')}`).join('<br>');
+ box.innerHTML=`<b>Relatório ${type==='annual'?'anual':'mensal'} — ${escapeHtml(label)}</b><br>Plantões: ${rows.length}<br>Participações de operadores: ${totalOperatorShifts}<br>Horas distribuídas: ${supervisionReportData.totalHours} h<br><br><b>Resumo por operador</b><br>${summary}${type==='annual'?`<br><br><b>Escala anual dividida por mês</b><br>${monthlyDetails||'Nenhum plantão cadastrado no ano.'}`:''}`;
+ return supervisionReportData;
+}
+function ensureSupervisionReport(){return supervisionReportData||generateSupervisionReport($('reportType').value||'monthly')}
+function reportCsv(data){
+ const rows=[['Ano','Mês','Data','Operadores','Início','Horas do plantão']];
+ data.rows.forEach(r=>{const d=date(r.date);rows.push([d.getFullYear(),d.toLocaleDateString('pt-BR',{month:'long'}),r.date,r.operators.join(' | '),r.start,r.hours])});
+ const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ return '\ufeff'+csv;
+}
+function exportSupervisionCsv(){
+ const d=ensureSupervisionReport(),blob=new Blob([reportCsv(d)],{type:'text/csv;charset=utf-8'});
+ download(blob,`escala_prf_${d.type==='annual'?'anual':'mensal'}_${d.year}${d.type==='monthly'?'-'+String(d.month+1).padStart(2,'0'):''}.csv`);
+}
+function reportPrintHtml(d){
+ const summary=Object.entries(d.counts).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,c])=>`<tr><td>${escapeHtml(n)}</td><td>${c}</td><td>${c*(Number(state.config.hours)||16)} h</td></tr>`).join('');
+ const details=d.type==='annual'?Array.from({length:12},(_,mi)=>({mi,rows:d.rows.filter(r=>date(r.date).getMonth()===mi)})).filter(g=>g.rows.length).map(g=>`<tr><th colspan="4">${['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][g.mi]}</th></tr>${g.rows.map(r=>`<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.operators.join(', '))}</td><td>${escapeHtml(r.start)}</td><td>${r.hours} h</td></tr>`).join('')}`).join(''):d.rows.map(r=>`<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.operators.join(', '))}</td><td>${escapeHtml(r.start)}</td><td>${r.hours} h</td></tr>`).join('');
+ return `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório Escala PRF</title><style>body{font:14px Arial;margin:28px;color:#111}h1{font-size:20px}table{border-collapse:collapse;width:100%;margin:12px 0 24px}th,td{border:1px solid #aaa;padding:7px;text-align:left}th{background:#eee}@media print{button{display:none}}</style><h1>Relatório da Escala PRF — ${escapeHtml(d.label)}</h1><p>Plantões: ${d.rows.length} | Horas distribuídas: ${d.totalHours} h</p><h2>Resumo por operador</h2><table><thead><tr><th>Operador</th><th>Plantões</th><th>Horas</th></tr></thead><tbody>${summary||'<tr><td colspan="3">Sem registros</td></tr>'}</tbody></table><h2>Detalhamento dos plantões</h2><table><thead><tr><th>Data</th><th>Operadores</th><th>Início</th><th>Horas</th></tr></thead><tbody>${details||'<tr><td colspan="4">Sem registros</td></tr>'}</tbody></table><script>window.onload=()=>window.print()<\/script></html>`;
+}
+function exportSupervisionPdf(){const d=ensureSupervisionReport(),w=window.open('','_blank');if(!w){alert('O navegador bloqueou a janela. Permita pop-ups para salvar o PDF.');return}w.document.open();w.document.write(reportPrintHtml(d));w.document.close()}
+function sendSupervisionWhatsapp(){
+ const d=ensureSupervisionReport(),chiefs=getChiefs();if(!chiefs.length){alert('Cadastre a chefia com telefone/WhatsApp primeiro.');return}
+ let target=chiefs[0];
+ if(chiefs.length>1){const choice=prompt('Digite o número da chefia destinatária:\\n'+chiefs.map((c,i)=>`${i+1} - ${c.name} (${c.phone})`).join('\\n'),'1');if(choice===null)return;target=chiefs[Number(choice)-1];if(!target){alert('Seleção inválida.');return}}
+ const summary=`Relatório da escala PRF — ${d.label}\\nPlantões: ${d.rows.length}\\nHoras distribuídas: ${d.totalHours} h\\n\\n${Object.entries(d.counts).map(([n,c])=>`${n}: ${c} plantão(ões)`).join('\\n')}\\n\\nO arquivo completo pode ser enviado em CSV ou PDF.`;
+ const phone=digitsOnly(target.phone);if(!phone){alert('O telefone cadastrado não é válido.');return}
+ window.open(`https://wa.me/${phone}?text=${encodeURIComponent(summary)}`,'_blank','noopener');
+}
 function setup(){
+ if($('saveChief'))$('saveChief').onclick=()=>{const name=$('chiefName').value.trim(),phone=$('chiefPhone').value.trim();if(!name||digitsOnly(phone).length<10){alert('Informe o nome e um telefone com DDD válido.');return}const a=getChiefs();const entry={name,phone};if(editingChiefIndex>=0)a[editingChiefIndex]=entry;else a.push(entry);saveChiefs(a);editingChiefIndex=-1;$('chiefName').value='';$('chiefPhone').value='';$('saveChief').textContent='Salvar chefia';$('cancelChiefEdit').hidden=true};
+ if($('cancelChiefEdit'))$('cancelChiefEdit').onclick=()=>{editingChiefIndex=-1;$('chiefName').value='';$('chiefPhone').value='';$('saveChief').textContent='Salvar chefia';$('cancelChiefEdit').hidden=true};
+ if($('generateMonthlyReport'))$('generateMonthlyReport').onclick=()=>{$('reportType').value='monthly';generateSupervisionReport('monthly')};
+ if($('generateAnnualReport'))$('generateAnnualReport').onclick=()=>{$('reportType').value='annual';generateSupervisionReport('annual')};
+ if($('reportType'))$('reportType').onchange=()=>generateSupervisionReport($('reportType').value);
+ if($('reportMonth'))$('reportMonth').onchange=()=>{if($('reportType').value==='monthly')generateSupervisionReport('monthly')};
+ if($('reportYear'))$('reportYear').onchange=()=>generateSupervisionReport($('reportType').value||'monthly');
+ if($('downloadReportCsv'))$('downloadReportCsv').onclick=exportSupervisionCsv;
+ if($('downloadReportPdf'))$('downloadReportPdf').onclick=exportSupervisionPdf;
+ if($('sendReportWhatsapp'))$('sendReportWhatsapp').onclick=sendSupervisionWhatsapp;
+ initSupervisionReports();
+
+ $('refreshSupervisor').onclick=renderSupervisor;$('supervisorYear').onchange=renderSupervisor;$('supervisorMonth').onchange=renderSupervisor;
+ $('exportSupervisor').onclick=()=>download(new Blob(["\\ufeff"+$('supervisorReport').value],{type:'text/csv;charset=utf-8'}),'relatorio_supervisao_prf.csv');
  $('personalPrev').onclick=()=>{personalCalendarDate.setMonth(personalCalendarDate.getMonth()-1);rememberPersonalCalendarDate();renderPersonalCalendar()};$('personalNext').onclick=()=>{personalCalendarDate.setMonth(personalCalendarDate.getMonth()+1);rememberPersonalCalendarDate();renderPersonalCalendar()};$('personalToday').onclick=()=>{let today=new Date();personalCalendarDate=new Date(today.getFullYear(),today.getMonth(),1);rememberPersonalCalendarDate();renderPersonalCalendar()};$('personalCalendarMode').onclick=()=>{personalCalendarMode=personalCalendarMode==='calendar'?'agenda':'calendar';renderPersonalCalendar()};$('personalEventClose').onclick=closePersonalEvent;$('personalEventCancel').onclick=()=>{if($('personalEventForm').style.display!=='none'){ $('personalEventForm').style.display='none';$('personalQuickActions').style.display='block';$('personalEventHeading').textContent='Resumo do dia';}else closePersonalEvent();};$('personalEventSave').onclick=savePersonalEvent;$('personalEventType').onchange=()=>{$('personalEventFields').style.display=['available','preferred','unavailable'].includes($('personalEventType').value)?'none':'block';$('personalIfrFields').style.display=$('personalEventType').value==='ifr'?'block':'none';if(['available','preferred','unavailable'].includes($('personalEventType').value))$('personalEventTitle').value=''};
  $('adminOperatorFilter').onchange=renderAdminCalendar;$('adminMonth').onchange=renderAdminCalendar;$('adminYear').onchange=renderAdminCalendar;
  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active")});
@@ -460,12 +624,46 @@ $("monthSelect").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">$
 $("yearSelect").innerHTML=Array.from({length:15},(_,i)=>`<option>${new Date().getFullYear()-2+i}</option>`).join("");$("monthSelect").onchange=()=>{viewMonth=Number($("monthSelect").value);renderCalendar()};$("yearSelect").onchange=()=>{viewYear=Number($("yearSelect").value);renderCalendar()};
 $("prevMonth").onclick=()=>{viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--}renderCalendar()};$("nextMonth").onclick=()=>{viewMonth++;if(viewMonth>11){viewMonth=0;viewYear++}renderCalendar()};
 $("export").onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});download(blob,"backup_escala_prf.json")};
-$("downloadCsv").onclick=()=>{let rows=[["Data","Operadores","Inicio","Termino"],...state.shifts.map(s=>[s.date,names(s.ops),s.start,endTime(s.start,Number(state.config.hours))])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\n");download(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),"escala_prf.csv")};
+$("downloadCsv").onclick=downloadScheduleCsv;$("downloadSchedule").onclick=downloadScheduleCsv;$("uploadSchedule").onclick=()=>$ ("scheduleFile").click();$("scheduleFile").onchange=handleScheduleUpload;
 $("reset").onclick=()=>{if(confirm("Apagar todos os dados salvos neste navegador?")){state=fresh();viewYear=2027;save()}};
-$('prepareAlert').onclick=()=>{let msg=$('alertMessage').value.trim()||buildAlertMessage();$('alertMessage').value=msg;let id=$('alertOperator').value,o=state.ops.find(x=>x.id===id);if(!o||!operatorPhones(o).length){alert('Cadastre um WhatsApp para este operador.');return}sendWhats(id,msg,0)};
-$('alertType').onchange=()=>{$('alertMessage').value=buildAlertMessage()};$('alertOperator').onchange=()=>{$('alertMessage').value=buildAlertMessage()};
-$("sendAll").onclick=()=>{let msg=$("broadcast").value.trim();if(!msg)return alert("Digite o comunicado.");let ops=state.ops.filter(o=>operatorPhones(o).length);if(!ops.length)return alert("Cadastre os números de WhatsApp.");let i=0;function next(){if(i>=ops.length)return;sendWhats(ops[i++].id,msg);if(i<ops.length&&confirm("Preparar mensagem para o próximo operador?"))next()}next()};
 }
+
+function downloadScheduleCsv(){
+ const rows=[["Data","Operadores","Inicio"],...state.shifts.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(sh=>[sh.date,names(sh.ops),sh.start||state.config.start])];
+ const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ download(new Blob(["\ufeff"+csv],{type:'text/csv;charset=utf-8'}),'escala_prf.csv');
+}
+function parseScheduleCsv(text){
+ const delimiter=(text.split(/\r?\n/,1)[0].match(/;/g)||[]).length >= (text.split(/\r?\n/,1)[0].match(/,/g)||[]).length?';':',';
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"'){quoted=!quoted;}else if(c===delimiter&&!quoted){row.push(cell.trim());cell='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell.trim());if(row.some(x=>x!==''))rows.push(row);row=[];cell='';}else cell+=c;}
+ row.push(cell.trim());if(row.some(x=>x!==''))rows.push(row);return rows;
+}
+function normalizeText(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ')}
+function parseImportDate(value){let v=String(value||'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;let m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(m)return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return ''}
+function handleScheduleUpload(event){
+ const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{
+  try{
+   const rows=parseScheduleCsv(String(reader.result||'').replace(/^\uFEFF/,''));if(rows.length<2)throw new Error('O arquivo não contém linhas de escala.');
+   const headers=rows[0].map(normalizeText),idxDate=headers.indexOf('data'),idxOps=headers.indexOf('operadores'),idxStart=headers.indexOf('inicio');
+   if(idxDate<0||idxOps<0||idxStart<0)throw new Error('Cabeçalho inválido. Use exatamente as colunas: Data; Operadores; Inicio.');
+   const byName=new Map(state.ops.map(o=>[normalizeText(o.name),o]));const parsed=[],errors=[],seen=new Set();
+   rows.slice(1).forEach((r,i)=>{if(!r.some(Boolean))return;const line=i+2,d=parseImportDate(r[idxDate]),start=(r[idxStart]||'').trim(),rawOps=(r[idxOps]||'').split(/[|,\n]+/).map(x=>x.trim()).filter(Boolean);if(!d||!/^([01]\d|2[0-3]):[0-5]\d$/.test(start)||!rawOps.length){errors.push(`Linha ${line}: confira data, operadores e horário.`);return;}if(seen.has(d)){errors.push(`Linha ${line}: a data ${d} aparece mais de uma vez.`);return;}seen.add(d);const matched=rawOps.map(n=>byName.get(normalizeText(n)));const unknown=rawOps.filter((n,j)=>!matched[j]);if(unknown.length){errors.push(`Linha ${line}: operador não cadastrado: ${unknown.join(', ')}.`);return;}const ids=[...new Set(matched.map(o=>o.id))];if(ids.length<3){errors.push(`Linha ${line}: são necessários pelo menos 3 operadores.`);return;}parsed.push({id:'sh'+Date.now()+'_'+line,date:d,ops:ids,start,saturday:date(d).getDay()===6,notes:''});});
+   if(errors.length)throw new Error('Não foi possível importar.\n'+errors.join('\n'));
+   if(!parsed.length)throw new Error('Nenhum plantão válido foi encontrado.');
+   const proposed=state.shifts.filter(x=>!parsed.some(p=>p.date===x.date)).concat(parsed),weeks={};
+   proposed.forEach(sh=>{const wk=weekKey(sh.date);weeks[wk]=weeks[wk]||[];weeks[wk].push(sh)});
+   for(const [wk,list] of Object.entries(weeks)){if(list.length>3)throw new Error(`Importação viola o limite de 3 plantões do grupo na semana de ${fmt(wk)}.`);for(const op of state.ops){const n=list.filter(sh=>sh.ops.includes(op.id)).length;if(n>2)throw new Error(`Importação viola o limite de 2 plantões semanais de ${op.name} na semana de ${fmt(wk)}.`)}}
+   const holidayImports=parsed.filter(x=>holidayFor(x.date));if(holidayImports.length&&!confirm(`A importação contém ${holidayImports.length} plantão(ões) em feriado nacional:\n${holidayImports.map(x=>`${fmt(x.date)} — ${holidayFor(x.date)}`).join('\n')}\n\nA geração automática não cria plantões em feriados, mas a importação é considerada inclusão manual. Deseja continuar?`))return;const replacing=parsed.filter(x=>state.shifts.some(old=>old.date===x.date)).length;
+   const summary=parsed.slice(0,8).map(x=>`${fmt(x.date)} · ${names(x.ops)} · ${x.start}`).join('\n');
+   const extra=parsed.length>8?`\n... e mais ${parsed.length-8} plantão(ões).`:'';
+   const msg=`Prévia da importação\n\n${parsed.length} plantão(ões) identificado(s).\n${replacing} data(s) já possuem escala e serão substituídas.\n\n${summary}${extra}\n\nDeseja confirmar?`;
+   if(!confirm(msg))return;
+   const dates=new Set(parsed.map(x=>x.date));state.shifts=state.shifts.filter(x=>!dates.has(x.date)).concat(parsed);save();alert(`Importação concluída: ${parsed.length} plantão(ões) incluído(s).`);
+  }catch(err){alert(err.message||'Erro ao ler o arquivo.');}finally{event.target.value='';}
+ };reader.onerror=()=>{alert('Não foi possível ler o arquivo.');event.target.value='';};reader.readAsText(file,'UTF-8');
+}
+
 function download(blob,name){let a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 
 function init(){setup();$("baseYear").value=state.config.year;$("defaultStart").value=state.config.start;$("shiftHours").value=state.config.hours;$("shiftCredit").value=state.config.credit;viewYear=new Date().getFullYear();viewMonth=new Date().getMonth();$("yearSelect").value=viewYear;
@@ -531,4 +729,35 @@ async function startSharedApp(){
  }
 }
 startSharedApp();
-</script></body></html>
+</script>
+<!-- INSPETOR ORÁCULO: botão flutuante de voz -->
+<style id="oraculo-styles">
+#oraculo-fab{position:fixed;right:18px;bottom:20px;z-index:100000;width:62px;height:62px;border:0;border-radius:50%;background:linear-gradient(145deg,#24577b,#12334f);color:#fff;font-size:26px;cursor:pointer;box-shadow:0 7px 24px #0005;display:flex;align-items:center;justify-content:center}
+#oraculo-panel{display:none;position:fixed;right:14px;bottom:94px;z-index:100001;width:min(370px,calc(100vw - 28px));max-height:min(590px,calc(100dvh - 120px));overflow:hidden;background:var(--card,#fff);color:var(--text,#172536);border:1px solid var(--border,#d8e0e8);border-radius:19px;box-shadow:0 12px 40px #0005;font-family:inherit}
+#oraculo-panel.oraculo-open{display:flex;flex-direction:column}#oraculo-header{background:#173e60;color:#fff;padding:14px 15px;display:flex;align-items:center;gap:10px}
+#oraculo-header .avatar{width:39px;height:39px;border-radius:50%;background:#2b6389;display:grid;place-items:center;font-size:20px}#oraculo-header .heading{flex:1}#oraculo-header small{display:block;color:#c8dbea;font-size:11px}#oraculo-close{border:0;background:transparent;color:#fff;font-size:25px;cursor:pointer}
+#oraculo-content{padding:14px;overflow:auto}#oraculo-message{background:var(--surface-2,#eef3f7);padding:13px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;min-height:55px}#oraculo-transcript{margin-top:9px;color:var(--muted,#64748b);font-size:12px;min-height:17px;overflow-wrap:anywhere}
+#oraculo-mic{display:flex;align-items:center;justify-content:center;margin:15px auto 7px;width:68px;height:68px;border:0;border-radius:50%;background:#176b4b;color:#fff;font-size:27px;cursor:pointer}#oraculo-mic.listening{background:#b83232;animation:oraculo-pulse 1s infinite}#oraculo-mic:disabled{opacity:.55;cursor:wait}#oraculo-status{text-align:center;color:var(--muted,#64748b);font-size:11px}#oraculo-note{margin-top:12px;padding-top:10px;border-top:1px solid var(--border,#d8e0e8);color:var(--muted,#64748b);font-size:10px;line-height:1.4}
+@keyframes oraculo-pulse{50%{transform:scale(1.07);box-shadow:0 0 0 9px #b8323220}}
+/* Ajuste mobile: botão fixo no topo à direita, fora do conteúdo do cabeçalho. */
+@media(max-width:650px){
+  header:not(#oraculo-header){padding-right:88px!important;}
+  #oraculo-fab{position:fixed!important;top:calc(env(safe-area-inset-top, 0px) + 12px)!important;right:14px!important;bottom:auto!important;left:auto!important;width:54px!important;height:54px!important;z-index:100000!important;}
+  #oraculo-panel{position:fixed!important;top:calc(env(safe-area-inset-top, 0px) + 76px)!important;right:9px!important;bottom:auto!important;left:auto!important;width:calc(100vw - 18px)!important;max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 92px)!important;z-index:100001!important;}
+}
+@media(min-width:651px){#oraculo-fab{right:18px;bottom:20px;top:auto}#oraculo-panel{right:14px;bottom:94px;top:auto}}
+</style>
+<button id="oraculo-fab" type="button" aria-label="Abrir Inspetor Oráculo" aria-controls="oraculo-panel" aria-expanded="false" title="Falar com Inspetor Oráculo">🎙️</button>
+<section id="oraculo-panel" role="dialog" aria-label="Inspetor Oráculo" aria-modal="false">
+<header id="oraculo-header"><div class="avatar">🛡️</div><div class="heading"><strong>INSPETOR ORÁCULO</strong><small>Assistente virtual da Escala PRF</small></div><button id="oraculo-close" type="button" aria-label="Fechar">×</button></header>
+<div id="oraculo-content"><div id="oraculo-message" aria-live="polite">Olá! Sou o Inspetor Oráculo. Toque no microfone e faça sua pergunta ou solicite uma ação na escala.</div><div id="oraculo-transcript" aria-live="polite"></div><button id="oraculo-mic" type="button" aria-label="Começar comando de voz">🎙️</button><div id="oraculo-status">Toque no microfone para falar</div><div id="oraculo-note">O reconhecimento de voz exige navegador compatível, HTTPS e permissão do microfone. A conexão com a IA e a execução segura de comandos dependem da configuração do servidor.</div></div></section>
+<script id="oraculo-script">
+(()=>{const fab=document.getElementById('oraculo-fab'),panel=document.getElementById('oraculo-panel'),close=document.getElementById('oraculo-close'),mic=document.getElementById('oraculo-mic'),msg=document.getElementById('oraculo-message'),transcript=document.getElementById('oraculo-transcript'),status=document.getElementById('oraculo-status');if(!fab||!panel||!mic)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let busy=false,recognition=null;
+function toggle(open){panel.classList.toggle('oraculo-open',open);fab.setAttribute('aria-expanded',String(open));if(!open&&recognition)recognition.stop()}function speak(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';speechSynthesis.speak(u)}
+async function ask(text){transcript.textContent='Você: '+text;msg.textContent='Entendi. Encaminhando sua solicitação...';status.textContent='Aguardando resposta do servidor...';busy=true;mic.disabled=true;try{const r=await fetch('/api/oraculo',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});if(!r.ok)throw Error('Servidor indisponível');const d=await r.json();if(!d||typeof d.reply!=='string')throw Error('Resposta inválida');msg.textContent=d.reply;status.textContent='Resposta recebida';speak(d.reply)}catch(e){msg.textContent='Sua fala foi reconhecida, mas o Inspetor Oráculo ainda não está conectado ao servidor de inteligência artificial. É necessário configurar o endpoint seguro /api/oraculo.';status.textContent='Integração com a IA pendente'}finally{busy=false;mic.disabled=false}}
+fab.addEventListener('click',()=>toggle(!panel.classList.contains('oraculo-open')));close.addEventListener('click',()=>toggle(false));mic.addEventListener('click',()=>{if(busy)return;if(!SR){msg.textContent='Este navegador não oferece reconhecimento de voz compatível. Tente uma versão atualizada do Chrome.';status.textContent='Reconhecimento de voz indisponível';return}try{recognition=new SR();recognition.lang='pt-BR';recognition.continuous=false;recognition.interimResults=false;recognition.onstart=()=>{mic.classList.add('listening');status.textContent='Estou ouvindo... fale agora';transcript.textContent=''};recognition.onresult=e=>{const t=e.results?.[0]?.[0]?.transcript?.trim();if(t)ask(t);else status.textContent='Não consegui identificar sua fala. Tente novamente.'};recognition.onerror=e=>{status.textContent=e.error==='not-allowed'?'Permita o acesso ao microfone nas configurações do navegador.':'Não consegui ouvir. Tente novamente.'};recognition.onend=()=>mic.classList.remove('listening');recognition.start()}catch(e){mic.classList.remove('listening');status.textContent='Não foi possível iniciar o microfone.'}})
+})();
+</script>
+<!-- FIM DO INSPETOR ORÁCULO -->
+
+</body></html>
