@@ -829,13 +829,18 @@ function renderMetrics(){let y=Number(state.config.year),total=state.shifts.leng
  $("metrics").innerHTML=[["Operadores",ops],["Plantões previstos",total],["Plantões aos sábados",weekends],["Horas de plantão",total*3*Number(state.config.hours)+" h"]].map(x=>`<div class="metric"><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join("")}
 function renderUpcoming(){let now=iso(new Date()),list=state.shifts.filter(s=>s.date>=now).slice(0,8);$("upcoming").innerHTML=list.length?list.map(s=>`<tr><td>${fmt(s.date)}</td><td>${dayName(s.date)}</td><td>${names(s.ops)}</td><td>${s.start}–${endTime(s.start,Number(state.config.hours))}</td><td><button class="secondary" onclick="editShift('${s.id}')">Editar</button></td></tr>`).join(""):`<tr><td colspan="5">Nenhum plantão futuro cadastrado.</td></tr>`}
 function names(ids){return ids.map(id=>state.ops.find(o=>o.id===id)?.name||"Operador removido").join(", ")}
+function unavailableOperatorsForDate(day){
+ const marks=state.availability||{};
+ return (state.ops||[]).filter(op=>String((marks[op.id]||{})[day]||'')==='unavailable');
+}
 function renderCalendar(){
  let y=viewYear,m=viewMonth,first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
  $("monthSelect").value=m;$("yearSelect").value=y;
  let out=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(x=>`<div class="dow">${x}</div>`).join("");
  for(let i=0;i<offset;i++)out+=`<div class="day muted"></div>`;
  for(let d=1;d<=days;d++){let s=iso(new Date(y,m,d)),dt=date(s),holiday=holidayFor(s),wk=dt.getDay()===0||dt.getDay()===6,sh=shiftOn(s),birthdays=state.ops.filter(o=>o.birthDate&&o.birthDate.slice(5)===s.slice(5));
- out+=`<div class="day ${holiday?"holiday":wk?"weekend":""}" onclick="dayAction('${s}')"><div class="dayhead"><span>${d}</span>${holiday?"🔴":wk?"🟡":""}</div>${holiday?`<small>${holiday}</small>`:""}${birthdays.map(o=>`<span class="assignment" style="background:#fce7f3;color:#9d174d">🎂 ${escapeHtml(o.name.split(' ')[0])}</span>`).join("")}${sh?`<span class="assignment">${names(sh.ops)}</span>`:""}</div>`}
+ const unavailable=unavailableOperatorsForDate(s);
+ out+=`<div class="day ${holiday?"holiday":wk?"weekend":""}" onclick="dayAction('${s}')"><div class="dayhead"><span>${d}</span>${holiday?"🔴":wk?"🟡":""}</div>${holiday?`<small>${holiday}</small>`:""}${birthdays.map(o=>`<span class="assignment" style="background:#fce7f3;color:#9d174d">🎂 ${escapeHtml(o.name.split(' ')[0])}</span>`).join("")}${sh?`<span class="assignment">${names(sh.ops)}</span>`:""}${unavailable.length?`<span class="assignment" style="display:block;background:#fee2e2;color:#991b1b;white-space:normal;margin-top:4px">🚫 Indisponível: ${unavailable.map(o=>escapeHtml(o.name)).join(", ")}</span>`:""}</div>`}
  $("calendar").innerHTML=out;
  let ms=state.shifts.filter(s=>s.date.startsWith(y+"-"+String(m+1).padStart(2,"0")));
  $("monthShifts").innerHTML=ms.length?ms.map(s=>`<tr><td>${fmt(s.date)}</td><td>${names(s.ops)}</td><td>${s.start}</td><td>${endTime(s.start,Number(state.config.hours))}</td><td><button class="secondary" onclick="editShift('${s.id}')">Editar</button></td></tr>`).join(""):`<tr><td colspan="5">Sem plantões neste mês.</td></tr>`;
@@ -1243,7 +1248,7 @@ function applyRemoteRow(row){
  localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
  if(stamp) lastRemoteUpdatedAt=stamp;
  render();
- if(activeWorkspaceMode==="user"&&authProfile)renderOperatorHome();
+ if(activeWorkspaceMode==="user"&&authProfile)setWorkspaceMode("user");
  setSyncStatus("Atualizado automaticamente · escala sincronizada", "#a9f0c8");
  return true;
 }
