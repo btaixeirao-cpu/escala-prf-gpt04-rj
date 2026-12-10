@@ -20,7 +20,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;b
 .calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.dow{text-align:center;font-weight:800;color:#64748b;padding:5px}
 .pill{display:inline-block;padding:3px 7px;border-radius:20px;background:#edf2f7;font-size:11px;font-weight:700}.pill.red{background:#ffe1e1;color:#a52b2b}.pill.gold{background:#fff0b3;color:#765500}
 .operator{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
-.operator-access{min-width:220px;max-width:300px;padding:9px;border:1px solid #38516a;border-radius:10px;background:#ffffff08}.operator-access label{display:inline-flex;align-items:center;gap:5px;margin:4px 8px 4px 0;font-size:12px}.operator-access input{width:auto;min-height:auto}.operator-access .small{margin-bottom:5px}.operator:last-child{border:0}
+.operator-access{min-width:240px;max-width:340px;padding:9px;border:1px solid #38516a;border-radius:10px;background:#ffffff08}.operator-access select{width:100%;margin:5px 0 7px;padding:7px}.operator-access .role-choice-list{display:flex;flex-wrap:wrap;gap:4px 10px}.operator-access .role-choice-list label{display:inline-flex;align-items:center;gap:4px;margin:3px 0}.operator-access .role-choice-list input{width:auto;min-height:auto}
+.operator-access label{display:inline-flex;align-items:center;gap:5px;margin:4px 8px 4px 0;font-size:12px}.operator-access input{width:auto;min-height:auto}.operator-access .small{margin-bottom:5px}.operator:last-child{border:0}
 .notice{background:#fff8df;border:1px solid #f0d98b;padding:11px;border-radius:10px;color:#614d12}.success{background:#e8f7ef;border:1px solid #b5e3c9;color:#176443;padding:10px;border-radius:9px}.alert-item{padding:11px;border:1px solid var(--line);border-left:4px solid #d69b21;border-radius:10px;margin:8px 0;background:#fffdf6}.alert-item.critical{border-left-color:#c53b3b;background:#fff7f7}.alert-item.ok{border-left-color:#16845b;background:#f5fcf8}.rankbar{height:7px;background:#e8eef5;border-radius:9px;overflow:hidden;min-width:75px}.rankbar span{display:block;height:100%;background:var(--green)}.pro-metric{background:linear-gradient(145deg,#fff,#f4f7fb)}
 .personal-dashboard{background:linear-gradient(135deg,#10243a,#173e60);color:#fff;border:0}.personal-dashboard h2,.personal-dashboard h3{color:#fff}.personal-dashboard .small{color:#d5e2ee}.personal-hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.personal-tile{background:#ffffff12;border:1px solid #ffffff24;border-radius:12px;padding:13px}.personal-tile strong{display:block;font-size:clamp(20px,4vw,28px);color:#ffd84d}.personal-tile span{font-size:12px;color:#e2ebf4}.event-line{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.event-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:0 0 auto}.ifr-card{border:1px solid #d9c5f5;background:#fbf8ff}.ifr-choice{display:flex;gap:8px;flex-wrap:wrap}.ifr-choice button{min-width:110px}.ifr-choice button.selected{background:#7137b8;box-shadow:0 0 0 2px #d8c2f3}.ifr-summary{background:#f2eaff;border:1px solid #d9c5f5;color:#45236b;padding:12px;border-radius:10px;margin-top:10px}
 .actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:7px 9px;font-size:12px}
@@ -166,13 +167,8 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
  </div>
 </div>
 <div id="adminApproval">
- <h3>Cadastros aguardando aprovação</h3>
- <div id="pendingUsersList" class="small">Carregando...</div>
-</div>
-<div id="operatorAccountLinks" style="display:none;margin:12px 0;padding:14px;border:1px solid #b9cbd9;border-radius:12px;background:#f8fbfd;color:#17324a">
- <h3>Vincular contas aos operadores</h3>
- <p class="small">Associe cada conta aprovada ao cadastro correspondente da equipe. Cada operador poderá ser vinculado a uma única conta. Esta etapa prepara as permissões individuais; ainda não libera o painel operacional dos perfis não administradores.</p>
- <div id="operatorAccountLinksList" class="small">Carregando vínculos...</div>
+ <h3>Solicitações de acesso</h3>
+ <div id="pendingUsersList" class="small">Verificando novas solicitações...</div>
 </div>
 <div id="leaveRequestsAdmin" style="display:none;margin:12px 0;padding:14px;border:1px solid #b9cbd9;border-radius:12px;background:#f8fbfd;color:#17324a">
  <h3>Solicitações de férias e afastamentos</h3><p class="small">Analise os períodos informados pelos operadores. Somente solicitações aprovadas entram na disponibilidade do motor de escala.</p><div id="leaveRequestsAdminList">Carregando...</div>
@@ -374,7 +370,7 @@ function renderOperatorHome(){
  document.querySelector("main").style.display="none";
  document.querySelector("header").style.display="none";
  $("authUserBar").style.display="none";
- $("adminApproval").style.display="none";$("operatorAccountLinks").style.display="none";$("leaveRequestsAdmin").style.display="none";
+ $("adminApproval").style.display="none";$("leaveRequestsAdmin").style.display="none";
  root.style.display="block";
  $("operatorWelcome").textContent=`Olá, ${op.name}`;
  const today=iso(new Date()),month=today.slice(0,7);
@@ -430,10 +426,10 @@ async function setWorkspaceMode(mode){
   tabs.forEach(b=>b.classList.toggle("active",b.dataset.tab==="gestao"));
  }
  $("adminApproval").style.display=mode==="admin"?"block":"none";
- $("operatorAccountLinks").style.display=mode==="admin"?"block":"none";
+
  $("leaveRequestsAdmin").style.display=mode==="admin"?"block":"none";
  if(mode==="admin"){
-  renderPendingApprovals();renderLeaveRequestsAdmin();renderOperatorAccountLinks();
+  renderPendingApprovals();renderLeaveRequestsAdmin();
  }
 }
 async function submitOperatorLeaveRequest(){
@@ -452,54 +448,24 @@ async function loadOperatorLeaveRequests(){
 }
 
 
-async function renderOperatorAccountLinks(){
- if(!authProfile||!hasAccessRole("admin")||!authProfile.ativo||!supabaseClient)return;
- const wrap=$("operatorAccountLinks"),box=$("operatorAccountLinksList");if(!wrap||!box)return;
- wrap.style.display="block";box.textContent="Carregando contas e operadores...";
- try{
-  const {data:profiles,error}=await supabaseClient.from("perfis").select("id,nome,email,perfil,perfis_acesso,ativo,operador_id").eq("ativo",true).order("nome");
-  if(error)throw error;
-  const ops=Array.isArray(state?.ops)?state.ops:[];
-  if(!profiles?.length){box.textContent="Nenhuma conta de operador ativa para vincular.";return;}
-  const used=new Map(profiles.filter(p=>p.operador_id).map(p=>[p.operador_id,p.id]));
-  box.innerHTML=profiles.map(p=>{
-   const options=['<option value="">Não vinculado</option>',...ops.map(o=>{
-    const owner=used.get(o.id),disabled=owner&&owner!==p.id?' disabled':'';
-    return `<option value="${escapeHtml(o.id)}"${p.operador_id===o.id?' selected':''}${disabled}>${escapeHtml(o.name)}${disabled?' · já vinculado':''}</option>`;
-   })].join('');
-   return `<div class="approval-row" data-profile-id="${escapeHtml(p.id)}" style="grid-template-columns:1fr minmax(150px,1fr) auto"><div><strong>${escapeHtml(p.nome||'Sem nome')}</strong><br><span>${escapeHtml(p.email||'')}</span></div><select class="operator-account-select" aria-label="Operador correspondente a ${escapeHtml(p.nome||'conta')}">${options}</select><button type="button" class="good save-operator-link">Salvar vínculo</button></div>`;
-  }).join('');
-  box.querySelectorAll('.save-operator-link').forEach(btn=>btn.onclick=async()=>{
-   const row=btn.closest('[data-profile-id]'),profileId=row.dataset.profileId,operatorId=row.querySelector('select').value||null;
-   btn.disabled=true;btn.textContent='Salvando...';
-   try{const {error}=await supabaseClient.from('perfis').update({operador_id:operatorId}).eq('id',profileId);if(error)throw error;alert('Vínculo atualizado.');await renderOperatorAccountLinks();}
-   catch(e){alert('Não foi possível salvar o vínculo: '+e.message);btn.disabled=false;btn.textContent='Salvar vínculo';}
-  });
- }catch(e){box.textContent='Não foi possível carregar os vínculos. Execute a migração SQL desta etapa. Detalhe: '+e.message;}
-}
-
 async function renderPendingApprovals(){
- if(!authProfile || !hasAccessRole("admin") || !authProfile.ativo) return;
- $("adminApproval").style.display="block";
- const box=$("pendingUsersList");box.textContent="Carregando...";
- const {data,error}=await supabaseClient.from("perfis")
-  .select("id,nome,email,perfil,ativo,criado_em").eq("ativo",false).order("criado_em",{ascending:true});
- if(error){box.textContent="Não foi possível consultar cadastros: "+error.message;return}
- if(!data?.length){box.textContent="Nenhum cadastro pendente.";return}
- box.innerHTML=data.map(p=>`<div class="approval-row" data-user="${p.id}">
-  <div><strong>${escapeHtml(p.nome||"Sem nome")}</strong><br><span>${escapeHtml(p.email||"")}</span></div>
-  <select aria-label="Perfil para ${escapeHtml(p.nome||"usuário")}">
-   <option value="operador">Operador</option><option value="supervisao">Supervisão</option>
-  </select>
-  <button type="button" class="good approve-user">Aprovar</button>
- </div>`).join("");
- box.querySelectorAll(".approve-user").forEach(btn=>btn.onclick=async()=>{
-  const row=btn.closest(".approval-row"),id=row.dataset.user,role=row.querySelector("select").value;
-  btn.disabled=true;btn.textContent="Aprovando...";
-  const {error}=await supabaseClient.from("perfis").update({perfil:role,perfis_acesso:[role],ativo:true}).eq("id",id);
-  if(error){alert("Não foi possível aprovar: "+error.message);btn.disabled=false;btn.textContent="Aprovar";return}
-  await renderPendingApprovals();
- });
+ if(!authProfile || !hasAccessRole("admin") || !authProfile.ativo)return;
+ const box=$("pendingUsersList");if(!box)return;box.textContent="Verificando...";
+ const {data,error}=await supabaseClient.from("perfis").select("id,nome,email,criado_em").eq("ativo",false).order("criado_em",{ascending:true});
+ if(error){box.textContent="Não foi possível consultar novas solicitações: "+error.message;return;}
+ if(!data?.length){box.innerHTML='<span>Não há novas solicitações de acesso.</span>';return;}
+ box.innerHTML=`<div class="notice" style="margin:0"><b>Há ${data.length} nova(s) solicitação(ões) de acesso aguardando análise.</b><button type="button" class="secondary" id="togglePendingRequests" style="margin-left:8px">Ver solicitações</button><div id="pendingRequestDetails" style="display:none;margin-top:10px"></div></div>`;
+ $("togglePendingRequests").onclick=()=>{
+  const details=$("pendingRequestDetails"),opening=details.style.display==="none";details.style.display=opening?"block":"none";
+  $("togglePendingRequests").textContent=opening?"Ocultar":"Ver solicitações";
+  if(opening)details.innerHTML=data.map(p=>`<div class="approval-row" data-user="${escapeHtml(p.id)}" style="grid-template-columns:1fr auto"><div><strong>${escapeHtml(p.nome||"Sem nome")}</strong><br><span>${escapeHtml(p.email||"")}</span></div><button type="button" class="good approve-user">Aprovar cadastro</button></div>`).join("");
+  details.querySelectorAll(".approve-user").forEach(btn=>btn.onclick=async()=>{
+   const row=btn.closest("[data-user]");btn.disabled=true;btn.textContent="Aprovando...";
+   const {error}=await supabaseClient.from("perfis").update({perfil:"operador",perfis_acesso:["operador"],ativo:true}).eq("id",row.dataset.user);
+   if(error){alert("Não foi possível aprovar: "+error.message);btn.disabled=false;btn.textContent="Aprovar cadastro";return;}
+   await renderPendingApprovals();await renderOps();
+  });
+ };
 }
 async function submitLeaveRequest(){
  const type=$("leaveType").value,start=$("leaveStart").value,end=$("leaveEnd").value,notes=$("leaveNotes").value.trim();
@@ -852,27 +818,49 @@ function deleteCurrentShift(){if(!editingShiftId)return;if(!confirm("Remover o p
 function operatorPhones(o){let raw=Array.isArray(o.phones)?o.phones:(o.phone?[o.phone]:[]);return [...new Set(raw.map(x=>String(x).replace(/\D/g,"")).filter(Boolean))]}
 async function renderOps(){
  const box=$("operatorList");if(!box)return;
- let linkedProfiles=[];
+ let profiles=[];
  if(supabaseClient&&authProfile?.ativo&&hasAccessRole("admin")){
-  try{const {data,error}=await supabaseClient.from("perfis").select("id,nome,email,perfil,perfis_acesso,ativo,operador_id").eq("ativo",true);if(error)throw error;linkedProfiles=data||[];}
-  catch(e){console.warn("Não foi possível carregar os vínculos de acesso:",e);}
+  try{const {data,error}=await supabaseClient.from("perfis").select("id,nome,email,perfil,perfis_acesso,ativo,operador_id").eq("ativo",true).order("nome");if(error)throw error;profiles=data||[];}
+  catch(e){console.warn("Não foi possível carregar os perfis de acesso:",e);}
  }
  box.innerHTML=state.ops.map(o=>{
-  let ps=operatorPhones(o),profile=linkedProfiles.find(p=>p.operador_id===o.id),roles=accessRoles(profile||{});
-  const roleControl=profile?`<div class="operator-access"><div class="small"><b>Vínculos de acesso</b><br>${escapeHtml(profile.email||profile.nome||"Conta vinculada")}</div>${[["admin","Administrador"],["operador","Operador"],["supervisao","Supervisor"]].map(([v,l])=>`<label><input type="checkbox" class="operator-role-choice" value="${v}" ${roles.includes(v)?"checked":""}>${l}</label>`).join("")}<button type="button" class="good" style="margin-top:6px" onclick="saveOperatorAccessRoles('${escapeHtml(profile.id)}',this)">Salvar vínculos</button></div>`:`<div class="operator-access"><b>Vínculos de acesso</b><div class="small">Nenhuma conta ativa vinculada a este operador. Faça o vínculo da conta na seção acima.</div></div>`;
+  const ps=operatorPhones(o),profile=profiles.find(p=>p.operador_id===o.id);
+  const accountOptions=['<option value="">Nenhuma conta vinculada</option>',...profiles.map(p=>{
+   const owner=state.ops.find(x=>x.id===p.operador_id);
+   const disabled=!!(p.operador_id&&p.operador_id!==o.id);
+   const label=(p.nome||p.email||"Conta")+(disabled?' · vinculada a '+(owner?.name||'outro operador'):'');
+   return `<option value="${escapeHtml(p.id)}"${profile?.id===p.id?' selected':''}${disabled?' disabled':''}>${escapeHtml(label)}</option>`;
+  })].join('');
+  const roles=accessRoles(profile||{});
+  const roleControl=`<div class="operator-access">
+   <div class="small"><b>Conta e vínculos de acesso</b></div>
+   <select class="operator-account-choice" aria-label="Conta vinculada a ${escapeHtml(o.name)}">${accountOptions}</select>
+   <div class="role-choice-list">${[["admin","Administrador"],["operador","Operador"],["supervisao","Supervisor"]].map(([v,l])=>`<label><input type="checkbox" class="operator-role-choice" value="${v}" ${roles.includes(v)?"checked":""}>${l}</label>`).join("")}</div>
+   <button type="button" class="good save-operator-access" data-operator-id="${escapeHtml(o.id)}" style="margin-top:6px">Salvar vínculo e permissões</button>
+   ${profile?`<div class="small" style="margin-top:5px">${escapeHtml(profile.email||profile.nome||"Conta vinculada")}</div>`:'<div class="small" style="margin-top:5px">Selecione uma conta ativa e marque um ou mais perfis.</div>'}
+  </div>`;
   return `<div class="operator"><div style="flex:1;min-width:180px"><b>${escapeHtml(o.name)}</b><div class="small">Matrícula: ${escapeHtml(o.matricula||'Não cadastrada')} · E-mail: ${escapeHtml(o.email||'Não cadastrado')}<br>CPF: ${escapeHtml(o.cpf||'Não cadastrado')}<br>Nascimento: ${o.birthDate?fmt(o.birthDate):'Não cadastrada'}<br>${ps.length?ps.map((p,i)=>`WhatsApp ${i+1}: ${p}`).join("<br>"):"WhatsApp não cadastrado"}</div></div>${roleControl}<div class="actions"><button class="secondary" onclick="editOperator('${o.id}')">Editar</button><button class="danger" onclick="removeOperator('${o.id}')">Excluir</button></div></div>`;
- }).join("");renderCallOperators();
+ }).join("")||'<p class="small">Nenhum operador cadastrado.</p>';
+ box.querySelectorAll(".save-operator-access").forEach(button=>button.onclick=()=>saveOperatorAccessForOperator(button));
+ renderCallOperators();
 }
-async function saveOperatorAccessRoles(profileId,button){
- const card=button.closest(".operator-access"),selected=[...card.querySelectorAll(".operator-role-choice:checked")].map(x=>x.value);
- if(!selected.length){alert("Selecione pelo menos um vínculo de acesso.");return;}
+async function saveOperatorAccessForOperator(button){
+ const card=button.closest(".operator-access"),operatorId=button.dataset.operatorId;
+ const profileId=card.querySelector(".operator-account-choice").value;
+ const selected=[...card.querySelectorAll(".operator-role-choice:checked")].map(x=>x.value);
+ if(!profileId){alert("Selecione a conta que será vinculada a este operador.");return;}
+ if(!selected.length){alert("Marque pelo menos um vínculo: Administrador, Operador ou Supervisor.");return;}
  if(!supabaseClient||!hasAccessRole("admin")){alert("Somente um administrador pode alterar vínculos.");return;}
  button.disabled=true;button.textContent="Salvando...";
  try{
-  const {error}=await supabaseClient.from("perfis").update({perfis_acesso:selected}).eq("id",profileId);if(error)throw error;
+  const {data:owner,error:ownerError}=await supabaseClient.from("perfis").select("id,operador_id").eq("id",profileId).maybeSingle();
+  if(ownerError)throw ownerError;
+  if(owner?.operador_id&&owner.operador_id!==operatorId)throw new Error("Esta conta já está vinculada a outro operador.");
+  const {error}=await supabaseClient.from("perfis").update({operador_id:operatorId,perfis_acesso:selected,perfil:selected[0]}).eq("id",profileId);
+  if(error)throw error;
   if(authUser?.id===profileId){authProfile=await loadMyProfile(authUser);updateWorkspaceControls();}
-  alert("Vínculos de acesso atualizados. As permissões no banco dependem da migração SQL correspondente.");await renderOps();
- }catch(e){alert("Não foi possível salvar os vínculos. Confirme se a migração SQL foi executada. Detalhe: "+e.message);button.disabled=false;button.textContent="Salvar vínculos";}
+  alert("Vínculo do operador e permissões atualizados.");await renderOps();
+ }catch(e){alert("Não foi possível salvar. Detalhe: "+e.message);button.disabled=false;button.textContent="Salvar vínculo e permissões";}
 }
 function renderCallOperators(){let box=$("callOperators");if(!box)return;box.innerHTML=state.ops.map(o=>`<label style="display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #294158"><input type="checkbox" value="${o.id}" style="min-height:auto;width:18px"> <span>${escapeHtml(o.name)}</span></label>`).join('')||'<p class="small">Cadastre operadores para convocar.</p>'}
 function editOperator(id){let o=state.ops.find(x=>x.id===id);if(!o)return;$('editOperatorId').value=o.id;$('editOperatorName').value=o.name||'';$('editOperatorMatricula').value=o.matricula||'';$('editOperatorEmail').value=o.email||'';$('editOperatorCpf').value=o.cpf||'';$('editOperatorPhone').value=operatorPhones(o).join(', ');$('editOperatorBirthDate').value=o.birthDate||'';$('operatorEditModal').classList.add('open')}
@@ -1227,7 +1215,7 @@ async function startSharedApp(){
    }
    syncStep="renderização inicial do aplicativo";
    init();
-   if(hasAccessRole("admin")) await renderOperatorAccountLinks();
+   
    syncStep="assinatura Realtime";
    realtimeChannel=supabaseClient.channel("escala-prf-compartilhada-v2")
     .on("postgres_changes",{event:"*",schema:"public",table:"app_state",filter:"id=eq.principal"},payload=>{
