@@ -361,7 +361,7 @@ function blockLegacyForRole(profile){
 }
 function renderOperatorHome(){
  const opId=authProfile?.operador_id;
- const op=state.ops?.find(x=>x.id===opId);
+ const op=state.ops?.find(x=>String(x.id).trim()===String(opId||"").trim());
  if(!op){blockLegacyForRole(authProfile||{});return;}
  const root=$("operatorHome");if(!root)return;
  document.querySelector("main").style.display="none";
@@ -383,7 +383,7 @@ function renderOperatorHome(){
  $("operatorLeaveSubmit").onclick=submitOperatorLeaveRequest;
  loadOperatorLeaveRequests();
 }
-function setWorkspaceMode(mode){
+async function setWorkspaceMode(mode){
  const allowed=allowedWorkspaceModes();
  if(!allowed.includes(mode)){alert("Este ambiente não está autorizado para o seu perfil.");return;}
  activeWorkspaceMode=mode;showAuthGate(false);updateWorkspaceControls();
@@ -392,6 +392,19 @@ function setWorkspaceMode(mode){
   $("authUserBar").style.display="none";
   if(root)root.style.display="block";
   if(main)main.style.display="none";if(header)header.style.display="none";
+  // Recarrega a escala compartilhada antes de localizar o operador vinculado.
+  // Isso evita falso aviso causado por estado local antigo no navegador.
+  if(supabaseClient){
+   try{
+    const {data,error}=await supabaseClient.from("app_state").select("data,updated_at").eq("id","principal").maybeSingle();
+    if(error)throw error;
+    if(data?.data&&Array.isArray(data.data.ops)){
+     state=data.data;state.availability=state.availability||{};state.missions=state.missions||[];state.reminders=state.reminders||[];
+     if(data.updated_at)lastRemoteUpdatedAt=data.updated_at;
+     localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
+    }
+   }catch(err){console.warn("Não foi possível atualizar a escala antes de abrir o painel individual:",err);}
+  }
   renderOperatorHome();return;
  }
  if(root)root.style.display="none";
