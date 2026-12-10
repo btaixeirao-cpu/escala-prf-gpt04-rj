@@ -285,7 +285,7 @@ async function signOutFromApp(){
 }
 async function loadMyProfile(user){
  const {data,error}=await supabaseClient.from("perfis")
-  .select("id,nome,perfil,ativo,email").eq("id",user.id).maybeSingle();
+  .select("id,nome,perfil,ativo,email,operador_id").eq("id",user.id).maybeSingle();
  if(error) throw error;
  return data;
 }
@@ -372,21 +372,58 @@ async function loadMyLeaveRequests(){
  box.innerHTML=data?.length?data.map(r=>`<div style="padding:9px 0;border-top:1px solid #dbe4eb"><b>${escapeHtml(({ferias:"Férias",afastamento:"Afastamento",indisponibilidade:"Indisponibilidade"})[r.tipo]||r.tipo)}</b> · ${fmt(r.data_inicio)} a ${fmt(r.data_fim)}<br><span class="small">Status: ${escapeHtml(r.status)}${r.motivo_rejeicao?" · "+escapeHtml(r.motivo_rejeicao):""}</span></div>`).join(""):"Nenhuma solicitação enviada.";
 }
 async function renderLeaveRequestsAdmin(){
- if(!authProfile||authProfile.perfil!=="admin"||!authProfile.ativo)return;const wrap=$("leaveRequestsAdmin"),box=$("leaveRequestsAdminList");if(!wrap||!box)return;wrap.style.display="block";box.textContent="Carregando...";
- const {data,error}=await supabaseClient.from("solicitacoes_ausencia").select("id,user_id,tipo,data_inicio,data_fim,observacoes,status,perfis(nome,email)").eq("status","pendente").order("criado_em",{ascending:true});
- if(error){box.textContent="Não foi possível carregar solicitações. Execute a migração SQL. "+error.message;return;}
+ if(!authProfile||authProfile.perfil!=="admin"||!authProfile.ativo)return;
+ const wrap=$("leaveRequestsAdmin"),box=$("leaveRequestsAdminList");
+ if(!wrap||!box)return;
+ wrap.style.display="block";
+ box.textContent="Carregando...";
+ const {data,error}=await supabaseClient.from("solicitacoes_ausencia")
+  .select("id,user_id,tipo,data_inicio,data_fim,observacoes,status,perfis(operador_id,nome,email)")
+  .eq("status","pendente").order("criado_em",{ascending:true});
+ if(error){box.textContent="Não foi possível carregar solicitações. "+error.message;return;}
  if(!data?.length){box.textContent="Nenhuma solicitação pendente.";return;}
- box.innerHTML=data.map(r=>`<div class="approval-row" data-id="${r.id}" style="grid-template-columns:1fr auto auto"><div><b>${escapeHtml(r.perfis?.nome||r.perfis?.email||"Operador")}</b><br>${escapeHtml(({ferias:"Férias",afastamento:"Afastamento",indisponibilidade:"Indisponibilidade"})[r.tipo]||r.tipo)} · ${fmt(r.data_inicio)} a ${fmt(r.data_fim)}<br><span class="small">${escapeHtml(r.observacoes||"")}</span></div><button type="button" class="good leave-approve">Aprovar</button><button type="button" class="danger leave-reject">Rejeitar</button></div>`).join("");
+ box.innerHTML=data.map(r=>{
+  const linkedOperator=state.ops?.find(o=>o.id===r.perfis?.operador_id);
+  const displayName=linkedOperator?.name||r.perfis?.nome||r.perfis?.email||"Operador sem identificação";
+  const linkWarning=r.tipo==="ferias"&&!linkedOperator?'<br><span class="small" style="color:#b45309">Atenção: usuário sem vínculo com operador da escala.</span>':'';
+  return `<div class="approval-row" data-id="${r.id}" style="grid-template-columns:1fr auto auto"><div><b>${escapeHtml(displayName)}</b><br>${escapeHtml(({ferias:"Férias",afastamento:"Afastamento",indisponibilidade:"Indisponibilidade"})[r.tipo]||r.tipo)} · ${fmt(r.data_inicio)} a ${fmt(r.data_fim)}<br><span class="small">${escapeHtml(r.observacoes||"")}</span>${linkWarning}</div><button type="button" class="good leave-approve">Aprovar</button><button type="button" class="danger leave-reject">Rejeitar</button></div>`;
+ }).join("");
  box.querySelectorAll(".leave-approve").forEach(b=>b.onclick=()=>decideLeaveRequest(b.closest(".approval-row").dataset.id,"aprovada"));
  box.querySelectorAll(".leave-reject").forEach(b=>b.onclick=async()=>{const reason=prompt("Motivo da rejeição (opcional):")||"";await decideLeaveRequest(b.closest(".approval-row").dataset.id,"rejeitada",reason);});
 }
 async function decideLeaveRequest(id,status,reason=""){
- const {data,error}=await supabaseClient.from("solicitacoes_ausencia").update({status,motivo_rejeicao:status==="rejeitada"?reason:null,decidido_por:authUser.id,decisao_em:new Date().toISOString()}).eq("id",id).eq("status","pendente").select("id,user_id,tipo,data_inicio,data_fim").maybeSingle();
- if(error){alert("Não foi possível atualizar: "+error.message);return;}if(!data){alert("Solicitação não encontrada ou já analisada.");return;}
+ let linkedOperator=null;
+ if(status==="aprovada"){
+  const {data:request,error:requestError}=await supabaseClient.from("solicitacoes_ausencia")
+   .select("id,user_id,tipo,data_inicio,data_fim,perfis(operador_id)")
+   .eq("id",id).eq("status","pendente").maybeSingle();
+  if(requestError){alert("Não foi possível consultar a solicitação: "+requestError.message);return;}
+  if(!request){alert("Solicitação não encontrada ou já analisada.");return;}
+  if(request.tipo==="ferias"){
+   linkedOperator=state.ops?.find(o=>o.id===request.perfis?.operador_id)||null;
+   if(!linkedOperator){
+    alert("Não foi possível aprovar as férias: este usuário ainda não está vinculado a um operador da escala. Faça o vínculo no cadastro de usuários e tente novamente.");
+    return;
+   }
+  }
+ }
+ const {data,error}=await supabaseClient.from("solicitacoes_ausencia")
+  .update({status,motivo_rejeicao:status==="rejeitada"?reason:null,decidido_por:authUser.id,decisao_em:new Date().toISOString()})
+  .eq("id",id).eq("status","pendente")
+  .select("id,user_id,tipo,data_inicio,data_fim").maybeSingle();
+ if(error){alert("Não foi possível atualizar: "+error.message);return;}
+ if(!data){alert("Solicitação não encontrada ou já analisada.");return;}
  if(status==="aprovada"&&data.tipo==="ferias"){
-   state.vacations=state.vacations||[];const exists=state.vacations.some(v=>v.requestId===data.id);if(!exists){const profileName="";state.vacations.push({op:null,start:data.data_inicio,end:data.data_fim,requestId:data.id,userId:data.user_id,source:"solicitacao_aprovada"});}
-   alert("Férias aprovadas. Atenção: vincule o usuário ao operador correspondente no cadastro antes de gerar/recalcular a escala.");save();
- }else alert(status==="aprovada"?"Solicitação aprovada.":"Solicitação rejeitada.");
+  state.vacations=state.vacations||[];
+  const exists=state.vacations.some(v=>v.requestId===data.id);
+  if(!exists){
+   state.vacations.push({op:linkedOperator.id,operatorName:linkedOperator.name,userId:data.user_id,start:data.data_inicio,end:data.data_fim,requestId:data.id,source:"solicitacao_aprovada"});
+  }
+  alert("Férias aprovadas e vinculadas a "+linkedOperator.name+".");
+  save();
+ }else{
+  alert(status==="aprovada"?"Solicitação aprovada.":"Solicitação rejeitada.");
+ }
  await renderLeaveRequestsAdmin();
 }
 
