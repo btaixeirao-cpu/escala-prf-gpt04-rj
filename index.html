@@ -392,11 +392,15 @@ async function setWorkspaceMode(mode){
  activeWorkspaceMode=mode;showAuthGate(false);updateWorkspaceControls();
  const root=$("operatorHome"),main=document.querySelector("main"),header=document.querySelector("header");
  if(mode==="user"){
-  $("authUserBar").style.display="none";
-  if(root)root.style.display="block";
-  if(main)main.style.display="none";if(header)header.style.display="none";
-  // Recarrega a escala compartilhada antes de localizar o operador vinculado.
-  // Isso evita falso aviso causado por estado local antigo no navegador.
+  // Ambiente Usuário: disponibiliza somente Meu Plantão e Disponibilidade.
+  // Mantém os dados pessoais vinculados ao operador da conta autenticada.
+  if(root)root.style.display="none";
+  if(main)main.style.display="";
+  if(header)header.style.display="";
+  $("authUserBar").style.display="flex";
+  $("authUserLabel").textContent=`${authProfile?.nome||authUser?.email||"Usuário"} · ${workspaceLabel(mode)}`;
+
+  // Atualiza a escala compartilhada antes de abrir a agenda individual.
   if(supabaseClient){
    try{
     const {data,error}=await supabaseClient.from("app_state").select("data,updated_at").eq("id","principal").maybeSingle();
@@ -406,9 +410,47 @@ async function setWorkspaceMode(mode){
      if(data.updated_at)lastRemoteUpdatedAt=data.updated_at;
      localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
     }
-   }catch(err){console.warn("Não foi possível atualizar a escala antes de abrir o painel individual:",err);}
+   }catch(err){console.warn("Não foi possível atualizar a escala compartilhada:",err);}
   }
-  renderOperatorHome();return;
+
+  const opId=authProfile?.operador_id;
+  const linkedOp=state.ops?.find(o=>String(o.id).trim()===String(opId||"").trim());
+  if(!linkedOp){
+   if(main)main.style.display="none";
+   if(header)header.style.display="none";
+   blockLegacyForRole(authProfile||{});
+   return;
+  }
+
+  // Seletores individuais ficam travados no próprio operador: usuário não
+  // pode consultar ou editar a agenda/disponibilidade de outros integrantes.
+  ["individualOperator","availOperator"].forEach(id=>{
+   const select=$(id);if(!select)return;
+   select.value=opId;
+   select.disabled=true;
+  });
+
+  const tabs=[...document.querySelectorAll(".tab[data-tab]")];
+  tabs.forEach(tab=>{
+   const visible=["individual","disponibilidade"].includes(tab.dataset.tab);
+   tab.style.display=visible?"flex":"none";
+  });
+  document.querySelectorAll(".panel").forEach(panel=>panel.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(tab=>tab.classList.remove("active"));
+  const personalTab=document.querySelector('.tab[data-tab="individual"]');
+  const personalPanel=$("individual");
+  if(personalTab)personalTab.classList.add("active");
+  if(personalPanel)personalPanel.classList.add("active");
+
+  // Atualiza os painéis usando o operador vinculado à conta.
+  render();
+  if($("individualOperator"))$("individualOperator").value=opId;
+  if($("availOperator"))$("availOperator").value=opId;
+  renderIndividual();
+  renderPersonalCalendar();
+  renderAvailability();
+  updateWorkspaceControls();
+  return;
  }
  if(root)root.style.display="none";
  if(main)main.style.display="";if(header)header.style.display="";
@@ -1102,6 +1144,7 @@ function setup(){
  // interrompa a configuração das abas no celular.
  document.querySelectorAll(".tab[data-tab]").forEach(b=>{
    b.addEventListener("click",()=>{
+     if(activeWorkspaceMode==="user" && !["individual","disponibilidade"].includes(b.dataset.tab))return;
      const target=$(b.dataset.tab);
      if(!target){console.warn("Painel não encontrado:",b.dataset.tab);return;}
      document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));
