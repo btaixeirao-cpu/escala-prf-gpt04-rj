@@ -205,17 +205,9 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 </section>
 <section id="supervisao" class="panel">
 <div class="card">
-  <h2>Supervisão</h2>
-  <p class="small">Cadastre a chefia que receberá os relatórios da escala.</p>
-  <div class="grid">
-    <div><label for="chiefName">Nome da chefia</label><input id="chiefName" type="text" placeholder="Nome completo"></div>
-    <div><label for="chiefPhone">Telefone / WhatsApp com DDD</label><input id="chiefPhone" type="tel" inputmode="tel" placeholder="Ex.: 21999999999"></div>
-  </div>
-  <div class="actions" style="margin-top:12px">
-    <button id="saveChief" type="button">Salvar chefia</button>
-    <button id="cancelChiefEdit" class="secondary" type="button" hidden>Cancelar edição</button>
-  </div>
-  <div id="chiefList" style="margin-top:14px"></div>
+  <h2>Supervisores cadastrados</h2>
+  <p class="small">Lista automática de usuários ativos com perfil Supervisor e vínculo a um operador. Nome e WhatsApp vêm do cadastro do operador.</p>
+  <div id="chiefList" style="margin-top:14px">Carregando supervisores...</div>
 </div>
 <div class="card">
   <h3>Relatórios da escala</h3>
@@ -233,9 +225,19 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
   <div class="actions" style="margin-top:12px;flex-wrap:wrap">
     <button id="downloadReportCsv" type="button">Baixar CSV</button>
     <button id="downloadReportPdf" class="secondary" type="button">Baixar / salvar PDF</button>
-    <button id="sendReportWhatsapp" class="good" type="button">Preparar WhatsApp da chefia</button>
+    <button id="sendReportWhatsapp" class="good" type="button">Escolher supervisores para WhatsApp</button>
   </div>
-  <p class="small">O WhatsApp será aberto para conferência e envio manual. Não há API nem envio automático. Para o PDF, use a opção “Salvar como PDF” na janela de impressão do navegador.</p>
+  <div id="supervisionWhatsappRecipients" class="notice" style="display:none;margin-top:12px">
+    <b>Quem receberá esta escala?</b>
+    <p class="small">Marque um ou mais supervisores. Cada conversa será aberta individualmente para conferência e envio manual.</p>
+    <div id="supervisionWhatsappChecks" class="operator-checks"></div>
+    <div class="actions" style="margin-top:10px">
+      <button id="prepareSupervisionWhatsapp" type="button">Preparar envio aos selecionados</button>
+      <button id="cancelSupervisionWhatsapp" class="secondary" type="button">Cancelar</button>
+    </div>
+    <div id="supervisionWhatsappLinks" style="margin-top:10px"></div>
+  </div>
+  <p class="small">O WhatsApp será aberto para conferência e envio manual, uma conversa por supervisor. Não há envio automático por API. Para o PDF, use “Salvar como PDF” na janela de impressão do navegador.</p>
 </div>
 </section>
 <section id="operadores" class="panel">
@@ -925,12 +927,13 @@ async function saveOperatorAccessForOperator(button){
   if(authUser?.id===profileId){authProfile=await loadMyProfile(authUser);if(!allowedWorkspaceModes().includes(activeWorkspaceMode))activeWorkspaceMode="user";updateWorkspaceControls();}
   alert("Vínculo e perfis atualizados com sucesso.");
   await renderOps();
+  await renderChiefs();
  }catch(e){alert("Não foi possível salvar. Detalhe: "+e.message);button.disabled=false;button.textContent="Salvar vínculo e perfis";}
 }
 function renderCallOperators(){let box=$("callOperators");if(!box)return;box.innerHTML=state.ops.map(o=>`<label style="display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #294158"><input type="checkbox" value="${o.id}" style="min-height:auto;width:18px"> <span>${escapeHtml(o.name)}</span></label>`).join('')||'<p class="small">Cadastre operadores para convocar.</p>'}
 function editOperator(id){let o=state.ops.find(x=>x.id===id);if(!o)return;$('editOperatorId').value=o.id;$('editOperatorName').value=o.name||'';$('editOperatorMatricula').value=o.matricula||'';$('editOperatorEmail').value=o.email||'';$('editOperatorCpf').value=o.cpf||'';$('editOperatorPhone').value=operatorPhones(o).join(', ');$('editOperatorBirthDate').value=o.birthDate||'';$('operatorEditModal').classList.add('open')}
 function closeOperatorEdit(){$('operatorEditModal')?.classList.remove('open')}
-function saveOperatorEdit(){let id=$('editOperatorId').value,o=state.ops.find(x=>x.id===id);if(!o)return closeOperatorEdit();let name=$('editOperatorName').value.trim(),email=$('editOperatorEmail').value.trim(),cpf=$('editOperatorCpf').value.trim();if(!name)return alert('Informe o nome completo.');if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return alert('Confira o formato do e-mail.');let phones=[...new Set($('editOperatorPhone').value.split(/[;,\n]+/).map(x=>x.replace(/\D/g,'')).filter(Boolean))];o.name=name;o.matricula=$('editOperatorMatricula').value.trim();o.email=email;o.cpf=cpf;o.phones=phones;o.phone=phones[0]||'';o.birthDate=$('editOperatorBirthDate').value||'';save();closeOperatorEdit();alert('Cadastro do operador atualizado com sucesso.')}
+function saveOperatorEdit(){let id=$('editOperatorId').value,o=state.ops.find(x=>x.id===id);if(!o)return closeOperatorEdit();let name=$('editOperatorName').value.trim(),email=$('editOperatorEmail').value.trim(),cpf=$('editOperatorCpf').value.trim();if(!name)return alert('Informe o nome completo.');if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return alert('Confira o formato do e-mail.');let phones=[...new Set($('editOperatorPhone').value.split(/[;,\n]+/).map(x=>x.replace(/\D/g,'')).filter(Boolean))];o.name=name;o.matricula=$('editOperatorMatricula').value.trim();o.email=email;o.cpf=cpf;o.phones=phones;o.phone=phones[0]||'';o.birthDate=$('editOperatorBirthDate').value||'';save();closeOperatorEdit();renderChiefs();alert('Cadastro do operador atualizado com sucesso.')}
 function removeOperator(id){if(!confirm("Excluir operador? Os plantões e férias associados também serão removidos."))return;state.ops=state.ops.filter(o=>o.id!==id);state.vacations=state.vacations.filter(v=>v.op!==id);state.shifts.forEach(s=>s.ops=s.ops.filter(x=>x!==id));state.shifts=state.shifts.filter(s=>s.ops.length>=3);save()}
 function populateSelects(){let opts=state.ops.map(o=>`<option value="${o.id}">${o.name}</option>`).join("");$("vacOperator").innerHTML=opts}
 function renderVacations(){$("vacationList").innerHTML=state.vacations.map((v,i)=>`<tr><td>${state.ops.find(o=>o.id===v.op)?.name||"—"}</td><td>${fmt(v.start)} a ${fmt(v.end)}</td><td><button class="danger" onclick="removeVacation(${i})">Excluir</button></td></tr>`).join("")||`<tr><td colspan="3">Nenhum período cadastrado.</td></tr>`}
@@ -1071,19 +1074,36 @@ function removeMission(id){if(!confirm('Excluir esta missão e liberar o períod
 function removeReminder(id){if(!confirm('Excluir este lembrete?'))return;const r=state.reminders.find(x=>x.id===id);state.reminders=state.reminders.filter(x=>x.id!==id);localStorage.removeItem('prf-reminder-'+id);save();if(r)autoRecalculateFutureMonths([r.date])}
 
 
-// Supervisão: cadastro local de chefias e relatórios exportáveis.
+// Supervisão: destinatários sincronizados com os perfis ativos do Supabase.
 let supervisionReportData = null;
-let editingChiefIndex = -1;
-const CHIEFS_STORAGE_KEY = 'prf-supervisao-chefias-v1';
-function getChiefs(){ try{return JSON.parse(localStorage.getItem(CHIEFS_STORAGE_KEY)||'[]')}catch(e){return []} }
-function saveChiefs(list){localStorage.setItem(CHIEFS_STORAGE_KEY,JSON.stringify(list));renderChiefs()}
+let supervisionChiefs = [];
 function digitsOnly(v){return String(v||'').replace(/\D/g,'')}
-function renderChiefs(){
- const box=$('chiefList'); if(!box)return;
- const list=getChiefs();
- box.innerHTML=list.length?list.map((c,i)=>`<div class="event-line" style="justify-content:space-between;gap:10px"><div><b>${escapeHtml(c.name)}</b><div class="small">${escapeHtml(c.phone)}</div></div><div class="actions"><button type="button" class="secondary" data-chief-edit="${i}">Editar</button><button type="button" class="danger" data-chief-delete="${i}">Excluir</button></div></div>`).join(''):'<p class="small">Nenhuma chefia cadastrada.</p>';
- box.querySelectorAll('[data-chief-edit]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.chiefEdit),c=getChiefs()[i];if(!c)return;$('chiefName').value=c.name;$('chiefPhone').value=c.phone;editingChiefIndex=i;$('saveChief').textContent='Atualizar chefia';$('cancelChiefEdit').hidden=false});
- box.querySelectorAll('[data-chief-delete]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.chiefDelete);if(!confirm('Excluir este cadastro de chefia?'))return;const a=getChiefs();a.splice(i,1);saveChiefs(a)});
+function getProfileRoles(profile){
+ const roles=Array.isArray(profile?.perfis_acesso)?profile.perfis_acesso:[];
+ if(profile?.perfil&&!roles.includes(profile.perfil))roles.push(profile.perfil);
+ return roles;
+}
+async function getChiefs(){
+ if(!supabaseClient)throw new Error('Conexão com o banco indisponível.');
+ if(!authProfile?.ativo||!hasAccessRole('admin'))throw new Error('A consulta de supervisores está disponível apenas para administradores ativos.');
+ const {data,error}=await supabaseClient.from('perfis')
+  .select('id,nome,perfil,perfis_acesso,ativo,operador_id')
+  .eq('ativo',true).order('nome');
+ if(error)throw error;
+ return (data||[]).filter(profile=>getProfileRoles(profile).includes('supervisao')).map(profile=>{
+  const operator=(state.ops||[]).find(op=>String(op.id)===String(profile.operador_id||''));
+  const phones=operator?operatorPhones(operator):[];
+  return {id:profile.id,name:operator?.name||profile.nome||'Nome não informado',phone:phones[0]||'',linked:!!operator};
+ });
+}
+async function renderChiefs(){
+ const box=$('chiefList');if(!box)return;
+ box.textContent='Carregando supervisores...';
+ try{
+  supervisionChiefs=await getChiefs();
+  if(!supervisionChiefs.length){box.innerHTML='<p class="small">Nenhum usuário ativo possui o perfil Supervisor.</p>';return;}
+  box.innerHTML=supervisionChiefs.map(chief=>`<div class="event-line" style="justify-content:space-between;gap:10px"><div><b>${escapeHtml(chief.name)}</b><div class="small">${chief.phone?escapeHtml(chief.phone):'Telefone não cadastrado no operador vinculado'}</div></div><span class="small" style="color:${chief.phone?'#16845b':'#b45309'}">${chief.phone?'Pronto para receber':'Verificar cadastro'}</span></div>`).join('');
+ }catch(error){supervisionChiefs=[];box.textContent='Não foi possível carregar supervisores: '+error.message;}
 }
 function initSupervisionReports(){
  const months=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
@@ -1133,16 +1153,26 @@ function reportPrintHtml(d){
 }
 function exportSupervisionPdf(){const d=ensureSupervisionReport(),w=window.open('','_blank');if(!w){alert('O navegador bloqueou a janela. Permita pop-ups para salvar o PDF.');return}w.document.open();w.document.write(reportPrintHtml(d));w.document.close()}
 function sendSupervisionWhatsapp(){
- const d=ensureSupervisionReport(),chiefs=getChiefs();if(!chiefs.length){alert('Cadastre a chefia com telefone/WhatsApp primeiro.');return}
- let target=chiefs[0];
- if(chiefs.length>1){const choice=prompt('Digite o número da chefia destinatária:\\n'+chiefs.map((c,i)=>`${i+1} - ${c.name} (${c.phone})`).join('\\n'),'1');if(choice===null)return;target=chiefs[Number(choice)-1];if(!target){alert('Seleção inválida.');return}}
+ const wrap=$('supervisionWhatsappRecipients'),checks=$('supervisionWhatsappChecks');
+ if(!wrap||!checks)return;
+ renderChiefs().then(()=>{
+  const eligible=supervisionChiefs.filter(chief=>chief.phone);
+  if(!eligible.length){alert('Nenhum supervisor possui telefone cadastrado no operador vinculado.');return;}
+  checks.innerHTML=eligible.map((chief,index)=>`<label class="operator-check"><input type="checkbox" class="supervision-whatsapp-choice" value="${index}" checked><span><b>${escapeHtml(chief.name)}</b><small>${escapeHtml(chief.phone)}</small></span></label>`).join('');
+  wrap.style.display='block';wrap.scrollIntoView({behavior:'smooth',block:'nearest'});
+ });
+}
+function prepareSupervisionWhatsapp(){
+ const d=ensureSupervisionReport(),eligible=supervisionChiefs.filter(chief=>chief.phone);
+ const selected=[...document.querySelectorAll('.supervision-whatsapp-choice:checked')];
+ if(!selected.length){alert('Selecione pelo menos um supervisor.');return;}
  const monthNames=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
- const lines=[`ESCALA PRF — ${d.label}`,`Total de plantões: ${d.rows.length}`,''];
- let lastMonth=-1;
- d.rows.forEach(r=>{const mi=date(r.date).getMonth();if(d.type==='annual'&&mi!==lastMonth){lines.push('',monthNames[mi].toUpperCase());lastMonth=mi}lines.push(`${fmt(r.date)} — ${r.operators.join(', ')||'Equipe não informada'} — Início: ${r.start||'—'}`)});
- const summary=lines.join('\n');
- const phone=digitsOnly(target.phone);if(!phone){alert('O telefone cadastrado não é válido.');return}
- window.open(`https://wa.me/${phone}?text=${encodeURIComponent(summary)}`,'_blank','noopener');
+ const lines=[`ESCALA PRF — ${d.label}`,`Total de plantões: ${d.rows.length}`,''];let lastMonth=-1;
+ d.rows.forEach(r=>{const mi=date(r.date).getMonth();if(d.type==='annual'&&mi!==lastMonth){lines.push('',monthNames[mi].toUpperCase());lastMonth=mi;}lines.push(`${fmt(r.date)} — ${r.operators.join(', ')||'Equipe não informada'} — Início: ${r.start||'—'}`);});
+ const message=lines.join('\n'),recipients=selected.map(el=>eligible[Number(el.value)]).filter(Boolean),box=$('supervisionWhatsappLinks');
+ if(!recipients.length){alert('Nenhum destinatário válido foi selecionado.');return;}
+ box.innerHTML='<b>Conversas prontas para abrir</b><p class="small">Toque em cada botão. O WhatsApp abrirá uma conversa individual; confira e envie a escala.</p>'+recipients.map(chief=>`<div class="event-line" style="justify-content:space-between;gap:10px"><span><b>${escapeHtml(chief.name)}</b><span class="small" style="display:block">${escapeHtml(chief.phone)}</span></span><a class="button good" style="text-decoration:none;display:inline-block" href="https://wa.me/${digitsOnly(chief.phone)}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener">Abrir WhatsApp</a></div>`).join('');
+ box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function setup(){
  // Navegação registrada primeiro: evita que uma falha em outro controle
@@ -1155,10 +1185,11 @@ function setup(){
      document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));
      b.classList.add("active");
      target.classList.add("active");
+     if(b.dataset.tab==="supervisao")renderChiefs();
    });
  });
- if($('saveChief'))$('saveChief').onclick=()=>{const name=$('chiefName').value.trim(),phone=$('chiefPhone').value.trim();if(!name||digitsOnly(phone).length<10){alert('Informe o nome e um telefone com DDD válido.');return}const a=getChiefs();const entry={name,phone};if(editingChiefIndex>=0)a[editingChiefIndex]=entry;else a.push(entry);saveChiefs(a);editingChiefIndex=-1;$('chiefName').value='';$('chiefPhone').value='';$('saveChief').textContent='Salvar chefia';$('cancelChiefEdit').hidden=true};
- if($('cancelChiefEdit'))$('cancelChiefEdit').onclick=()=>{editingChiefIndex=-1;$('chiefName').value='';$('chiefPhone').value='';$('saveChief').textContent='Salvar chefia';$('cancelChiefEdit').hidden=true};
+ if($('prepareSupervisionWhatsapp'))$('prepareSupervisionWhatsapp').onclick=prepareSupervisionWhatsapp;
+ if($('cancelSupervisionWhatsapp'))$('cancelSupervisionWhatsapp').onclick=()=>{$('supervisionWhatsappRecipients').style.display='none';$('supervisionWhatsappLinks').innerHTML='';};
  if($('generateMonthlyReport'))$('generateMonthlyReport').onclick=()=>{$('reportType').value='monthly';generateSupervisionReport('monthly')};
  if($('generateAnnualReport'))$('generateAnnualReport').onclick=()=>{$('reportType').value='annual';generateSupervisionReport('annual')};
  if($('reportType'))$('reportType').onchange=()=>generateSupervisionReport($('reportType').value);
