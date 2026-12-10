@@ -449,11 +449,14 @@ async function loadOperatorLeaveRequests(){
 
 
 async function renderPendingApprovals(){
- if(!authProfile || !hasAccessRole("admin") || !authProfile.ativo)return;
- const box=$("pendingUsersList");if(!box)return;box.textContent="Verificando...";
- const {data,error}=await supabaseClient.from("perfis").select("id,nome,email,criado_em").eq("ativo",false).order("criado_em",{ascending:true});
+ const wrap=$("adminApproval"),box=$("pendingUsersList");
+ if(!wrap||!box)return;
+ if(!authProfile||!authProfile.ativo||!hasAccessRole("admin")){wrap.style.display="none";return;}
+ wrap.style.display="block";box.textContent="Verificando solicitações...";
+ const {data,error}=await supabaseClient.from("perfis")
+  .select("id,nome,email,criado_em").eq("ativo",false).order("criado_em",{ascending:true});
  if(error){box.textContent="Não foi possível consultar novas solicitações: "+error.message;return;}
- if(!data?.length){box.innerHTML='<span>Não há novas solicitações de acesso.</span>';return;}
+ if(!data?.length){wrap.style.display="none";box.innerHTML="";return;}
  box.innerHTML=`<div class="notice" style="margin:0"><b>Há ${data.length} nova(s) solicitação(ões) de acesso aguardando análise.</b><button type="button" class="secondary" id="togglePendingRequests" style="margin-left:8px">Ver solicitações</button><div id="pendingRequestDetails" style="display:none;margin-top:10px"></div></div>`;
  $("togglePendingRequests").onclick=()=>{
   const details=$("pendingRequestDetails"),opening=details.style.display==="none";details.style.display=opening?"block":"none";
@@ -461,7 +464,7 @@ async function renderPendingApprovals(){
   if(opening)details.innerHTML=data.map(p=>`<div class="approval-row" data-user="${escapeHtml(p.id)}" style="grid-template-columns:1fr auto"><div><strong>${escapeHtml(p.nome||"Sem nome")}</strong><br><span>${escapeHtml(p.email||"")}</span></div><button type="button" class="good approve-user">Aprovar cadastro</button></div>`).join("");
   details.querySelectorAll(".approve-user").forEach(btn=>btn.onclick=async()=>{
    const row=btn.closest("[data-user]");btn.disabled=true;btn.textContent="Aprovando...";
-   const {error}=await supabaseClient.from("perfis").update({perfil:"operador",perfis_acesso:["operador"],ativo:true}).eq("id",row.dataset.user);
+   const {error}=await supabaseClient.rpc("admin_set_profile_access",{p_profile_id:row.dataset.user,p_operator_id:null,p_roles:["operador"],p_active:true});
    if(error){alert("Não foi possível aprovar: "+error.message);btn.disabled=false;btn.textContent="Aprovar cadastro";return;}
    await renderPendingApprovals();await renderOps();
   });
@@ -544,9 +547,9 @@ async function enterAuthenticatedApp(user,profile){
   $("authPending").innerHTML='<strong>Cadastro recebido e aguardando aprovação.</strong><br>Um administrador precisa ativar sua conta e definir seu perfil.<div class="auth-actions"><button class="auth-secondary" id="pendingSignout2" type="button">Sair</button></div>';
   $("pendingSignout2").onclick=signOutFromApp;showAuthGate(true);return;
  }
- if(!["admin","operador","supervisao"].includes(profile.perfil)){
-  blockLegacyForRole(profile);return;
- }
+ // Toda conta ativa recebe o ambiente Usuário. Os demais ambientes dependem
+ // exclusivamente dos perfis concedidos pelo administrador.
+ if(!profile.ativo){blockLegacyForRole(profile);return;}
  if(!appBooted){appBooted=true;await startSharedApp();}
  if(!appBooted)return;
  showAuthGate(false);
@@ -819,29 +822,43 @@ function operatorPhones(o){let raw=Array.isArray(o.phones)?o.phones:(o.phone?[o.
 async function renderOps(){
  const box=$("operatorList");if(!box)return;
  let profiles=[];
- if(supabaseClient&&authProfile?.ativo&&hasAccessRole("admin")){
-  try{const {data,error}=await supabaseClient.from("perfis").select("id,nome,email,perfil,perfis_acesso,ativo,operador_id").eq("ativo",true).order("nome");if(error)throw error;profiles=data||[];}
-  catch(e){console.warn("Não foi possível carregar os perfis de acesso:",e);}
+ const canManage=!!(supabaseClient&&authProfile?.ativo&&hasAccessRole("admin"));
+ if(canManage){
+  const {data,error}=await supabaseClient.from("perfis")
+   .select("id,nome,email,perfil,perfis_acesso,ativo,operador_id")
+   .eq("ativo",true).order("nome");
+  if(error){console.error("Erro ao carregar contas:",error);alert("Não foi possível carregar os vínculos: "+error.message);return;}
+  profiles=data||[];
  }
- box.innerHTML=state.ops.map(o=>{
-  const ps=operatorPhones(o),profile=profiles.find(p=>p.operador_id===o.id);
-  const accountOptions=['<option value="">Nenhuma conta vinculada</option>',...profiles.map(p=>{
-   const owner=state.ops.find(x=>x.id===p.operador_id);
-   const disabled=!!(p.operador_id&&p.operador_id!==o.id);
-   const label=(p.nome||p.email||"Conta")+(disabled?' · vinculada a '+(owner?.name||'outro operador'):'');
-   return `<option value="${escapeHtml(p.id)}"${profile?.id===p.id?' selected':''}${disabled?' disabled':''}>${escapeHtml(label)}</option>`;
-  })].join('');
-  const roles=accessRoles(profile||{});
-  const roleControl=`<div class="operator-access">
-   <div class="small"><b>Conta e vínculos de acesso</b></div>
-   <select class="operator-account-choice" aria-label="Conta vinculada a ${escapeHtml(o.name)}">${accountOptions}</select>
-   <div class="role-choice-list">${[["admin","Administrador"],["operador","Operador"],["supervisao","Supervisor"]].map(([v,l])=>`<label><input type="checkbox" class="operator-role-choice" value="${v}" ${roles.includes(v)?"checked":""}>${l}</label>`).join("")}</div>
-   <button type="button" class="good save-operator-access" data-operator-id="${escapeHtml(o.id)}" style="margin-top:6px">Salvar vínculo e permissões</button>
-   ${profile?`<div class="small" style="margin-top:5px">${escapeHtml(profile.email||profile.nome||"Conta vinculada")}</div>`:'<div class="small" style="margin-top:5px">Selecione uma conta ativa e marque um ou mais perfis.</div>'}
-  </div>`;
+ box.innerHTML=(state.ops||[]).map(o=>{
+  const ps=operatorPhones(o);
+  // Se o operador ainda não tem vínculo, oferece automaticamente a conta
+  // autenticada quando o e-mail funcional coincide com o e-mail do cadastro.
+  const profile=profiles.find(p=>String(p.operador_id||"")===String(o.id))||
+   profiles.find(p=>authUser?.id===p.id&&o.email&&String(p.email||"").toLowerCase()===String(o.email).toLowerCase());
+  let roleControl="";
+  if(canManage){
+   const accountOptions=['<option value="">Nenhuma conta vinculada</option>',...profiles.map(p=>{
+    const owner=(state.ops||[]).find(x=>String(x.id)===String(p.operador_id));
+    const disabled=!!(p.operador_id&&String(p.operador_id)!==String(o.id));
+    const label=(p.nome||p.email||"Conta")+(disabled?' · vinculada a '+(owner?.name||'outro operador'):'');
+    return `<option value="${escapeHtml(p.id)}"${profile?.id===p.id?' selected':''}${disabled?' disabled':''}>${escapeHtml(label)}</option>`;
+   })].join("");
+   const roles=accessRoles(profile||{});
+   roleControl=`<div class="operator-access">
+    <div class="small"><b>Conta e perfis de acesso</b></div>
+    <select class="operator-account-choice" aria-label="Conta vinculada a ${escapeHtml(o.name)}">${accountOptions}</select>
+    <div class="role-choice-list">${[["admin","Administrador"],["operador","Operador"],["supervisao","Supervisor"]].map(([v,l])=>`<label><input type="checkbox" class="operator-role-choice" value="${v}" ${roles.includes(v)?"checked":""}>${l}</label>`).join("")}</div>
+    <button type="button" class="good save-operator-access" data-operator-id="${escapeHtml(o.id)}" style="margin-top:6px">Salvar vínculo e perfis</button>
+    <div class="small" style="margin-top:5px">${profile?escapeHtml(profile.email||profile.nome||"Conta vinculada"):"Selecione uma conta ativa; a conta do Bruno também pode ser vinculada aqui."}</div>
+    <div class="small">O ambiente Usuário fica disponível para toda conta ativa.</div>
+   </div>`;
+  }else{
+   roleControl=`<div class="operator-access"><div class="small"><b>Vínculos de acesso</b></div><div class="small">${profile?escapeHtml(profile.email||profile.nome||"Conta vinculada"):"Gerenciamento reservado ao administrador."}</div></div>`;
+  }
   return `<div class="operator"><div style="flex:1;min-width:180px"><b>${escapeHtml(o.name)}</b><div class="small">Matrícula: ${escapeHtml(o.matricula||'Não cadastrada')} · E-mail: ${escapeHtml(o.email||'Não cadastrado')}<br>CPF: ${escapeHtml(o.cpf||'Não cadastrado')}<br>Nascimento: ${o.birthDate?fmt(o.birthDate):'Não cadastrada'}<br>${ps.length?ps.map((p,i)=>`WhatsApp ${i+1}: ${p}`).join("<br>"):"WhatsApp não cadastrado"}</div></div>${roleControl}<div class="actions"><button class="secondary" onclick="editOperator('${o.id}')">Editar</button><button class="danger" onclick="removeOperator('${o.id}')">Excluir</button></div></div>`;
  }).join("")||'<p class="small">Nenhum operador cadastrado.</p>';
- box.querySelectorAll(".save-operator-access").forEach(button=>button.onclick=()=>saveOperatorAccessForOperator(button));
+ if(canManage)box.querySelectorAll(".save-operator-access").forEach(button=>button.onclick=()=>saveOperatorAccessForOperator(button));
  renderCallOperators();
 }
 async function saveOperatorAccessForOperator(button){
@@ -849,18 +866,19 @@ async function saveOperatorAccessForOperator(button){
  const profileId=card.querySelector(".operator-account-choice").value;
  const selected=[...card.querySelectorAll(".operator-role-choice:checked")].map(x=>x.value);
  if(!profileId){alert("Selecione a conta que será vinculada a este operador.");return;}
- if(!selected.length){alert("Marque pelo menos um vínculo: Administrador, Operador ou Supervisor.");return;}
- if(!supabaseClient||!hasAccessRole("admin")){alert("Somente um administrador pode alterar vínculos.");return;}
+ if(!selected.length){alert("Marque pelo menos um perfil: Administrador, Operador ou Supervisor. O ambiente Usuário permanece disponível para toda conta ativa.");return;}
+ if(!supabaseClient||!authProfile?.ativo||!hasAccessRole("admin")){alert("Somente um administrador pode alterar vínculos e perfis.");return;}
  button.disabled=true;button.textContent="Salvando...";
  try{
   const {data:owner,error:ownerError}=await supabaseClient.from("perfis").select("id,operador_id").eq("id",profileId).maybeSingle();
   if(ownerError)throw ownerError;
-  if(owner?.operador_id&&owner.operador_id!==operatorId)throw new Error("Esta conta já está vinculada a outro operador.");
-  const {error}=await supabaseClient.from("perfis").update({operador_id:operatorId,perfis_acesso:selected,perfil:selected[0]}).eq("id",profileId);
+  if(owner?.operador_id&&String(owner.operador_id)!==String(operatorId))throw new Error("Esta conta já está vinculada a outro operador.");
+  const {error}=await supabaseClient.rpc("admin_set_profile_access",{p_profile_id:profileId,p_operator_id:operatorId,p_roles:selected,p_active:true});
   if(error)throw error;
-  if(authUser?.id===profileId){authProfile=await loadMyProfile(authUser);updateWorkspaceControls();}
-  alert("Vínculo do operador e permissões atualizados.");await renderOps();
- }catch(e){alert("Não foi possível salvar. Detalhe: "+e.message);button.disabled=false;button.textContent="Salvar vínculo e permissões";}
+  if(authUser?.id===profileId){authProfile=await loadMyProfile(authUser);if(!allowedWorkspaceModes().includes(activeWorkspaceMode))activeWorkspaceMode="user";updateWorkspaceControls();}
+  alert("Vínculo e perfis atualizados com sucesso.");
+  await renderOps();
+ }catch(e){alert("Não foi possível salvar. Detalhe: "+e.message);button.disabled=false;button.textContent="Salvar vínculo e perfis";}
 }
 function renderCallOperators(){let box=$("callOperators");if(!box)return;box.innerHTML=state.ops.map(o=>`<label style="display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #294158"><input type="checkbox" value="${o.id}" style="min-height:auto;width:18px"> <span>${escapeHtml(o.name)}</span></label>`).join('')||'<p class="small">Cadastre operadores para convocar.</p>'}
 function editOperator(id){let o=state.ops.find(x=>x.id===id);if(!o)return;$('editOperatorId').value=o.id;$('editOperatorName').value=o.name||'';$('editOperatorMatricula').value=o.matricula||'';$('editOperatorEmail').value=o.email||'';$('editOperatorCpf').value=o.cpf||'';$('editOperatorPhone').value=operatorPhones(o).join(', ');$('editOperatorBirthDate').value=o.birthDate||'';$('operatorEditModal').classList.add('open')}
