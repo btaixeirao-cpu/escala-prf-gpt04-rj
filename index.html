@@ -87,8 +87,70 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 
 .schedule-title-actions{gap:8px}.schedule-title-actions h2{margin:0}.generate-icon{width:42px;height:42px;min-width:42px;padding:0;border-radius:12px;background:linear-gradient(135deg,#ffe36a,#e1ae16);border:1px solid #ffeb91;color:#15202a;font-size:23px;font-weight:900;box-shadow:0 5px 14px #dba91435}.generate-month-quick{min-height:38px;padding:8px 11px;font-size:12px;font-weight:800}.schedule-heading{align-items:center}
 @media(max-width:650px){.schedule-heading{align-items:flex-start}.schedule-title-actions{flex-wrap:wrap}.schedule-title-actions h2{width:100%}.generate-icon{width:38px;height:38px;min-width:38px}.generate-month-quick{min-height:36px}}
-</style></head>
+</style>
+<style id="auth-gate-styles">
+#authGate{position:fixed;inset:0;z-index:200000;background:linear-gradient(145deg,#071522,#102b40 60%,#071522);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+#authCard{width:min(100%,460px);background:#f8fafc;color:#132334;border-radius:18px;padding:24px;box-shadow:0 24px 70px #0008}
+#authCard h2{margin:0 0 6px;font-size:23px;color:#10283d}
+#authCard .auth-sub{color:#526477;font-size:13px;margin:0 0 18px}
+#authCard label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+#authCard input,#authCard select{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:9px;padding:11px;font:inherit;background:white;color:#10283d}
+#authCard button{border:0;border-radius:9px;padding:11px 14px;font-weight:800;cursor:pointer}
+#authSubmit{width:100%;margin-top:16px;background:#145b8c;color:white}
+.auth-secondary{background:#e5edf4;color:#17324a}
+.auth-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#authMsg{font-size:13px;line-height:1.45;margin-top:13px;white-space:pre-wrap;color:#334155}
+#authMsg.error{color:#b42318}#authMsg.ok{color:#087443}
+#authPending{display:none;margin-top:14px;padding:12px;border-radius:10px;background:#fff4d6;color:#694b00;font-size:13px}
+#authUserBar{display:none;align-items:center;justify-content:flex-end;gap:10px;padding:8px 14px;background:#0d2233;color:#e7f0f7;font-size:12px}
+#authUserBar button{border:1px solid #56718a;background:#18364e;color:white;border-radius:8px;padding:6px 10px}
+#adminApproval{display:none;margin:12px 0;padding:14px;border:1px solid #b9cbd9;border-radius:12px;background:#f8fbfd;color:#17324a}
+#adminApproval h3{margin:0 0 10px}
+.approval-row{display:grid;grid-template-columns:1fr 115px auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #dbe4eb;font-size:13px}
+.approval-row select{padding:7px;border:1px solid #cbd5e1;border-radius:7px}
+@media(max-width:520px){#authCard{padding:19px}.approval-row{grid-template-columns:1fr 100px}.approval-row button{grid-column:1/-1}}
+</style>
+
+</head>
 <body>
+
+<div id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+ <div id="authCard">
+  <h2 id="authTitle">ESCALA PRF · GPT 04 RJ</h2>
+  <p class="auth-sub">Acesso seguro ao sistema de escalas</p>
+  <div id="authForm">
+   <label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="username" required>
+   <label for="authPassword">Senha</label><input id="authPassword" type="password" autocomplete="current-password" required>
+   <label class="remember-login" style="display:flex;align-items:center;gap:8px;margin:10px 0;font-weight:500"><input id="keepConnected" type="checkbox" checked style="width:auto;margin:0"> Manter conectado neste dispositivo</label>
+   <div id="signupNameWrap" style="display:none"><label for="signupName">Nome completo</label><input id="signupName" autocomplete="name"></div>
+   <button id="authSubmit" type="button">Entrar</button>
+   <div class="auth-actions">
+    <button class="auth-secondary" id="showSignup" type="button">Criar cadastro</button>
+    <button class="auth-secondary" id="forgotPassword" type="button">Esqueci a senha</button>
+   </div>
+   <div id="authMsg" aria-live="polite"></div>
+  </div>
+  <div id="authPending">
+   <strong>Acesso aguardando autorização.</strong><br>
+   Seu cadastro foi recebido. A administração precisa ativar sua conta e definir seu perfil.
+   <div class="auth-actions"><button class="auth-secondary" id="pendingSignout" type="button">Sair</button></div>
+  </div>
+ </div>
+</div>
+<div id="authUserBar"><span id="authUserLabel"></span><button id="authSignout" type="button">Sair</button></div>
+<div id="adminApproval">
+ <h3>Cadastros aguardando aprovação</h3>
+ <div id="pendingUsersList" class="small">Carregando...</div>
+</div>
+<div id="operatorAccountLinks" style="display:none;margin:12px 0;padding:14px;border:1px solid #b9cbd9;border-radius:12px;background:#f8fbfd;color:#17324a">
+ <h3>Vincular contas aos operadores</h3>
+ <p class="small">Associe cada conta aprovada ao cadastro correspondente da equipe. Cada operador poderá ser vinculado a uma única conta. Esta etapa prepara as permissões individuais; ainda não libera o painel operacional dos perfis não administradores.</p>
+ <div id="operatorAccountLinksList" class="small">Carregando vínculos...</div>
+</div>
+<div id="leaveRequestsAdmin" style="display:none;margin:12px 0;padding:14px;border:1px solid #b9cbd9;border-radius:12px;background:#f8fbfd;color:#17324a">
+ <h3>Solicitações de férias e afastamentos</h3><p class="small">Analise os períodos informados pelos operadores. Somente solicitações aprovadas entram na disponibilidade do motor de escala.</p><div id="leaveRequestsAdminList">Carregando...</div>
+</div>
+
 <header><div class="brand"><img class="shield" src="https://upload.wikimedia.org/wikipedia/commons/1/1b/PRF_new.png" alt="Brasão da Polícia Rodoviária Federal"><div><h1>ESCALA PRF · GPT 04 RJ</h1><p>Planejamento anual, plantões e carga horária mensal</p><p id="syncStatus" style="font-size:12px;color:#d7e8f5;margin-top:5px">Conectando ao banco compartilhado…</p></div></div></header>
 <main>
 <div class="tabs" aria-label="Navegação principal">
@@ -118,7 +180,7 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 </div>
 <div class="card">
   <h3>Relatórios da escala</h3>
-  <p class="small">Gere o relatório mensal (opção prioritária) ou anual. Exporte em CSV para importar em outro sistema, em PDF ou prepare o envio pelo WhatsApp.</p>
+  <p class="small">O retorno é a própria escala: mensal, com todos os plantões do mês, ou anual, organizada por mês. Exporte em CSV/PDF ou prepare o compartilhamento pelo WhatsApp.</p>
   <div class="grid">
     <div><label for="reportType">Período do relatório</label><select id="reportType"><option value="monthly">Mensal</option><option value="annual">Anual</option></select></div>
     <div><label for="reportMonth">Mês</label><select id="reportMonth"></select></div>
@@ -157,6 +219,12 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
  <div class="row between" style="margin:10px 0"><div class="actions"><button class="secondary" id="personalPrev">‹</button><strong id="personalMonthLabel">Mês</strong><button class="secondary" id="personalNext">›</button></div><button type="button" id="personalToday" class="secondary">Hoje</button></div>
  <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><span class="pill gold">Plantão</span><span class="pill" style="background:#eee3ff;color:#6334a0">💰 IFR</span><span class="pill" style="background:#dcecff;color:#174d86">🚔 Missão</span><span class="pill" style="background:#dcfce7;color:#166534">🏖️ Férias</span></div>
  <div id="personalMonthGrid" class="calendar"></div><div id="personalAgendaList" style="display:none;margin-top:12px"></div>
+ <div class="card" id="googleCalendarCard" style="margin-top:14px;border:1px solid var(--line)">
+  <div class="row between"><div><h3>📅 Google Agenda</h3><p class="small">Envie somente os seus plantões para o Google Agenda. O Escala PRF não lê nem altera seus compromissos pessoais.</p></div><span class="pill">Sincronização unidirecional</span></div>
+  <label for="googleClientId">Google OAuth Client ID</label><input id="googleClientId" type="text" autocomplete="off" placeholder="Configure o Client ID do Google">
+  <div class="actions" style="margin-top:10px;flex-wrap:wrap"><button type="button" class="secondary" id="googleConnect">Conectar Google</button><button type="button" class="good" id="googleSync" disabled>Enviar meus plantões</button><button type="button" class="secondary" id="googleDisconnect" disabled>Desconectar</button></div>
+  <p class="small" id="googleCalendarStatus" role="status" aria-live="polite">A integração precisa ser configurada com um OAuth Client ID do Google Cloud antes do primeiro uso.</p>
+ </div>
 </div>
 <div id="myDutyDashboard" class="card personal-dashboard" style="margin-top:12px"><div class="personal-hero" id="myDutyHero"></div><div class="grid duty-counts" style="margin-top:12px"><div class="personal-tile duty-month"><strong id="individualMonthCount">0</strong><span id="individualMonthLabel">Plantões do mês</span></div><div class="personal-tile duty-year"><strong id="individualCount">0</strong><span id="individualYearLabel">Plantões do ano</span></div><div class="personal-tile"><strong id="individualVacation">0</strong><span>Dias de férias no ano</span></div></div><div class="grid" style="margin-top:12px"><div class="personal-tile"><h3>Próximos compromissos</h3><div id="myDutyEvents" class="small">Selecione um operador.</div></div><div class="personal-tile"><h3>Minha escala</h3><div id="myDutyShifts" class="small"></div></div></div></div>
 <details class="more-personal"><summary>Mais opções e cadastros pessoais</summary><div class="details-content">
@@ -183,10 +251,205 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 <footer class="small" style="text-align:center;padding:12px">Escala PRF · Dados compartilhados pelo Supabase. Faça backups periódicos.</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 const SUPABASE_URL = "https://xnwlohjvqblwdwyhveap.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_foOClkFuHYuMqwBv0Ne_CA_LERHc67U";
-const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const keepConnectedAtLoad = document.getElementById("keepConnected")?.checked !== false;
+// A sessão é persistida pelo Supabase apenas quando o usuário escolhe manter-se conectado.
+// A senha nunca é gravada pelo aplicativo; autocomplete permite ao navegador/gerenciador salvá-la.
+const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: keepConnectedAtLoad, autoRefreshToken: true, detectSessionInUrl: true } });
+let authUser = null;
+let authProfile = null;
+let authMode = "login";
+let appBooted = false;
+function authMessage(message, type="") {
+ const el=$("authMsg"); if(!el)return; el.textContent=message; el.className=type;
+}
+function showAuthGate(show=true){$("authGate").style.display=show?"flex":"none";}
+function showAuthMode(mode){
+ authMode=mode;
+ $("signupNameWrap").style.display=mode==="signup"?"block":"none";
+ $("authSubmit").textContent=mode==="signup"?"Criar conta":"Entrar";
+ $("authPassword").autocomplete=mode==="signup"?"new-password":"current-password";
+ $("keepConnected").style.display=mode==="signup"?"none":"inline-block";
+ $("keepConnected").parentElement.style.display=mode==="signup"?"none":"flex";
+ authMessage(mode==="signup"?"O cadastro será criado como operador pendente de aprovação.":"");
+}
+async function signOutFromApp(){
+ if(supabaseClient) await supabaseClient.auth.signOut();
+ authUser=null;authProfile=null;
+ $("authUserBar").style.display="none";$("adminApproval").style.display="none";
+ $("authPending").style.display="none";$("authForm").style.display="block";
+ showAuthGate(true);showAuthMode("login");
+}
+async function loadMyProfile(user){
+ const {data,error}=await supabaseClient.from("perfis")
+  .select("id,nome,perfil,ativo,email").eq("id",user.id).maybeSingle();
+ if(error) throw error;
+ return data;
+}
+function blockLegacyForRole(profile){
+ // A interface operacional compartilhada continua restrita ao administrador nesta etapa.
+ // Operadores recebem uma área isolada para solicitar e acompanhar férias/afastamentos.
+ $("authForm").style.display="none";
+ $("authPending").style.display="block";
+ const canRequest=profile.perfil==="operador";
+ $("authPending").innerHTML = `<strong>Olá, ${escapeHtml(profile.nome||"operador")}.</strong><br>Seu acesso operacional completo será liberado após a conclusão das permissões individuais.
+ ${canRequest?`<section style="margin-top:14px;text-align:left"><h3>Minhas férias e afastamentos</h3><p class="small">Registre um período para análise da administração. O período só bloqueará o motor de escala depois de aprovado.</p>
+ <label for="leaveType">Tipo de solicitação</label><select id="leaveType"><option value="ferias">Férias</option><option value="afastamento">Afastamento</option><option value="indisponibilidade">Indisponibilidade pessoal</option></select>
+ <label for="leaveStart">Data inicial</label><input id="leaveStart" type="date" required>
+ <label for="leaveEnd">Data final</label><input id="leaveEnd" type="date" required>
+ <label for="leaveNotes">Observações (opcional)</label><textarea id="leaveNotes" rows="2" maxlength="1000" placeholder="Informações para a administração"></textarea>
+ <button id="leaveSubmit" type="button" style="margin-top:10px">Enviar solicitação</button><h3 style="margin-top:18px">Minhas solicitações</h3><div id="myLeaveRequests">Carregando...</div></section>`:"<p class=small>O perfil de Supervisão será habilitado na próxima etapa de permissões.</p>"}
+ <div class="auth-actions"><button class="auth-secondary" id="roleSignout" type="button">Sair</button></div>`;
+ $("roleSignout").onclick=signOutFromApp;
+ if(canRequest){$("leaveSubmit").onclick=submitLeaveRequest;loadMyLeaveRequests();}
+ showAuthGate(true);
+}
+
+async function renderOperatorAccountLinks(){
+ if(!authProfile||authProfile.perfil!=="admin"||!authProfile.ativo||!supabaseClient)return;
+ const wrap=$("operatorAccountLinks"),box=$("operatorAccountLinksList");if(!wrap||!box)return;
+ wrap.style.display="block";box.textContent="Carregando contas e operadores...";
+ try{
+  const {data:profiles,error}=await supabaseClient.from("perfis").select("id,nome,email,perfil,ativo,operador_id").eq("ativo",true).eq("perfil","operador").order("nome");
+  if(error)throw error;
+  const ops=Array.isArray(state?.ops)?state.ops:[];
+  if(!profiles?.length){box.textContent="Nenhuma conta de operador ativa para vincular.";return;}
+  const used=new Map(profiles.filter(p=>p.operador_id).map(p=>[p.operador_id,p.id]));
+  box.innerHTML=profiles.map(p=>{
+   const options=['<option value="">Não vinculado</option>',...ops.map(o=>{
+    const owner=used.get(o.id),disabled=owner&&owner!==p.id?' disabled':'';
+    return `<option value="${escapeHtml(o.id)}"${p.operador_id===o.id?' selected':''}${disabled}>${escapeHtml(o.name)}${disabled?' · já vinculado':''}</option>`;
+   })].join('');
+   return `<div class="approval-row" data-profile-id="${escapeHtml(p.id)}" style="grid-template-columns:1fr minmax(150px,1fr) auto"><div><strong>${escapeHtml(p.nome||'Sem nome')}</strong><br><span>${escapeHtml(p.email||'')}</span></div><select class="operator-account-select" aria-label="Operador correspondente a ${escapeHtml(p.nome||'conta')}">${options}</select><button type="button" class="good save-operator-link">Salvar vínculo</button></div>`;
+  }).join('');
+  box.querySelectorAll('.save-operator-link').forEach(btn=>btn.onclick=async()=>{
+   const row=btn.closest('[data-profile-id]'),profileId=row.dataset.profileId,operatorId=row.querySelector('select').value||null;
+   btn.disabled=true;btn.textContent='Salvando...';
+   try{const {error}=await supabaseClient.from('perfis').update({operador_id:operatorId}).eq('id',profileId);if(error)throw error;alert('Vínculo atualizado.');await renderOperatorAccountLinks();}
+   catch(e){alert('Não foi possível salvar o vínculo: '+e.message);btn.disabled=false;btn.textContent='Salvar vínculo';}
+  });
+ }catch(e){box.textContent='Não foi possível carregar os vínculos. Execute a migração SQL desta etapa. Detalhe: '+e.message;}
+}
+
+async function renderPendingApprovals(){
+ if(!authProfile || authProfile.perfil!=="admin" || !authProfile.ativo) return;
+ $("adminApproval").style.display="block";
+ const box=$("pendingUsersList");box.textContent="Carregando...";
+ const {data,error}=await supabaseClient.from("perfis")
+  .select("id,nome,email,perfil,ativo,criado_em").eq("ativo",false).order("criado_em",{ascending:true});
+ if(error){box.textContent="Não foi possível consultar cadastros: "+error.message;return}
+ if(!data?.length){box.textContent="Nenhum cadastro pendente.";return}
+ box.innerHTML=data.map(p=>`<div class="approval-row" data-user="${p.id}">
+  <div><strong>${escapeHtml(p.nome||"Sem nome")}</strong><br><span>${escapeHtml(p.email||"")}</span></div>
+  <select aria-label="Perfil para ${escapeHtml(p.nome||"usuário")}">
+   <option value="operador">Operador</option><option value="supervisao">Supervisão</option>
+  </select>
+  <button type="button" class="good approve-user">Aprovar</button>
+ </div>`).join("");
+ box.querySelectorAll(".approve-user").forEach(btn=>btn.onclick=async()=>{
+  const row=btn.closest(".approval-row"),id=row.dataset.user,role=row.querySelector("select").value;
+  btn.disabled=true;btn.textContent="Aprovando...";
+  const {error}=await supabaseClient.from("perfis").update({perfil:role,ativo:true}).eq("id",id);
+  if(error){alert("Não foi possível aprovar: "+error.message);btn.disabled=false;btn.textContent="Aprovar";return}
+  await renderPendingApprovals();
+ });
+}
+async function submitLeaveRequest(){
+ const type=$("leaveType").value,start=$("leaveStart").value,end=$("leaveEnd").value,notes=$("leaveNotes").value.trim();
+ if(!start||!end||end<start){alert("Informe um período válido.");return;}
+ const btn=$("leaveSubmit");btn.disabled=true;btn.textContent="Enviando...";
+ try{const {error}=await supabaseClient.from("solicitacoes_ausencia").insert({user_id:authUser.id,tipo:type,data_inicio:start,data_fim:end,observacoes:notes||null,status:"pendente"});if(error)throw error;$("leaveNotes").value="";alert("Solicitação enviada para análise da administração.");await loadMyLeaveRequests();}
+ catch(e){alert("Não foi possível enviar. Verifique se a migração SQL das solicitações foi executada. Detalhe: "+e.message);}
+ finally{btn.disabled=false;btn.textContent="Enviar solicitação";}
+}
+async function loadMyLeaveRequests(){
+ const box=$("myLeaveRequests");if(!box||!authUser)return;box.textContent="Carregando...";
+ const {data,error}=await supabaseClient.from("solicitacoes_ausencia").select("id,tipo,data_inicio,data_fim,observacoes,status,decisao_em,motivo_rejeicao").eq("user_id",authUser.id).order("criado_em",{ascending:false});
+ if(error){box.textContent="Não foi possível carregar: "+error.message;return;}
+ box.innerHTML=data?.length?data.map(r=>`<div style="padding:9px 0;border-top:1px solid #dbe4eb"><b>${escapeHtml(({ferias:"Férias",afastamento:"Afastamento",indisponibilidade:"Indisponibilidade"})[r.tipo]||r.tipo)}</b> · ${fmt(r.data_inicio)} a ${fmt(r.data_fim)}<br><span class="small">Status: ${escapeHtml(r.status)}${r.motivo_rejeicao?" · "+escapeHtml(r.motivo_rejeicao):""}</span></div>`).join(""):"Nenhuma solicitação enviada.";
+}
+async function renderLeaveRequestsAdmin(){
+ if(!authProfile||authProfile.perfil!=="admin"||!authProfile.ativo)return;const wrap=$("leaveRequestsAdmin"),box=$("leaveRequestsAdminList");if(!wrap||!box)return;wrap.style.display="block";box.textContent="Carregando...";
+ const {data,error}=await supabaseClient.from("solicitacoes_ausencia").select("id,user_id,tipo,data_inicio,data_fim,observacoes,status,perfis(nome,email)").eq("status","pendente").order("criado_em",{ascending:true});
+ if(error){box.textContent="Não foi possível carregar solicitações. Execute a migração SQL. "+error.message;return;}
+ if(!data?.length){box.textContent="Nenhuma solicitação pendente.";return;}
+ box.innerHTML=data.map(r=>`<div class="approval-row" data-id="${r.id}" style="grid-template-columns:1fr auto auto"><div><b>${escapeHtml(r.perfis?.nome||r.perfis?.email||"Operador")}</b><br>${escapeHtml(({ferias:"Férias",afastamento:"Afastamento",indisponibilidade:"Indisponibilidade"})[r.tipo]||r.tipo)} · ${fmt(r.data_inicio)} a ${fmt(r.data_fim)}<br><span class="small">${escapeHtml(r.observacoes||"")}</span></div><button type="button" class="good leave-approve">Aprovar</button><button type="button" class="danger leave-reject">Rejeitar</button></div>`).join("");
+ box.querySelectorAll(".leave-approve").forEach(b=>b.onclick=()=>decideLeaveRequest(b.closest(".approval-row").dataset.id,"aprovada"));
+ box.querySelectorAll(".leave-reject").forEach(b=>b.onclick=async()=>{const reason=prompt("Motivo da rejeição (opcional):")||"";await decideLeaveRequest(b.closest(".approval-row").dataset.id,"rejeitada",reason);});
+}
+async function decideLeaveRequest(id,status,reason=""){
+ const {data,error}=await supabaseClient.from("solicitacoes_ausencia").update({status,motivo_rejeicao:status==="rejeitada"?reason:null,decidido_por:authUser.id,decisao_em:new Date().toISOString()}).eq("id",id).eq("status","pendente").select("id,user_id,tipo,data_inicio,data_fim").maybeSingle();
+ if(error){alert("Não foi possível atualizar: "+error.message);return;}if(!data){alert("Solicitação não encontrada ou já analisada.");return;}
+ if(status==="aprovada"&&data.tipo==="ferias"){
+   state.vacations=state.vacations||[];const exists=state.vacations.some(v=>v.requestId===data.id);if(!exists){const profileName="";state.vacations.push({op:null,start:data.data_inicio,end:data.data_fim,requestId:data.id,userId:data.user_id,source:"solicitacao_aprovada"});}
+   alert("Férias aprovadas. Atenção: vincule o usuário ao operador correspondente no cadastro antes de gerar/recalcular a escala.");save();
+ }else alert(status==="aprovada"?"Solicitação aprovada.":"Solicitação rejeitada.");
+ await renderLeaveRequestsAdmin();
+}
+
+async function enterAuthenticatedApp(user,profile){
+ authUser=user;authProfile=profile;
+ if(!profile || !profile.ativo){
+  $("authForm").style.display="none";$("authPending").style.display="block";
+  $("authPending").innerHTML='<strong>Cadastro recebido e aguardando aprovação.</strong><br>Um administrador precisa ativar sua conta e definir seu perfil.<div class="auth-actions"><button class="auth-secondary" id="pendingSignout2" type="button">Sair</button></div>';
+  $("pendingSignout2").onclick=signOutFromApp;showAuthGate(true);return;
+ }
+ if(profile.perfil!=="admin"){blockLegacyForRole(profile);return;}
+ showAuthGate(false);
+ $("authUserLabel").textContent=`${profile.nome||user.email} · Administrador`;
+ $("authUserBar").style.display="flex";
+ await renderPendingApprovals();
+ await renderLeaveRequestsAdmin();
+ if(!appBooted){appBooted=true;await startSharedApp();}
+}
+async function handleAuthSubmit(){
+ const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ if(!email||!password){authMessage("Informe e-mail e senha.","error");return}
+ $("authSubmit").disabled=true;
+ try{
+  if(authMode==="signup"){
+   const nome=$("signupName").value.trim();
+   if(!nome){authMessage("Informe seu nome completo.","error");return}
+   const {data,error}=await supabaseClient.auth.signUp({
+    email,password,options:{data:{nome,name:nome,full_name:nome}}
+   });
+   if(error)throw error;
+   authMessage(data.session?"Cadastro criado. Aguarde aprovação do administrador.":"Cadastro criado. Confirme seu e-mail e aguarde aprovação.","ok");
+   return;
+  }
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  if(!data.user)throw new Error("Não foi possível identificar a conta.");
+  const profile=await loadMyProfile(data.user);
+  await enterAuthenticatedApp(data.user,profile);
+ }catch(err){authMessage(err.message||"Falha na autenticação.","error")}
+ finally{$("authSubmit").disabled=false}
+}
+async function startAuth(){
+ if(!supabaseClient){authMessage("Não foi possível carregar a biblioteca do Supabase. Verifique a internet e abra este arquivo no Chrome.","error");showAuthGate(true);return}
+ $("authSubmit").onclick=handleAuthSubmit;
+ $("showSignup").onclick=()=>showAuthMode(authMode==="signup"?"login":"signup");
+ $("forgotPassword").onclick=async()=>{
+  const email=$("authEmail").value.trim();if(!email){authMessage("Informe seu e-mail para receber o link de recuperação.","error");return}
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.href});
+  authMessage(error?error.message:"Se o e-mail estiver cadastrado, enviaremos o link de recuperação.",error?"error":"ok");
+ };
+ $("authSignout").onclick=signOutFromApp;$("pendingSignout").onclick=signOutFromApp;
+ showAuthMode("login");showAuthGate(true);
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ if(session?.user){
+  try{const profile=await loadMyProfile(session.user);await enterAuthenticatedApp(session.user,profile)}
+  catch(err){authMessage("Falha ao carregar perfil: "+err.message,"error")}
+ }
+ supabaseClient.auth.onAuthStateChange(async(event,session)=>{
+  if(event==="SIGNED_OUT"){authUser=null;authProfile=null;showAuthGate(true)}
+  if(event==="PASSWORD_RECOVERY"){showAuthGate(true);authMessage("Defina uma nova senha na próxima etapa de recuperação.","ok")}
+ });
+}
+
 let realtimeChannel = null;
 let syncQueue = Promise.resolve();
 let lastRemoteUpdatedAt = "";
@@ -208,6 +471,10 @@ function save(){
  localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
  render();
  if(!supabaseClient){setSyncStatus("Sem conexão com o banco · alterações salvas apenas neste celular", "#ffd27a");return}
+ if(!authProfile || !authProfile.ativo || authProfile.perfil!=="admin"){
+   setSyncStatus("Edição da escala geral reservada à administração nesta etapa", "#ffd27a");
+   return;
+ }
  const snapshot=JSON.parse(JSON.stringify(state));
  syncQueue=syncQueue.then(async()=>{
    const savedAt=new Date().toISOString();
@@ -252,7 +519,8 @@ function generate(mode='annual', monthOverride=null, silent=false){
  if(touchesCurrent&&!silent){const msg=mode==='monthly'?'Você está recalculando o mês vigente. A escala atual desse mês só será substituída após sua aprovação.':'A geração anual preservará meses passados, recalculará meses futuros e incluirá o mês vigente. A escala do mês vigente só será substituída após sua aprovação. Deseja continuar?';if(!confirm(msg))return false}
  const monthSet=new Set(months),oldShifts=state.shifts.filter(x=>monthSet.has(x.date.slice(0,7)));
  if(oldShifts.length&&!silent&&!confirm('Os plantões dos meses selecionados serão substituídos pela nova distribuição. Confirmar?'))return false;
- const shifts=state.shifts.filter(x=>!monthSet.has(x.date.slice(0,7)));
+ // Preserva plantões já cadastrados manualmente em feriados; o motor não cria novos em feriados.
+ const shifts=state.shifts.filter(x=>!monthSet.has(x.date.slice(0,7))||!!holidayFor(x.date));
  let opWeek={},totalCount={},satCount={},holidayCount={},skipped=[],monthCount={};
  ops.forEach(o=>{const prior=shifts.filter(s=>s.ops.includes(o.id));totalCount[o.id]=prior.length;satCount[o.id]=prior.filter(s=>date(s.date).getDay()===6).length;holidayCount[o.id]=prior.filter(s=>holidayFor(s.date)).length});
  const byWeek={};
@@ -380,7 +648,7 @@ function openShiftModal(s,sh){editingShiftId=sh?.id||null;editingShiftDate=s;$("
 function updateModalEnd(){let t=$('modalStart').value||state.config.start;$('modalEnd').textContent="Término previsto: "+endTime(t,Number(state.config.hours));}
 function closeShiftModal(){$('shiftModal').classList.remove('open');editingShiftId=null;editingShiftDate=null;}
 function validateShiftRules(shiftDate,ids,excludeId=null){
- const holiday=holidayFor(shiftDate);if(holiday)return `Plantões não são permitidos em feriados: ${holiday}.`;
+ // Feriados são bloqueados apenas pelo gerador automático. Inclusões manuais são permitidas após confirmação em saveShiftModal().
  const wk=weekKey(shiftDate),others=state.shifts.filter(x=>weekKey(x.date)===wk&&x.id!==excludeId);
  if(others.length>=3)return `Limite semanal do grupo: já existem ${others.length} plantões na semana.`;
  const blocked=ids.filter(id=>others.filter(x=>x.ops.includes(id)).length>=2);
@@ -515,6 +783,17 @@ function savePersonalEvent(){let op=$('individualOperator').value,type=$('person
  else if(type==='vacation'){state.vacations.push({op,start,end});}
  else {if(!title)return alert('Informe o título do evento.');let category=type==='ifr'?'IFR':type==='hearing'?'Audiência':type==='urgent'?'Urgência':'Outros';let item={id:'rd'+Date.now(),op,category,title,date:start,time,description:desc};if(type==='ifr')item.durationHours=Number($('personalIfrDuration').value||6);state.reminders.push(item);}
  closePersonalEvent();save();let affected=[];for(let d=new Date(start+'T12:00:00'),last=new Date(end+'T12:00:00');d<=last;d.setDate(d.getDate()+1))affected.push(iso(d));autoRecalculateFutureMonths(affected);alert('Registro incluído na agenda.');}
+// Google Calendar: exporta somente eventos do tipo plantão do operador selecionado.
+let googleAccessToken=null, googleTokenClient=null;
+const GOOGLE_SCOPE='https://www.googleapis.com/auth/calendar.events';
+function googleStatus(msg){const el=$('googleCalendarStatus');if(el)el.textContent=msg;}
+function googleSetConnected(connected){if($('googleSync'))$('googleSync').disabled=!connected;if($('googleDisconnect'))$('googleDisconnect').disabled=!connected;if($('googleConnect'))$('googleConnect').textContent=connected?'Renovar conexão':'Conectar Google';}
+function googleInitClient(){const clientId=$('googleClientId')?.value.trim();if(!clientId){googleStatus('Informe o OAuth Client ID do Google Cloud para conectar.');return false;}if(!window.google?.accounts?.oauth2){googleStatus('O serviço de autenticação do Google ainda está carregando. Aguarde e tente novamente.');return false;}googleTokenClient=google.accounts.oauth2.initTokenClient({client_id:clientId,scope:GOOGLE_SCOPE,callback:async(resp)=>{if(resp.error){googleStatus('Não foi possível autorizar o Google: '+resp.error);return;}googleAccessToken=resp.access_token;googleSetConnected(true);googleStatus('Google conectado neste navegador. Toque em “Enviar meus plantões” para sincronizar.');}});return true;}
+function googleConnect(){if(!googleInitClient())return;googleTokenClient.requestAccessToken({prompt:googleAccessToken?'':'consent'});}
+function googleDisconnect(){googleAccessToken=null;googleTokenClient=null;googleSetConnected(false);googleStatus('Google desconectado. Nenhuma senha ou token foi salvo pelo Escala PRF.');}
+async function googleApi(path,method='GET',body){const r=await fetch('https://www.googleapis.com/calendar/v3/'+path,{method,headers:{Authorization:'Bearer '+googleAccessToken,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error?.message||('Google Calendar HTTP '+r.status));return data;}
+function googleShiftEvents(opId){return (state.shifts||[]).filter(x=>(x.ops||[]).includes(opId)).map(x=>{const start=x.start||'08:00', [hh,mm]=start.split(':').map(Number),endM=hh*60+mm+16*60,end=String(Math.floor(endM/60)%24).padStart(2,'0')+':'+String(endM%60).padStart(2,'0'),next=new Date(x.date+'T12:00:00');if(endM>=1440)next.setDate(next.getDate()+1);const endDate=iso(next);return {key:'escala-prf-'+opId+'-'+x.date,summary:'Plantão PRF',description:'Plantão do Escala PRF. Equipe: '+names(x.ops),start:{dateTime:x.date+'T'+start+':00',timeZone:'America/Sao_Paulo'},end:{dateTime:endDate+'T'+end+':00',timeZone:'America/Sao_Paulo'},extendedProperties:{private:{escalaPrfKey:'escala-prf-'+opId+'-'+x.date}}};});}
+async function googleSyncShifts(){const opId=$('individualOperator')?.value;if(!opId)return googleStatus('Selecione seu operador antes de sincronizar.');if(!googleAccessToken)return googleStatus('Conecte sua conta Google primeiro.');const op=state.ops.find(o=>o.id===opId);if(!op)return googleStatus('Operador não encontrado.');const mapKey='escala-prf-google-events-'+opId;let saved={};try{saved=JSON.parse(localStorage.getItem(mapKey)||'{}')}catch{};try{const events=googleShiftEvents(opId),wanted=new Set(events.map(e=>e.key));let sent=0;for(const ev of events){const existing=saved[ev.key];if(existing){try{await googleApi('calendars/primary/events/'+encodeURIComponent(existing),'PATCH',ev);}catch(err){if(!String(err.message).includes('404'))throw err;const created=await googleApi('calendars/primary/events','POST',ev);saved[ev.key]=created.id;}}else{const created=await googleApi('calendars/primary/events','POST',ev);saved[ev.key]=created.id;}sent++;}for(const [key,eventId] of Object.entries(saved)){if(!wanted.has(key)){try{await googleApi('calendars/primary/events/'+encodeURIComponent(eventId),'DELETE');}catch(err){if(!String(err.message).includes('404'))throw err;}delete saved[key];}}localStorage.setItem(mapKey,JSON.stringify(saved));googleStatus(sent+' plantão(ões) enviado(s)/atualizado(s) no Google Agenda. Eventos de plantões removidos da escala também foram removidos.');}catch(err){googleStatus('Falha na sincronização: '+err.message);}}
 function renderAdminCalendar(){if(!$('adminCalendar'))return;let sel=$('adminOperatorFilter');let filter=sel?.value||'all',y=Number($('adminYear')?.value||adminCalendarDate.getFullYear()),m=Number($('adminMonth')?.value??adminCalendarDate.getMonth());let first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();let html=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<div class="dow">${x}</div>`).join('');for(let i=0;i<offset;i++)html+='<div class="day muted"></div>';let all=[];state.ops.filter(o=>filter==='all'||o.id===filter).forEach(o=>personalEventsFor(o.id,y).forEach(e=>all.push({...e,operator:o.name})));for(let d=1;d<=days;d++){let key=iso(new Date(y,m,d)),items=all.filter(e=>e.start<=key&&e.end>=key);html+=`<div class="day"><div class="dayhead">${d}</div>${items.slice(0,4).map(e=>`<span class="assignment" style="background:${eventColor(e.kind)};color:${eventTextColor(e.kind)}">${escapeHtml(e.operator.split(' ')[0])}: ${escapeHtml(e.title)}</span>`).join('')}${items.length>4?`<small>+${items.length-4}</small>`:''}</div>`;}$('adminCalendar').innerHTML=html;$('adminAgenda').innerHTML=all.filter(e=>e.end>=iso(new Date())).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,40).map(e=>`<div class="event-line"><div><b>${fmt(e.start)} · ${escapeHtml(e.operator)} · ${escapeHtml(e.title)}</b><div class="small">${escapeHtml(e.detail)}</div></div></div>`).join('')||'<p class="small">Nenhum evento futuro.</p>';}
 function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function checkReminderNotifications(id){if(!('Notification' in window)||Notification.permission!=='granted')return;let now=Date.now();(state.reminders||[]).filter(r=>r.op===id).forEach(r=>{let due=new Date(r.date+'T'+(r.time||'09:00')+':00').getTime(),key='prf-reminder-'+r.id;if(now>=due-24*60*60*1000&&now<due&&!localStorage.getItem(key)){new Notification('Lembrete · Escala PRF',{body:`${r.category}: ${r.title} — amanhã às ${r.time||'09:00'}`});localStorage.setItem(key,'1')}})}
@@ -555,14 +834,16 @@ function generateSupervisionReport(type){
  const year=Number($('reportYear').value),month=Number($('reportMonth').value);
  const rows=supervisionRows(type,year,month);
  const label=type==='annual'?`Ano ${year}`:`${new Date(year,month,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}`;
- const counts={};rows.forEach(r=>r.operators.forEach(n=>{counts[n]=(counts[n]||0)+1}));
  const totalOperatorShifts=rows.reduce((n,r)=>n+r.operators.length,0);
- supervisionReportData={type,year,month,label,rows,counts,totalHours:totalOperatorShifts*(Number(state.config.hours)||16)};
+ supervisionReportData={type,year,month,label,rows,totalOperatorShifts};
  const box=$('supervisionReportPreview');
- const summary=Object.keys(counts).length?Object.entries(counts).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,c])=>`${escapeHtml(n)}: ${c} plantão(ões), ${c*(Number(state.config.hours)||16)} h`).join('<br>'):'Nenhum plantão cadastrado no período.';
- const byMonth=Array.from({length:12},(_,mi)=>({month:mi,rows:rows.filter(r=>date(r.date).getMonth()===mi)})).filter(g=>g.rows.length);
- const monthlyDetails=byMonth.map(g=>`<h4 style="margin:12px 0 5px">${months[g.month]} de ${year} — ${g.rows.length} plantão(ões)</h4>${g.rows.map(r=>`${escapeHtml(r.date)} — ${escapeHtml(r.operators.join(', '))} — ${r.hours} h`).join('<br>')}`).join('<br>');
- box.innerHTML=`<b>Relatório ${type==='annual'?'anual':'mensal'} — ${escapeHtml(label)}</b><br>Plantões: ${rows.length}<br>Participações de operadores: ${totalOperatorShifts}<br>Horas distribuídas: ${supervisionReportData.totalHours} h<br><br><b>Resumo por operador</b><br>${summary}${type==='annual'?`<br><br><b>Escala anual dividida por mês</b><br>${monthlyDetails||'Nenhum plantão cadastrado no ano.'}`:''}`;
+ const monthNames=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+ const renderRows=list=>list.length?`<div class="tablewrap"><table><thead><tr><th>Data</th><th>Policiais escalados</th><th>Início</th></tr></thead><tbody>${list.map(r=>`<tr><td>${escapeHtml(fmt(r.date))}</td><td>${escapeHtml(r.operators.join(', ')||'Equipe não informada')}</td><td>${escapeHtml(r.start||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small">Nenhum plantão cadastrado neste período.</p>';
+ let content='';
+ if(type==='annual'){
+  content=Array.from({length:12},(_,mi)=>({month:mi,rows:rows.filter(r=>date(r.date).getMonth()===mi)})).map(g=>`<h4 style="margin:16px 0 6px">${monthNames[g.month]}</h4>${renderRows(g.rows)}`).join('');
+ }else content=renderRows(rows);
+ box.innerHTML=`<b>Escala ${type==='annual'?'anual':'mensal'} — ${escapeHtml(label)}</b><p class="small">${rows.length} plantão(ões) no período.</p>${content}`;
  return supervisionReportData;
 }
 function ensureSupervisionReport(){return supervisionReportData||generateSupervisionReport($('reportType').value||'monthly')}
@@ -577,20 +858,36 @@ function exportSupervisionCsv(){
  download(blob,`escala_prf_${d.type==='annual'?'anual':'mensal'}_${d.year}${d.type==='monthly'?'-'+String(d.month+1).padStart(2,'0'):''}.csv`);
 }
 function reportPrintHtml(d){
- const summary=Object.entries(d.counts).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,c])=>`<tr><td>${escapeHtml(n)}</td><td>${c}</td><td>${c*(Number(state.config.hours)||16)} h</td></tr>`).join('');
- const details=d.type==='annual'?Array.from({length:12},(_,mi)=>({mi,rows:d.rows.filter(r=>date(r.date).getMonth()===mi)})).filter(g=>g.rows.length).map(g=>`<tr><th colspan="4">${['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][g.mi]}</th></tr>${g.rows.map(r=>`<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.operators.join(', '))}</td><td>${escapeHtml(r.start)}</td><td>${r.hours} h</td></tr>`).join('')}`).join(''):d.rows.map(r=>`<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.operators.join(', '))}</td><td>${escapeHtml(r.start)}</td><td>${r.hours} h</td></tr>`).join('');
- return `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório Escala PRF</title><style>body{font:14px Arial;margin:28px;color:#111}h1{font-size:20px}table{border-collapse:collapse;width:100%;margin:12px 0 24px}th,td{border:1px solid #aaa;padding:7px;text-align:left}th{background:#eee}@media print{button{display:none}}</style><h1>Relatório da Escala PRF — ${escapeHtml(d.label)}</h1><p>Plantões: ${d.rows.length} | Horas distribuídas: ${d.totalHours} h</p><h2>Resumo por operador</h2><table><thead><tr><th>Operador</th><th>Plantões</th><th>Horas</th></tr></thead><tbody>${summary||'<tr><td colspan="3">Sem registros</td></tr>'}</tbody></table><h2>Detalhamento dos plantões</h2><table><thead><tr><th>Data</th><th>Operadores</th><th>Início</th><th>Horas</th></tr></thead><tbody>${details||'<tr><td colspan="4">Sem registros</td></tr>'}</tbody></table><script>window.onload=()=>window.print()<\/script></html>`;
+ const monthNames=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+ const rowHtml=list=>list.length?list.map(r=>`<tr><td>${escapeHtml(fmt(r.date))}</td><td>${escapeHtml(r.operators.join(', ')||'Equipe não informada')}</td><td>${escapeHtml(r.start||'—')}</td></tr>`).join(''):'<tr><td colspan="3">Nenhum plantão cadastrado neste período.</td></tr>';
+ const details=d.type==='annual'?Array.from({length:12},(_,mi)=>({mi,rows:d.rows.filter(r=>date(r.date).getMonth()===mi)})).map(g=>`<h2>${monthNames[g.mi]}</h2><table><thead><tr><th>Data</th><th>Policiais escalados</th><th>Início</th></tr></thead><tbody>${rowHtml(g.rows)}</tbody></table>`).join(''): `<table><thead><tr><th>Data</th><th>Policiais escalados</th><th>Início</th></tr></thead><tbody>${rowHtml(d.rows)}</tbody></table>`;
+ return `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Escala PRF — ${escapeHtml(d.label)}</title><style>body{font:14px Arial;margin:28px;color:#111}h1{font-size:20px}table{border-collapse:collapse;width:100%;margin:10px 0 24px;page-break-inside:auto}tr{page-break-inside:avoid}th,td{border:1px solid #aaa;padding:7px;text-align:left;vertical-align:top}th{background:#eee}h2{font-size:16px;margin-top:22px}@media print{button{display:none}}</style><h1>Escala PRF — ${escapeHtml(d.label)}</h1><p>Total de plantões: ${d.rows.length}</p>${details}<script>window.onload=()=>window.print()<\/script></html>`;
 }
 function exportSupervisionPdf(){const d=ensureSupervisionReport(),w=window.open('','_blank');if(!w){alert('O navegador bloqueou a janela. Permita pop-ups para salvar o PDF.');return}w.document.open();w.document.write(reportPrintHtml(d));w.document.close()}
 function sendSupervisionWhatsapp(){
  const d=ensureSupervisionReport(),chiefs=getChiefs();if(!chiefs.length){alert('Cadastre a chefia com telefone/WhatsApp primeiro.');return}
  let target=chiefs[0];
  if(chiefs.length>1){const choice=prompt('Digite o número da chefia destinatária:\\n'+chiefs.map((c,i)=>`${i+1} - ${c.name} (${c.phone})`).join('\\n'),'1');if(choice===null)return;target=chiefs[Number(choice)-1];if(!target){alert('Seleção inválida.');return}}
- const summary=`Relatório da escala PRF — ${d.label}\\nPlantões: ${d.rows.length}\\nHoras distribuídas: ${d.totalHours} h\\n\\n${Object.entries(d.counts).map(([n,c])=>`${n}: ${c} plantão(ões)`).join('\\n')}\\n\\nO arquivo completo pode ser enviado em CSV ou PDF.`;
+ const monthNames=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+ const lines=[`ESCALA PRF — ${d.label}`,`Total de plantões: ${d.rows.length}`,''];
+ let lastMonth=-1;
+ d.rows.forEach(r=>{const mi=date(r.date).getMonth();if(d.type==='annual'&&mi!==lastMonth){lines.push('',monthNames[mi].toUpperCase());lastMonth=mi}lines.push(`${fmt(r.date)} — ${r.operators.join(', ')||'Equipe não informada'} — Início: ${r.start||'—'}`)});
+ const summary=lines.join('\n');
  const phone=digitsOnly(target.phone);if(!phone){alert('O telefone cadastrado não é válido.');return}
  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(summary)}`,'_blank','noopener');
 }
 function setup(){
+ // Navegação registrada primeiro: evita que uma falha em outro controle
+ // interrompa a configuração das abas no celular.
+ document.querySelectorAll(".tab[data-tab]").forEach(b=>{
+   b.addEventListener("click",()=>{
+     const target=$(b.dataset.tab);
+     if(!target){console.warn("Painel não encontrado:",b.dataset.tab);return;}
+     document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));
+     b.classList.add("active");
+     target.classList.add("active");
+   });
+ });
  if($('saveChief'))$('saveChief').onclick=()=>{const name=$('chiefName').value.trim(),phone=$('chiefPhone').value.trim();if(!name||digitsOnly(phone).length<10){alert('Informe o nome e um telefone com DDD válido.');return}const a=getChiefs();const entry={name,phone};if(editingChiefIndex>=0)a[editingChiefIndex]=entry;else a.push(entry);saveChiefs(a);editingChiefIndex=-1;$('chiefName').value='';$('chiefPhone').value='';$('saveChief').textContent='Salvar chefia';$('cancelChiefEdit').hidden=true};
  if($('cancelChiefEdit'))$('cancelChiefEdit').onclick=()=>{editingChiefIndex=-1;$('chiefName').value='';$('chiefPhone').value='';$('saveChief').textContent='Salvar chefia';$('cancelChiefEdit').hidden=true};
  if($('generateMonthlyReport'))$('generateMonthlyReport').onclick=()=>{$('reportType').value='monthly';generateSupervisionReport('monthly')};
@@ -603,11 +900,13 @@ function setup(){
  if($('sendReportWhatsapp'))$('sendReportWhatsapp').onclick=sendSupervisionWhatsapp;
  initSupervisionReports();
 
- $('refreshSupervisor').onclick=renderSupervisor;$('supervisorYear').onchange=renderSupervisor;$('supervisorMonth').onchange=renderSupervisor;
- $('exportSupervisor').onclick=()=>download(new Blob(["\\ufeff"+$('supervisorReport').value],{type:'text/csv;charset=utf-8'}),'relatorio_supervisao_prf.csv');
+ if($('refreshSupervisor'))$('refreshSupervisor').onclick=renderSupervisor;
+ if($('supervisorYear'))$('supervisorYear').onchange=renderSupervisor;
+ if($('supervisorMonth'))$('supervisorMonth').onchange=renderSupervisor;
+ if($('exportSupervisor'))$('exportSupervisor').onclick=()=>download(new Blob(["\\ufeff"+($('supervisorReport')?.value||'')],{type:'text/csv;charset=utf-8'}),'relatorio_supervisao_prf.csv');
  $('personalPrev').onclick=()=>{personalCalendarDate.setMonth(personalCalendarDate.getMonth()-1);rememberPersonalCalendarDate();renderPersonalCalendar()};$('personalNext').onclick=()=>{personalCalendarDate.setMonth(personalCalendarDate.getMonth()+1);rememberPersonalCalendarDate();renderPersonalCalendar()};$('personalToday').onclick=()=>{let today=new Date();personalCalendarDate=new Date(today.getFullYear(),today.getMonth(),1);rememberPersonalCalendarDate();renderPersonalCalendar()};$('personalCalendarMode').onclick=()=>{personalCalendarMode=personalCalendarMode==='calendar'?'agenda':'calendar';renderPersonalCalendar()};$('personalEventClose').onclick=closePersonalEvent;$('personalEventCancel').onclick=()=>{if($('personalEventForm').style.display!=='none'){ $('personalEventForm').style.display='none';$('personalQuickActions').style.display='block';$('personalEventHeading').textContent='Resumo do dia';}else closePersonalEvent();};$('personalEventSave').onclick=savePersonalEvent;$('personalEventType').onchange=()=>{$('personalEventFields').style.display=['available','preferred','unavailable'].includes($('personalEventType').value)?'none':'block';$('personalIfrFields').style.display=$('personalEventType').value==='ifr'?'block':'none';if(['available','preferred','unavailable'].includes($('personalEventType').value))$('personalEventTitle').value=''};
  $('adminOperatorFilter').onchange=renderAdminCalendar;$('adminMonth').onchange=renderAdminCalendar;$('adminYear').onchange=renderAdminCalendar;
- document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active")});
+ // A navegação já foi registrada no início de setup().
 $("availOperator").onchange=renderAvailability;$("availMonth").onchange=renderAvailability;$("availYear").onchange=renderAvailability;$("individualOperator").onchange=()=>{renderIndividual();renderPersonalCalendar()};$("clearAvailability").onclick=()=>{let id=$("availOperator").value,y=Number($("availYear").value),m=Number($("availMonth").value);if(!id)return;Object.keys(state.availability[id]||{}).forEach(d=>{let dt=date(d);if(dt.getFullYear()===y&&dt.getMonth()===m)delete state.availability[id][d]});saveAvailabilityOnly();renderAvailability()};$("goAvailability").onclick=()=>{document.querySelector('[data-tab="disponibilidade"]').click();$("availOperator").value=$("individualOperator").value;renderAvailability()};
 $('addMission').onclick=()=>{let op=$('individualOperator').value,title=$('missionTitle').value.trim(),start=$('missionStart').value,end=$('missionEnd').value;if(!op||!title||!start||!end||start>end)return alert('Informe o nome da missão e um período válido.');state.missions=state.missions||[];state.missions.push({id:'ms'+Date.now(),op,title,start,end,description:$('missionDescription').value.trim()});$('missionTitle').value='';$('missionDescription').value='';$('missionStart').value='';$('missionEnd').value='';save();alert('Missão cadastrada. O operador ficará indisponível em todo o período.');};
 $('addReminder').onclick=()=>{let op=$('individualOperator').value,title=$('reminderTitle').value.trim(),dateValue=$('reminderDate').value,time=$('reminderTime').value||'09:00';if(!op||!title||!dateValue)return alert('Informe o título e a data do lembrete.');state.reminders=state.reminders||[];let id='rd'+Date.now();state.reminders.push({id,op,category:$('reminderCategory').value,title,date:dateValue,time,description:$('reminderDescription').value.trim()});$('reminderTitle').value='';$('reminderDescription').value='';$('reminderDate').value='';save();if('Notification' in window&&Notification.permission==='default')alert('Lembrete salvo. Ative as notificações do navegador para receber o aviso 1 dia antes.');};
@@ -692,9 +991,11 @@ async function checkSharedState(){
  }catch(err){console.warn("Verificação automática da escala:",err);}
 }
 async function startSharedApp(){
- if(!supabaseClient){setSyncStatus("Sem conexão com o banco · modo local", "#ffd27a");init();return}
+ if(!supabaseClient){setSyncStatus("Biblioteca Supabase indisponível · modo local", "#ffd27a");init();return}
  setSyncStatus("Conectando ao banco compartilhado…");
+ let syncStep="inicialização";
  try{
+   syncStep="leitura de app_state (SELECT)";
    const {data,error}=await supabaseClient.from("app_state").select("data,updated_at").eq("id","principal").maybeSingle();
    if(error) throw error;
    if(data?.data && Array.isArray(data.data.ops)){
@@ -702,12 +1003,16 @@ async function startSharedApp(){
      lastRemoteUpdatedAt=data.updated_at||"";
      localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
    } else {
+     syncStep="gravação inicial de app_state (UPSERT)";
      const savedAt=new Date().toISOString();
      const {error:writeError}=await supabaseClient.from("app_state").upsert({id:"principal",data:state,updated_at:savedAt},{onConflict:"id"});
      if(writeError) throw writeError;
      lastRemoteUpdatedAt=savedAt;
    }
+   syncStep="renderização inicial do aplicativo";
    init();
+   if(authProfile?.perfil==="admin") await renderOperatorAccountLinks();
+   syncStep="assinatura Realtime";
    realtimeChannel=supabaseClient.channel("escala-prf-compartilhada-v2")
     .on("postgres_changes",{event:"*",schema:"public",table:"app_state",filter:"id=eq.principal"},payload=>{
       if(payload.eventType==="DELETE") return;
@@ -723,12 +1028,13 @@ async function startSharedApp(){
    if(syncPollTimer) clearInterval(syncPollTimer);
    syncPollTimer=setInterval(checkSharedState,5000);
  }catch(err){
-   console.error("Erro ao iniciar sincronização:",err);
-   setSyncStatus("Não foi possível conectar · usando dados locais neste celular", "#ffd27a");
+   console.error("Erro ao iniciar sincronização:",{etapa:syncStep,erro:err});
+   const detail=[err?.code,err?.message,err?.details,err?.hint].filter(Boolean).join(" · ");
+   setSyncStatus(`Falha em ${syncStep}: ${detail||"erro sem mensagem"} · modo local`, "#ffd27a");
    init();
  }
 }
-startSharedApp();
+startAuth();
 </script>
 <!-- INSPETOR ORÁCULO: botão flutuante de voz -->
 <style id="oraculo-styles">
@@ -757,6 +1063,8 @@ function toggle(open){panel.classList.toggle('oraculo-open',open);fab.setAttribu
 async function ask(text){transcript.textContent='Você: '+text;msg.textContent='Entendi. Encaminhando sua solicitação...';status.textContent='Aguardando resposta do servidor...';busy=true;mic.disabled=true;try{const r=await fetch('/api/oraculo',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});if(!r.ok)throw Error('Servidor indisponível');const d=await r.json();if(!d||typeof d.reply!=='string')throw Error('Resposta inválida');msg.textContent=d.reply;status.textContent='Resposta recebida';speak(d.reply)}catch(e){msg.textContent='Sua fala foi reconhecida, mas o Inspetor Oráculo ainda não está conectado ao servidor de inteligência artificial. É necessário configurar o endpoint seguro /api/oraculo.';status.textContent='Integração com a IA pendente'}finally{busy=false;mic.disabled=false}}
 fab.addEventListener('click',()=>toggle(!panel.classList.contains('oraculo-open')));close.addEventListener('click',()=>toggle(false));mic.addEventListener('click',()=>{if(busy)return;if(!SR){msg.textContent='Este navegador não oferece reconhecimento de voz compatível. Tente uma versão atualizada do Chrome.';status.textContent='Reconhecimento de voz indisponível';return}try{recognition=new SR();recognition.lang='pt-BR';recognition.continuous=false;recognition.interimResults=false;recognition.onstart=()=>{mic.classList.add('listening');status.textContent='Estou ouvindo... fale agora';transcript.textContent=''};recognition.onresult=e=>{const t=e.results?.[0]?.[0]?.transcript?.trim();if(t)ask(t);else status.textContent='Não consegui identificar sua fala. Tente novamente.'};recognition.onerror=e=>{status.textContent=e.error==='not-allowed'?'Permita o acesso ao microfone nas configurações do navegador.':'Não consegui ouvir. Tente novamente.'};recognition.onend=()=>mic.classList.remove('listening');recognition.start()}catch(e){mic.classList.remove('listening');status.textContent='Não foi possível iniciar o microfone.'}})
 })();
+
+if($('googleConnect'))$('googleConnect').addEventListener('click',googleConnect);if($('googleSync'))$('googleSync').addEventListener('click',googleSyncShifts);if($('googleDisconnect'))$('googleDisconnect').addEventListener('click',googleDisconnect);
 </script>
 <!-- FIM DO INSPETOR ORÁCULO -->
 
