@@ -19,7 +19,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;b
 .day{border:1px solid var(--line);border-radius:10px;padding:8px;min-height:100px;background:white}.day.weekend{background:#fff5c9}.day.holiday{background:#ffe1e1;border-color:#efb0b0}.day.muted{opacity:.35}.dayhead{display:flex;justify-content:space-between;font-weight:800}.day small{display:block;color:#5d6c7b}.assignment{font-size:11px;background:#e9f0f7;padding:3px 5px;border-radius:5px;margin-top:4px;display:block}
 .calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.dow{text-align:center;font-weight:800;color:#64748b;padding:5px}
 .pill{display:inline-block;padding:3px 7px;border-radius:20px;background:#edf2f7;font-size:11px;font-weight:700}.pill.red{background:#ffe1e1;color:#a52b2b}.pill.gold{background:#fff0b3;color:#765500}
-.operator{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.operator:last-child{border:0}
+.operator{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.operator-access{min-width:220px;max-width:300px;padding:9px;border:1px solid #38516a;border-radius:10px;background:#ffffff08}.operator-access label{display:inline-flex;align-items:center;gap:5px;margin:4px 8px 4px 0;font-size:12px}.operator-access input{width:auto;min-height:auto}.operator-access .small{margin-bottom:5px}.operator:last-child{border:0}
 .notice{background:#fff8df;border:1px solid #f0d98b;padding:11px;border-radius:10px;color:#614d12}.success{background:#e8f7ef;border:1px solid #b5e3c9;color:#176443;padding:10px;border-radius:9px}.alert-item{padding:11px;border:1px solid var(--line);border-left:4px solid #d69b21;border-radius:10px;margin:8px 0;background:#fffdf6}.alert-item.critical{border-left-color:#c53b3b;background:#fff7f7}.alert-item.ok{border-left-color:#16845b;background:#f5fcf8}.rankbar{height:7px;background:#e8eef5;border-radius:9px;overflow:hidden;min-width:75px}.rankbar span{display:block;height:100%;background:var(--green)}.pro-metric{background:linear-gradient(145deg,#fff,#f4f7fb)}
 .personal-dashboard{background:linear-gradient(135deg,#10243a,#173e60);color:#fff;border:0}.personal-dashboard h2,.personal-dashboard h3{color:#fff}.personal-dashboard .small{color:#d5e2ee}.personal-hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.personal-tile{background:#ffffff12;border:1px solid #ffffff24;border-radius:12px;padding:13px}.personal-tile strong{display:block;font-size:clamp(20px,4vw,28px);color:#ffd84d}.personal-tile span{font-size:12px;color:#e2ebf4}.event-line{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.event-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:0 0 auto}.ifr-card{border:1px solid #d9c5f5;background:#fbf8ff}.ifr-choice{display:flex;gap:8px;flex-wrap:wrap}.ifr-choice button{min-width:110px}.ifr-choice button.selected{background:#7137b8;box-shadow:0 0 0 2px #d8c2f3}.ifr-summary{background:#f2eaff;border:1px solid #d9c5f5;color:#45236b;padding:12px;border-radius:10px;margin-top:10px}
 .actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:7px 9px;font-size:12px}
@@ -328,17 +329,23 @@ async function signOutFromApp(){
 }
 async function loadMyProfile(user){
  const {data,error}=await supabaseClient.from("perfis")
-  .select("id,nome,perfil,ativo,email,operador_id").eq("id",user.id).maybeSingle();
+  .select("id,nome,perfil,perfis_acesso,ativo,email,operador_id").eq("id",user.id).maybeSingle();
  if(error) throw error;
  return data;
 }
 let activeWorkspaceMode = "user";
+function accessRoles(profile=authProfile){
+ const stored=Array.isArray(profile?.perfis_acesso)?profile.perfis_acesso:null;
+ const roles=stored&&stored.length?stored:(profile?.perfil?[profile.perfil]:[]);
+ return [...new Set(roles.filter(x=>["admin","operador","supervisao"].includes(x)))];
+}
+function hasAccessRole(role,profile=authProfile){return accessRoles(profile).includes(role)}
 function allowedWorkspaceModes(profile=authProfile){
  if(!profile||!profile.ativo)return [];
- if(profile.perfil==="admin")return ["user","admin","supervisor"];
- if(profile.perfil==="supervisao")return ["user","supervisor"];
- if(profile.perfil==="operador")return ["user"];
- return [];
+ const roles=accessRoles(profile),modes=["user"];
+ if(roles.includes("admin"))modes.push("admin","supervisor");
+ else if(roles.includes("supervisao"))modes.push("supervisor");
+ return modes;
 }
 function workspaceLabel(mode){return ({user:"Usuário",admin:"Administrador",supervisor:"Supervisor"})[mode]||"Usuário";}
 function updateWorkspaceControls(){
@@ -446,11 +453,11 @@ async function loadOperatorLeaveRequests(){
 
 
 async function renderOperatorAccountLinks(){
- if(!authProfile||authProfile.perfil!=="admin"||!authProfile.ativo||!supabaseClient)return;
+ if(!authProfile||!hasAccessRole("admin")||!authProfile.ativo||!supabaseClient)return;
  const wrap=$("operatorAccountLinks"),box=$("operatorAccountLinksList");if(!wrap||!box)return;
  wrap.style.display="block";box.textContent="Carregando contas e operadores...";
  try{
-  const {data:profiles,error}=await supabaseClient.from("perfis").select("id,nome,email,perfil,ativo,operador_id").eq("ativo",true).eq("perfil","operador").order("nome");
+  const {data:profiles,error}=await supabaseClient.from("perfis").select("id,nome,email,perfil,perfis_acesso,ativo,operador_id").eq("ativo",true).order("nome");
   if(error)throw error;
   const ops=Array.isArray(state?.ops)?state.ops:[];
   if(!profiles?.length){box.textContent="Nenhuma conta de operador ativa para vincular.";return;}
@@ -472,7 +479,7 @@ async function renderOperatorAccountLinks(){
 }
 
 async function renderPendingApprovals(){
- if(!authProfile || authProfile.perfil!=="admin" || !authProfile.ativo) return;
+ if(!authProfile || !hasAccessRole("admin") || !authProfile.ativo) return;
  $("adminApproval").style.display="block";
  const box=$("pendingUsersList");box.textContent="Carregando...";
  const {data,error}=await supabaseClient.from("perfis")
@@ -489,7 +496,7 @@ async function renderPendingApprovals(){
  box.querySelectorAll(".approve-user").forEach(btn=>btn.onclick=async()=>{
   const row=btn.closest(".approval-row"),id=row.dataset.user,role=row.querySelector("select").value;
   btn.disabled=true;btn.textContent="Aprovando...";
-  const {error}=await supabaseClient.from("perfis").update({perfil:role,ativo:true}).eq("id",id);
+  const {error}=await supabaseClient.from("perfis").update({perfil:role,perfis_acesso:[role],ativo:true}).eq("id",id);
   if(error){alert("Não foi possível aprovar: "+error.message);btn.disabled=false;btn.textContent="Aprovar";return}
   await renderPendingApprovals();
  });
@@ -509,7 +516,7 @@ async function loadMyLeaveRequests(){
  box.innerHTML=data?.length?data.map(r=>`<div style="padding:9px 0;border-top:1px solid #dbe4eb"><b>${escapeHtml(({ferias:"Férias",afastamento:"Afastamento",indisponibilidade:"Indisponibilidade"})[r.tipo]||r.tipo)}</b> · ${fmt(r.data_inicio)} a ${fmt(r.data_fim)}<br><span class="small">Status: ${escapeHtml(r.status)}${r.motivo_rejeicao?" · "+escapeHtml(r.motivo_rejeicao):""}</span></div>`).join(""):"Nenhuma solicitação enviada.";
 }
 async function renderLeaveRequestsAdmin(){
- if(!authProfile||authProfile.perfil!=="admin"||!authProfile.ativo)return;
+ if(!authProfile||!hasAccessRole("admin")||!authProfile.ativo)return;
  const wrap=$("leaveRequestsAdmin"),box=$("leaveRequestsAdminList");
  if(!wrap||!box)return;
  wrap.style.display="block";
@@ -578,7 +585,7 @@ async function enterAuthenticatedApp(user,profile){
  if(!appBooted)return;
  showAuthGate(false);
  $("authForm").style.display="block";$("authPending").style.display="none";
- const defaultMode=profile.perfil==="admin"?"admin":profile.perfil==="supervisao"?"supervisor":"user";
+ const defaultMode=hasAccessRole("admin",profile)?"admin":hasAccessRole("supervisao",profile)?"supervisor":"user";
  // O usuário autenticado permanece na mesma sessão ao alternar entre ambientes.
  document.querySelectorAll(".tab[data-tab]").forEach(b=>b.style.display="");
  setWorkspaceMode(defaultMode);
@@ -656,7 +663,7 @@ function save(){
  localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
  render();
  if(!supabaseClient){setSyncStatus("Sem conexão com o banco · alterações salvas apenas neste celular", "#ffd27a");return}
- if(!authProfile || !authProfile.ativo || authProfile.perfil!=="admin"){
+ if(!authProfile || !authProfile.ativo || !hasAccessRole("admin")){
    setSyncStatus("Edição da escala geral reservada à administração nesta etapa", "#ffd27a");
    return;
  }
@@ -843,7 +850,30 @@ function validateShiftRules(shiftDate,ids,excludeId=null){
 function saveShiftModal(){let ids=[...$('modalOperators').querySelectorAll('input:checked')].map(x=>x.value);if(ids.length<3){alert("Selecione pelo menos três operadores para o plantão.");return}let holidayName=holidayFor(editingShiftDate);if(holidayName&&!confirm(`A data selecionada é feriado nacional (${holidayName}). O sistema não gera plantões automaticamente nesse dia. Deseja incluir este plantão manualmente mesmo assim?`))return;let ruleError=validateShiftRules(editingShiftDate,ids,editingShiftId);if(ruleError){alert(ruleError);return}let start=$('modalStart').value;if(!start){alert("Informe o horário de início.");return}let sh=editingShiftId?state.shifts.find(x=>x.id===editingShiftId):null;let conflicts=ids.filter(id=>isUnavailableForShift(id,editingShiftDate,start,state.config.hours));if(conflicts.length){alert("Não é possível incluir: "+conflicts.map(id=>state.ops.find(o=>o.id===id)?.name||id).join(", ")+" está em férias, missão, IFR ou descanso obrigatório nesse horário.");return}const monthKey=editingShiftDate.slice(0,7),newAssignments=ids.filter(id=>!sh||!sh.ops.includes(id));const overtimeBlocked=newAssignments.filter(id=>hasMonthlyOvertimeLimit(id,monthKey,state.shifts,Number(state.config.hours)||16));if(overtimeBlocked.length){alert("Plantão bloqueado: "+overtimeBlocked.map(id=>state.ops.find(o=>o.id===id)?.name||id).join(", ")+" ultrapassaria o limite de 40 horas extras neste mês.");return}if(sh){sh.ops=ids;sh.start=start}else{state.shifts.push({id:"sh"+Date.now(),date:editingShiftDate,ops:ids,start,saturday:date(editingShiftDate).getDay()===6,notes:""})}closeShiftModal();save();}
 function deleteCurrentShift(){if(!editingShiftId)return;if(!confirm("Remover o plantão deste dia?"))return;state.shifts=state.shifts.filter(x=>x.id!==editingShiftId);closeShiftModal();save();}
 function operatorPhones(o){let raw=Array.isArray(o.phones)?o.phones:(o.phone?[o.phone]:[]);return [...new Set(raw.map(x=>String(x).replace(/\D/g,"")).filter(Boolean))]}
-function renderOps(){$("operatorList").innerHTML=state.ops.map(o=>{let ps=operatorPhones(o);return `<div class="operator"><div><b>${escapeHtml(o.name)}</b><div class="small">Matrícula: ${escapeHtml(o.matricula||'Não cadastrada')} · E-mail: ${escapeHtml(o.email||'Não cadastrado')}<br>CPF: ${escapeHtml(o.cpf||'Não cadastrado')}<br>Nascimento: ${o.birthDate?fmt(o.birthDate):'Não cadastrada'}<br>${ps.length?ps.map((p,i)=>`WhatsApp ${i+1}: ${p}`).join("<br>"):"WhatsApp não cadastrado"}</div></div><div class="actions"><button class="secondary" onclick="editOperator('${o.id}')">Editar</button><button class="danger" onclick="removeOperator('${o.id}')">Excluir</button></div></div>`}).join("");renderCallOperators()}
+async function renderOps(){
+ const box=$("operatorList");if(!box)return;
+ let linkedProfiles=[];
+ if(supabaseClient&&authProfile?.ativo&&hasAccessRole("admin")){
+  try{const {data,error}=await supabaseClient.from("perfis").select("id,nome,email,perfil,perfis_acesso,ativo,operador_id").eq("ativo",true);if(error)throw error;linkedProfiles=data||[];}
+  catch(e){console.warn("Não foi possível carregar os vínculos de acesso:",e);}
+ }
+ box.innerHTML=state.ops.map(o=>{
+  let ps=operatorPhones(o),profile=linkedProfiles.find(p=>p.operador_id===o.id),roles=accessRoles(profile||{});
+  const roleControl=profile?`<div class="operator-access"><div class="small"><b>Vínculos de acesso</b><br>${escapeHtml(profile.email||profile.nome||"Conta vinculada")}</div>${[["admin","Administrador"],["operador","Operador"],["supervisao","Supervisor"]].map(([v,l])=>`<label><input type="checkbox" class="operator-role-choice" value="${v}" ${roles.includes(v)?"checked":""}>${l}</label>`).join("")}<button type="button" class="good" style="margin-top:6px" onclick="saveOperatorAccessRoles('${escapeHtml(profile.id)}',this)">Salvar vínculos</button></div>`:`<div class="operator-access"><b>Vínculos de acesso</b><div class="small">Nenhuma conta ativa vinculada a este operador. Faça o vínculo da conta na seção acima.</div></div>`;
+  return `<div class="operator"><div style="flex:1;min-width:180px"><b>${escapeHtml(o.name)}</b><div class="small">Matrícula: ${escapeHtml(o.matricula||'Não cadastrada')} · E-mail: ${escapeHtml(o.email||'Não cadastrado')}<br>CPF: ${escapeHtml(o.cpf||'Não cadastrado')}<br>Nascimento: ${o.birthDate?fmt(o.birthDate):'Não cadastrada'}<br>${ps.length?ps.map((p,i)=>`WhatsApp ${i+1}: ${p}`).join("<br>"):"WhatsApp não cadastrado"}</div></div>${roleControl}<div class="actions"><button class="secondary" onclick="editOperator('${o.id}')">Editar</button><button class="danger" onclick="removeOperator('${o.id}')">Excluir</button></div></div>`;
+ }).join("");renderCallOperators();
+}
+async function saveOperatorAccessRoles(profileId,button){
+ const card=button.closest(".operator-access"),selected=[...card.querySelectorAll(".operator-role-choice:checked")].map(x=>x.value);
+ if(!selected.length){alert("Selecione pelo menos um vínculo de acesso.");return;}
+ if(!supabaseClient||!hasAccessRole("admin")){alert("Somente um administrador pode alterar vínculos.");return;}
+ button.disabled=true;button.textContent="Salvando...";
+ try{
+  const {error}=await supabaseClient.from("perfis").update({perfis_acesso:selected}).eq("id",profileId);if(error)throw error;
+  if(authUser?.id===profileId){authProfile=await loadMyProfile(authUser);updateWorkspaceControls();}
+  alert("Vínculos de acesso atualizados. As permissões no banco dependem da migração SQL correspondente.");await renderOps();
+ }catch(e){alert("Não foi possível salvar os vínculos. Confirme se a migração SQL foi executada. Detalhe: "+e.message);button.disabled=false;button.textContent="Salvar vínculos";}
+}
 function renderCallOperators(){let box=$("callOperators");if(!box)return;box.innerHTML=state.ops.map(o=>`<label style="display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #294158"><input type="checkbox" value="${o.id}" style="min-height:auto;width:18px"> <span>${escapeHtml(o.name)}</span></label>`).join('')||'<p class="small">Cadastre operadores para convocar.</p>'}
 function editOperator(id){let o=state.ops.find(x=>x.id===id);if(!o)return;$('editOperatorId').value=o.id;$('editOperatorName').value=o.name||'';$('editOperatorMatricula').value=o.matricula||'';$('editOperatorEmail').value=o.email||'';$('editOperatorCpf').value=o.cpf||'';$('editOperatorPhone').value=operatorPhones(o).join(', ');$('editOperatorBirthDate').value=o.birthDate||'';$('operatorEditModal').classList.add('open')}
 function closeOperatorEdit(){$('operatorEditModal')?.classList.remove('open')}
@@ -1197,7 +1227,7 @@ async function startSharedApp(){
    }
    syncStep="renderização inicial do aplicativo";
    init();
-   if(authProfile?.perfil==="admin") await renderOperatorAccountLinks();
+   if(hasAccessRole("admin")) await renderOperatorAccountLinks();
    syncStep="assinatura Realtime";
    realtimeChannel=supabaseClient.channel("escala-prf-compartilhada-v2")
     .on("postgres_changes",{event:"*",schema:"public",table:"app_state",filter:"id=eq.principal"},payload=>{
