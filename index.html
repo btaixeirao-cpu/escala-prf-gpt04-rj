@@ -87,6 +87,19 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 
 .schedule-title-actions{gap:8px}.schedule-title-actions h2{margin:0}.generate-icon{width:42px;height:42px;min-width:42px;padding:0;border-radius:12px;background:linear-gradient(135deg,#ffe36a,#e1ae16);border:1px solid #ffeb91;color:#15202a;font-size:23px;font-weight:900;box-shadow:0 5px 14px #dba91435}.generate-month-quick{min-height:38px;padding:8px 11px;font-size:12px;font-weight:800}.schedule-heading{align-items:center}
 @media(max-width:650px){.schedule-heading{align-items:flex-start}.schedule-title-actions{flex-wrap:wrap}.schedule-title-actions h2{width:100%}.generate-icon{width:38px;height:38px;min-width:38px}.generate-month-quick{min-height:36px}}
+
+/* Área pessoal autenticada do operador */
+#operatorHome{display:none;max-width:980px;margin:18px auto;padding:0 14px 30px}
+#operatorHome .op-card{background:linear-gradient(145deg,#12283c,#0c1d2d);border:1px solid #29445d;border-radius:16px;padding:16px;margin:12px 0;color:#edf4fa}
+#operatorHome h2,#operatorHome h3{color:#f5f8fb;margin-top:0}
+#operatorHome .op-muted{color:#a9bacb;font-size:13px}
+#operatorHome .op-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+#operatorHome .op-stat{background:#ffffff10;border:1px solid #ffffff20;border-radius:12px;padding:13px}
+#operatorHome .op-stat strong{display:block;color:#f5cf35;font-size:25px}
+#operatorHome .op-event{padding:10px 0;border-bottom:1px solid #294158}
+#operatorHome .op-event:last-child{border:0}
+#operatorHome .op-status{padding:10px;border-radius:9px;background:#123e31;color:#b9f2d7}
+
 </style>
 <style id="auth-gate-styles">
 #authGate{position:fixed;inset:0;z-index:200000;background:linear-gradient(145deg,#071522,#102b40 60%,#071522);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
@@ -104,6 +117,11 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 #authPending{display:none;margin-top:14px;padding:12px;border-radius:10px;background:#fff4d6;color:#694b00;font-size:13px}
 #authUserBar{display:none;align-items:center;justify-content:flex-end;gap:10px;padding:8px 14px;background:#0d2233;color:#e7f0f7;font-size:12px}
 #authUserBar button{border:1px solid #56718a;background:#18364e;color:white;border-radius:8px;padding:6px 10px}
+#roleModeBar{display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#132d43;color:#edf5fb;border-top:1px solid #294b65}
+#roleModeBar .role-mode-actions{display:flex;gap:7px;flex-wrap:wrap}
+#roleModeBar button{border:1px solid #56718a;background:#1b3b55;color:#edf5fb;border-radius:9px;padding:8px 11px;font-weight:750}
+#roleModeBar button.active{background:#f2c629;color:#101a24;border-color:#ffe47a}
+#roleModeBar .role-mode-caption{font-size:12px;color:#bfd0df}
 #adminApproval{display:none;margin:12px 0;padding:14px;border:1px solid #b9cbd9;border-radius:12px;background:#f8fbfd;color:#17324a}
 #adminApproval h3{margin:0 0 10px}
 .approval-row{display:grid;grid-template-columns:1fr 115px auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #dbe4eb;font-size:13px}
@@ -138,6 +156,14 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
  </div>
 </div>
 <div id="authUserBar"><span id="authUserLabel"></span><button id="authSignout" type="button">Sair</button></div>
+<div id="roleModeBar" aria-label="Alternar ambiente">
+ <div><strong id="roleModeIdentity">Conta autenticada</strong><div class="role-mode-caption" id="roleModeCaption">Escolha o ambiente de trabalho.</div></div>
+ <div class="role-mode-actions">
+  <button type="button" data-workspace-mode="user">Usuário</button>
+  <button type="button" data-workspace-mode="admin">Administrador</button>
+  <button type="button" data-workspace-mode="supervisor">Supervisor</button>
+ </div>
+</div>
 <div id="adminApproval">
  <h3>Cadastros aguardando aprovação</h3>
  <div id="pendingUsersList" class="small">Carregando...</div>
@@ -150,6 +176,22 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 <div id="leaveRequestsAdmin" style="display:none;margin:12px 0;padding:14px;border:1px solid #b9cbd9;border-radius:12px;background:#f8fbfd;color:#17324a">
  <h3>Solicitações de férias e afastamentos</h3><p class="small">Analise os períodos informados pelos operadores. Somente solicitações aprovadas entram na disponibilidade do motor de escala.</p><div id="leaveRequestsAdminList">Carregando...</div>
 </div>
+
+
+<section id="operatorHome" aria-label="Painel individual do operador">
+ <div class="op-card">
+  <div class="row between"><div><h2 id="operatorWelcome">Minha área</h2><p class="op-muted">Painel individual · GPT 04 RJ</p></div><button type="button" class="secondary" id="operatorSignout">Sair da conta</button></div>
+  <div class="op-grid" style="margin-top:12px"><div class="op-stat"><strong id="operatorNextShift">—</strong><span>Próximo plantão</span></div><div class="op-stat"><strong id="operatorMonthShifts">0</strong><span>Plantões neste mês</span></div><div class="op-stat"><strong id="operatorVacationDays">0</strong><span>Dias de férias cadastrados</span></div></div>
+ </div>
+ <div class="op-card"><h3>Minha escala</h3><div id="operatorShiftList" class="op-muted">Carregando...</div></div>
+ <div class="op-card"><h3>Minhas férias na escala</h3><div id="operatorVacationList" class="op-muted">Carregando...</div></div>
+ <div class="op-card"><h3>Solicitar férias ou afastamento</h3><p class="op-muted">A solicitação será encaminhada à administração. O período só será considerado na escala após aprovação.</p>
+  <div class="op-grid"><div><label for="operatorLeaveType">Tipo</label><select id="operatorLeaveType"><option value="ferias">Férias</option><option value="afastamento">Afastamento</option><option value="indisponibilidade">Indisponibilidade</option></select></div><div><label for="operatorLeaveStart">Data inicial</label><input type="date" id="operatorLeaveStart"></div><div><label for="operatorLeaveEnd">Data final</label><input type="date" id="operatorLeaveEnd"></div></div>
+  <label for="operatorLeaveNotes">Observações (opcional)</label><textarea id="operatorLeaveNotes" rows="2" maxlength="1000"></textarea><button type="button" class="good" id="operatorLeaveSubmit" style="margin-top:10px">Enviar solicitação</button><div id="operatorLeaveStatus" class="op-muted" style="margin-top:10px"></div>
+ </div>
+ <div class="op-card"><h3>Minhas solicitações</h3><div id="operatorRequests" class="op-muted">Carregando...</div></div>
+ <p class="op-muted">Esta área exibe os dados vinculados à sua conta. Em caso de divergência na escala ou nas férias, contate a administração.</p>
+</section>
 
 <header><div class="brand"><img class="shield" src="https://upload.wikimedia.org/wikipedia/commons/1/1b/PRF_new.png" alt="Brasão da Polícia Rodoviária Federal"><div><h1>ESCALA PRF · GPT 04 RJ</h1><p>Planejamento anual, plantões e carga horária mensal</p><p id="syncStatus" style="font-size:12px;color:#d7e8f5;margin-top:5px">Conectando ao banco compartilhado…</p></div></div></header>
 <main>
@@ -279,7 +321,8 @@ function showAuthMode(mode){
 async function signOutFromApp(){
  if(supabaseClient) await supabaseClient.auth.signOut();
  authUser=null;authProfile=null;
- $("authUserBar").style.display="none";$("adminApproval").style.display="none";
+ $("operatorHome").style.display="none";document.querySelector("main").style.display="";document.querySelector("header").style.display="";
+ $("authUserBar").style.display="none";$("roleModeBar").style.display="none";$("adminApproval").style.display="none";
  $("authPending").style.display="none";$("authForm").style.display="block";
  showAuthGate(true);showAuthMode("login");
 }
@@ -289,24 +332,105 @@ async function loadMyProfile(user){
  if(error) throw error;
  return data;
 }
-function blockLegacyForRole(profile){
- // A interface operacional compartilhada continua restrita ao administrador nesta etapa.
- // Operadores recebem uma área isolada para solicitar e acompanhar férias/afastamentos.
- $("authForm").style.display="none";
- $("authPending").style.display="block";
- const canRequest=profile.perfil==="operador";
- $("authPending").innerHTML = `<strong>Olá, ${escapeHtml(profile.nome||"operador")}.</strong><br>Seu acesso operacional completo será liberado após a conclusão das permissões individuais.
- ${canRequest?`<section style="margin-top:14px;text-align:left"><h3>Minhas férias e afastamentos</h3><p class="small">Registre um período para análise da administração. O período só bloqueará o motor de escala depois de aprovado.</p>
- <label for="leaveType">Tipo de solicitação</label><select id="leaveType"><option value="ferias">Férias</option><option value="afastamento">Afastamento</option><option value="indisponibilidade">Indisponibilidade pessoal</option></select>
- <label for="leaveStart">Data inicial</label><input id="leaveStart" type="date" required>
- <label for="leaveEnd">Data final</label><input id="leaveEnd" type="date" required>
- <label for="leaveNotes">Observações (opcional)</label><textarea id="leaveNotes" rows="2" maxlength="1000" placeholder="Informações para a administração"></textarea>
- <button id="leaveSubmit" type="button" style="margin-top:10px">Enviar solicitação</button><h3 style="margin-top:18px">Minhas solicitações</h3><div id="myLeaveRequests">Carregando...</div></section>`:"<p class=small>O perfil de Supervisão será habilitado na próxima etapa de permissões.</p>"}
- <div class="auth-actions"><button class="auth-secondary" id="roleSignout" type="button">Sair</button></div>`;
- $("roleSignout").onclick=signOutFromApp;
- if(canRequest){$("leaveSubmit").onclick=submitLeaveRequest;loadMyLeaveRequests();}
- showAuthGate(true);
+let activeWorkspaceMode = "user";
+function allowedWorkspaceModes(profile=authProfile){
+ if(!profile||!profile.ativo)return [];
+ if(profile.perfil==="admin")return ["user","admin","supervisor"];
+ if(profile.perfil==="supervisao")return ["user","supervisor"];
+ if(profile.perfil==="operador")return ["user"];
+ return [];
 }
+function workspaceLabel(mode){return ({user:"Usuário",admin:"Administrador",supervisor:"Supervisor"})[mode]||"Usuário";}
+function updateWorkspaceControls(){
+ const bar=$("roleModeBar");if(!bar||!authProfile||!authProfile.ativo)return;
+ const allowed=allowedWorkspaceModes();
+ bar.style.display="flex";
+ $("roleModeIdentity").textContent=`${authProfile.nome||authUser?.email||"Usuário"} · ${authUser?.email||""}`;
+ $("roleModeCaption").textContent=`Ambiente atual: ${workspaceLabel(activeWorkspaceMode)}`;
+ bar.querySelectorAll("[data-workspace-mode]").forEach(btn=>{
+  const mode=btn.dataset.workspaceMode;
+  btn.style.display=allowed.includes(mode)?"inline-flex":"none";
+  btn.classList.toggle("active",mode===activeWorkspaceMode);
+  btn.disabled=!allowed.includes(mode);
+ });
+}
+function blockLegacyForRole(profile){
+ // Perfis válidos não devem voltar à tela de login por falta de vínculo.
+ const root=$("operatorHome");if(root){root.style.display="block";root.innerHTML=`<div class="op-card"><h2>Olá, ${escapeHtml(profile?.nome||"usuário")}.</h2><p class="op-muted">Sua conta está ativa, mas ainda não foi vinculada a um operador da escala. Peça à administração para concluir o vínculo. Você não precisa fazer login novamente.</p><button type="button" class="secondary" id="roleSafeSignout">Sair da conta</button></div>`;$('roleSafeSignout').onclick=signOutFromApp;}
+ document.querySelector("main").style.display="none";document.querySelector("header").style.display="none";showAuthGate(false);$("authUserBar").style.display="none";updateWorkspaceControls();
+}
+function renderOperatorHome(){
+ const opId=authProfile?.operador_id;
+ const op=state.ops?.find(x=>x.id===opId);
+ if(!op){blockLegacyForRole(authProfile||{});return;}
+ const root=$("operatorHome");if(!root)return;
+ document.querySelector("main").style.display="none";
+ document.querySelector("header").style.display="none";
+ $("authUserBar").style.display="none";
+ $("adminApproval").style.display="none";$("operatorAccountLinks").style.display="none";$("leaveRequestsAdmin").style.display="none";
+ root.style.display="block";
+ $("operatorWelcome").textContent=`Olá, ${op.name}`;
+ const today=iso(new Date()),month=today.slice(0,7);
+ const shifts=(state.shifts||[]).filter(x=>(x.ops||[]).includes(opId)).sort((a,b)=>a.date.localeCompare(b.date));
+ const future=shifts.filter(x=>x.date>=today);
+ const vacations=(state.vacations||[]).filter(v=>v.op===opId).sort((a,b)=>a.start.localeCompare(b.start));
+ const next=future[0];$("operatorNextShift").textContent=next?fmt(next.date):"Não definido";
+ $("operatorMonthShifts").textContent=shifts.filter(x=>x.date.startsWith(month)).length;
+ const vacDays=vacations.reduce((n,v)=>n+Math.max(0,Math.round((date(v.end)-date(v.start))/86400000)+1),0);$("operatorVacationDays").textContent=vacDays;
+ $("operatorShiftList").innerHTML=future.length?future.slice(0,12).map(x=>`<div class="op-event"><b>${fmt(x.date)} · ${escapeHtml(dayName(x.date))}</b><div class="op-muted">${escapeHtml(x.start||state.config.start||"—")} · ${escapeHtml((x.ops||[]).map(id=>state.ops.find(o=>o.id===id)?.name||"Operador").join(", "))}</div></div>`).join(""):'Nenhum próximo plantão cadastrado.';
+ $("operatorVacationList").innerHTML=vacations.length?vacations.map(v=>`<div class="op-event"><b>${fmt(v.start)} a ${fmt(v.end)}</b><div class="op-muted">Férias registradas na escala</div></div>`).join(""):'Nenhum período de férias aprovado cadastrado.';
+ $("operatorSignout").onclick=signOutFromApp;
+ $("operatorLeaveSubmit").onclick=submitOperatorLeaveRequest;
+ loadOperatorLeaveRequests();
+}
+function setWorkspaceMode(mode){
+ const allowed=allowedWorkspaceModes();
+ if(!allowed.includes(mode)){alert("Este ambiente não está autorizado para o seu perfil.");return;}
+ activeWorkspaceMode=mode;showAuthGate(false);updateWorkspaceControls();
+ const root=$("operatorHome"),main=document.querySelector("main"),header=document.querySelector("header");
+ if(mode==="user"){
+  $("authUserBar").style.display="none";
+  if(root)root.style.display="block";
+  if(main)main.style.display="none";if(header)header.style.display="none";
+  renderOperatorHome();return;
+ }
+ if(root)root.style.display="none";
+ if(main)main.style.display="";if(header)header.style.display="";
+ $("authUserBar").style.display="flex";
+ $("authUserLabel").textContent=`${authProfile?.nome||authUser?.email||"Usuário"} · ${workspaceLabel(mode)}`;
+ const tabs=[...document.querySelectorAll(".tab[data-tab]")];
+ if(mode==="supervisor"){
+  tabs.forEach(b=>b.style.display=b.dataset.tab==="supervisao"?"flex":"none");
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="supervisao"));
+  const sup=tabs.find(b=>b.dataset.tab==="supervisao");tabs.forEach(b=>b.classList.toggle("active",b===sup));
+ }else{
+  tabs.forEach(b=>b.style.display="");
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  const first=$("gestao");if(first)first.classList.add("active");
+  tabs.forEach(b=>b.classList.toggle("active",b.dataset.tab==="gestao"));
+ }
+ $("adminApproval").style.display=mode==="admin"?"block":"none";
+ $("operatorAccountLinks").style.display=mode==="admin"?"block":"none";
+ $("leaveRequestsAdmin").style.display=mode==="admin"?"block":"none";
+ if(mode==="admin"){
+  renderPendingApprovals();renderLeaveRequestsAdmin();renderOperatorAccountLinks();
+ }
+}
+async function submitOperatorLeaveRequest(){
+ const type=$("operatorLeaveType").value,start=$("operatorLeaveStart").value,end=$("operatorLeaveEnd").value,notes=$("operatorLeaveNotes").value.trim();
+ if(!start||!end||end<start){alert("Informe um período válido.");return;}
+ const btn=$("operatorLeaveSubmit");btn.disabled=true;btn.textContent="Enviando...";
+ try{const {error}=await supabaseClient.from("solicitacoes_ausencia").insert({user_id:authUser.id,tipo:type,data_inicio:start,data_fim:end,observacoes:notes||null,status:"pendente"});if(error)throw error;$("operatorLeaveNotes").value="";$("operatorLeaveStatus").textContent="Solicitação enviada para análise da administração.";await loadOperatorLeaveRequests();}
+ catch(e){$("operatorLeaveStatus").textContent="Não foi possível enviar: "+e.message;}
+ finally{btn.disabled=false;btn.textContent="Enviar solicitação";}
+}
+async function loadOperatorLeaveRequests(){
+ const box=$("operatorRequests");if(!box||!authUser)return;box.textContent="Carregando...";
+ try{const {data,error}=await supabaseClient.from("solicitacoes_ausencia").select("id,tipo,data_inicio,data_fim,status,motivo_rejeicao").eq("user_id",authUser.id).order("data_inicio",{ascending:false});if(error)throw error;
+ box.innerHTML=data?.length?data.map(r=>`<div class="op-event"><b>${escapeHtml(({ferias:"Férias",afastamento:"Afastamento",indisponibilidade:"Indisponibilidade"})[r.tipo]||r.tipo)} · ${fmt(r.data_inicio)} a ${fmt(r.data_fim)}</b><div class="op-muted">Situação: ${escapeHtml(r.status||"pendente")}${r.motivo_rejeicao?" · Motivo: "+escapeHtml(r.motivo_rejeicao):""}</div></div>`).join(""):'Nenhuma solicitação registrada.';
+ }catch(e){box.textContent="Não foi possível carregar suas solicitações: "+e.message;}
+}
+
 
 async function renderOperatorAccountLinks(){
  if(!authProfile||authProfile.perfil!=="admin"||!authProfile.ativo||!supabaseClient)return;
@@ -434,13 +558,17 @@ async function enterAuthenticatedApp(user,profile){
   $("authPending").innerHTML='<strong>Cadastro recebido e aguardando aprovação.</strong><br>Um administrador precisa ativar sua conta e definir seu perfil.<div class="auth-actions"><button class="auth-secondary" id="pendingSignout2" type="button">Sair</button></div>';
   $("pendingSignout2").onclick=signOutFromApp;showAuthGate(true);return;
  }
- if(profile.perfil!=="admin"){blockLegacyForRole(profile);return;}
- showAuthGate(false);
- $("authUserLabel").textContent=`${profile.nome||user.email} · Administrador`;
- $("authUserBar").style.display="flex";
- await renderPendingApprovals();
- await renderLeaveRequestsAdmin();
+ if(!["admin","operador","supervisao"].includes(profile.perfil)){
+  blockLegacyForRole(profile);return;
+ }
  if(!appBooted){appBooted=true;await startSharedApp();}
+ if(!appBooted)return;
+ showAuthGate(false);
+ $("authForm").style.display="block";$("authPending").style.display="none";
+ const defaultMode=profile.perfil==="admin"?"admin":profile.perfil==="supervisao"?"supervisor":"user";
+ // O usuário autenticado permanece na mesma sessão ao alternar entre ambientes.
+ document.querySelectorAll(".tab[data-tab]").forEach(b=>b.style.display="");
+ setWorkspaceMode(defaultMode);
 }
 async function handleAuthSubmit(){
  const email=$("authEmail").value.trim(),password=$("authPassword").value;
@@ -466,6 +594,13 @@ async function handleAuthSubmit(){
  finally{$("authSubmit").disabled=false}
 }
 async function startAuth(){
+ // Navegação interna não deve encerrar a sessão nem redirecionar para a tela de férias/login.
+ window.addEventListener("pageshow",async()=>{
+  if(authUser&&authProfile?.ativo&&$("authGate")?.style.display==="flex"){
+   showAuthGate(false);setWorkspaceMode(activeWorkspaceMode||"user");
+  }
+ });
+ document.querySelectorAll("[data-workspace-mode]").forEach(btn=>{btn.onclick=()=>setWorkspaceMode(btn.dataset.workspaceMode)});
  if(!supabaseClient){authMessage("Não foi possível carregar a biblioteca do Supabase. Verifique a internet e abra este arquivo no Chrome.","error");showAuthGate(true);return}
  $("authSubmit").onclick=handleAuthSubmit;
  $("showSignup").onclick=()=>showAuthMode(authMode==="signup"?"login":"signup");
@@ -482,7 +617,7 @@ async function startAuth(){
   catch(err){authMessage("Falha ao carregar perfil: "+err.message,"error")}
  }
  supabaseClient.auth.onAuthStateChange(async(event,session)=>{
-  if(event==="SIGNED_OUT"){authUser=null;authProfile=null;showAuthGate(true)}
+  if(event==="SIGNED_OUT"){authUser=null;authProfile=null;activeWorkspaceMode="user";$("roleModeBar").style.display="none";$("authUserBar").style.display="none";$("operatorHome").style.display="none";document.querySelector("main").style.display="";document.querySelector("header").style.display="";showAuthGate(true);showAuthMode("login")}
   if(event==="PASSWORD_RECOVERY"){showAuthGate(true);authMessage("Defina uma nova senha na próxima etapa de recuperação.","ok")}
  });
 }
@@ -492,7 +627,7 @@ let syncQueue = Promise.resolve();
 let lastRemoteUpdatedAt = "";
 let syncPollTimer = null;
 const $=id=>document.getElementById(id);
-const defaultOps=["Bruno Taixeirao","Átila Gomes","Victor Lima","Evaldo Netto","Marcos Valner"].map((name,i)=>({id:"op"+(i+1),name,phone:""}));
+const defaultOps=["Bruno Taixeirão","Átila Gomes","Victor Lima","Evaldo Netto","Marcos Valner"].map((name,i)=>({id:"op"+(i+1),name,phone:""}));
 const holidays=(()=>{const out={};for(let y=2020;y<=2045;y++){[[1,1,"Confraternização Universal"],[4,21,"Tiradentes"],[5,1,"Dia do Trabalho"],[9,7,"Independência do Brasil"],[10,12,"Nossa Senhora Aparecida"],[11,2,"Finados"],[11,15,"Proclamação da República"],[11,20,"Dia Nacional de Zumbi e da Consciência Negra"],[12,25,"Natal"]].forEach(([m,d,n])=>{out[`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`]=n});const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1,easter=new Date(y,month-1,day-2);out[`${y}-${String(easter.getMonth()+1).padStart(2,"0")}-${String(easter.getDate()).padStart(2,"0")}`]="Paixão de Cristo"}return out})();
 const startupDate=new Date();
 let state=load(), viewYear=startupDate.getFullYear(),viewMonth=startupDate.getMonth();
@@ -1016,6 +1151,7 @@ function applyRemoteRow(row){
  localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
  if(stamp) lastRemoteUpdatedAt=stamp;
  render();
+ if(activeWorkspaceMode==="user"&&authProfile)renderOperatorHome();
  setSyncStatus("Atualizado automaticamente · escala sincronizada", "#a9f0c8");
  return true;
 }
