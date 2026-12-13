@@ -357,9 +357,15 @@ async function signOutFromApp(){
  showAuthGate(true);showAuthMode("login");
 }
 async function loadMyProfile(user){
- const {data,error}=await supabaseClient.from("perfis")
-  .select("id,nome,perfil,perfis_acesso,ativo,email,operador_id").eq("id",user.id).maybeSingle();
+ const sel=()=>supabaseClient.from("perfis").select("id,nome,perfil,perfis_acesso,ativo,email,operador_id").eq("id",user.id).maybeSingle();
+ let {data,error}=await sel();
  if(error) throw error;
+ if(!data){
+  // Conta criada sem perfil (o gatilho do banco falhou ou não existe): pede ao banco para criar agora.
+  const r=await supabaseClient.rpc("prf_ensure_profile");
+  if(r.error)console.warn("prf_ensure_profile:",r.error.message);
+  else{const again=await sel();if(!again.error)data=again.data}
+ }
  return data;
 }
 let activeWorkspaceMode = "user";
@@ -554,19 +560,27 @@ async function renderPendingApprovals(){
  if(!authProfile||!authProfile.ativo||!hasAccessRole("admin")){wrap.style.display="none";return;}
  wrap.style.display="block";box.textContent="Verificando solicitações...";
  const {data,error}=await supabaseClient.from("perfis")
-  .select("id,nome,email,criado_em").eq("ativo",false).order("criado_em",{ascending:true});
+  .select("id,nome,email,criado_em,operador_id").eq("ativo",false).order("criado_em",{ascending:true});
  if(error){box.textContent="Não foi possível consultar novas solicitações: "+error.message;return;}
  if(!data?.length){wrap.style.display="none";box.innerHTML="";return;}
+ const {data:linkedRows}=await supabaseClient.from("perfis").select("operador_id").not("operador_id","is",null);
+ const linkedSet=new Set((linkedRows||[]).map(r=>String(r.operador_id)));
  box.innerHTML=`<div class="notice" style="margin:0"><b>Há ${data.length} nova(s) solicitação(ões) de acesso aguardando análise.</b><button type="button" class="secondary" id="togglePendingRequests" style="margin-left:8px">Ver solicitações</button><div id="pendingRequestDetails" style="display:none;margin-top:10px"></div></div>`;
  $("togglePendingRequests").onclick=()=>{
   const details=$("pendingRequestDetails"),opening=details.style.display==="none";details.style.display=opening?"block":"none";
   $("togglePendingRequests").textContent=opening?"Ocultar":"Ver solicitações";
-  if(opening)details.innerHTML=data.map(p=>`<div class="approval-row" data-user="${escapeHtml(p.id)}" style="grid-template-columns:1fr auto"><div><strong>${escapeHtml(p.nome||"Sem nome")}</strong><br><span>${escapeHtml(p.email||"")}</span></div><button type="button" class="good approve-user">Aprovar cadastro</button></div>`).join("");
+  if(opening)details.innerHTML=data.map(p=>{
+   const sug=suggestOperatorFor(p);
+   const opts='<option value="">Sem vínculo (vincular depois)</option>'+state.ops.map(o=>{const used=linkedSet.has(String(o.id))&&String(o.id)!==String(p.operador_id||"");return `<option value="${escapeHtml(o.id)}" ${o.id===sug?"selected":""} ${used?"disabled":""}>${escapeHtml(o.name)}${used?" (já vinculado)":""}</option>`}).join("");
+   const hint=sug?`<span class="small">Operador sugerido pelo e-mail: <b>${escapeHtml(nameOf(sug))}</b></span>`:'<span class="small" style="color:#b45309">Nenhum operador cadastrado com este e-mail. Escolha o operador abaixo.</span>';
+   return `<div class="approval-row" data-user="${escapeHtml(p.id)}" style="grid-template-columns:1fr auto"><div><strong>${escapeHtml(p.nome||"Sem nome")}</strong><br><span>${escapeHtml(p.email||"")}</span><br>${hint}<br><label>Vincular ao operador da escala</label><select class="approve-op">${opts}</select></div><button type="button" class="good approve-user">Aprovar cadastro</button></div>`;}).join("");
   details.querySelectorAll(".approve-user").forEach(btn=>btn.onclick=async()=>{
-   const row=btn.closest("[data-user]");btn.disabled=true;btn.textContent="Aprovando...";
-   const {error}=await supabaseClient.rpc("admin_set_profile_access",{p_profile_id:row.dataset.user,p_operator_id:null,p_roles:["operador"],p_active:true});
+   const row=btn.closest("[data-user]"),opId=row.querySelector(".approve-op")?.value||null;
+   if(!opId&&!confirm("Aprovar sem vincular a um operador? A pessoa entrará, mas não verá plantões até o vínculo ser feito."))return;
+   btn.disabled=true;btn.textContent="Aprovando...";
+   const {error}=await supabaseClient.rpc("admin_set_profile_access",{p_profile_id:row.dataset.user,p_operator_id:opId,p_roles:["operador"],p_active:true});
    if(error){alert("Não foi possível aprovar: "+error.message);btn.disabled=false;btn.textContent="Aprovar cadastro";return;}
-   audit("acesso","Cadastro de usuário aprovado",{conta:row.querySelector("strong")?.textContent||row.dataset.user});
+   audit("acesso","Cadastro de usuário aprovado",{conta:row.querySelector("strong")?.textContent||row.dataset.user,operador:opId||"sem vínculo"});
    await renderPendingApprovals();await renderOps();
   });
  };
@@ -1669,6 +1683,13 @@ function renderExtras(){
  if(!swapsLoadedOnce&&authUser&&authProfile?.ativo){swapsLoadedOnce=true;loadMySwaps();if(hasAccessRole('admin'))renderSwapsAdmin()}
 }
 
+// Sugere o operador cujo e-mail cadastrado é igual ao e-mail da conta.
+function suggestOperatorFor(p){
+ if(p.operador_id&&state.ops.some(o=>o.id===p.operador_id))return p.operador_id;
+ const em=String(p.email||"").trim().toLowerCase();
+ if(!em)return "";
+ return state.ops.find(o=>String(o.email||"").trim().toLowerCase()===em)?.id||"";
+}
 // ---------- Registro direto (administração) e lembretes do operador ----------
 // Administrador registra missão/férias/IFR de qualquer operador direto na escala.
 // Operador comum não chega aqui: ele envia pedido (solicitacoes_criar) para aprovação.
