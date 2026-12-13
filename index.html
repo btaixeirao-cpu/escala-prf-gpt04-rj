@@ -212,6 +212,7 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 <section id="gestao" class="panel">
 <div class="card schedule-primary"><div class="row between schedule-heading"><div class="row schedule-title-actions"><h2>📅 Escala do grupo</h2><button id="generate" class="generate-icon" type="button" title="Gerar escala anual" aria-label="Gerar escala anual">⚙</button><button id="generateMonth" class="generate-month-quick secondary" type="button" title="Gerar escala mensal">▦ Gerar mensal</button></div><div class="row"><button class="secondary" id="prevMonth">‹</button><select id="monthSelect" style="width:auto"></select><select id="yearSelect" style="width:auto"></select><button class="secondary" id="nextMonth">›</button></div></div><div class="row between" style="margin:10px 0 12px;gap:8px"><div class="row small"><span class="pill gold">Final de semana</span><span class="pill red">Feriado nacional</span><span class="pill">Plantão agendado</span></div><div class="actions"><button type="button" class="secondary" id="downloadSchedule">⬇ Baixar escala</button><button type="button" class="good" id="uploadSchedule">⬆ Enviar escala</button><input id="scheduleFile" type="file" accept=".csv,text/csv,.txt,text/plain" hidden></div></div><p class="small" style="margin:-4px 0 10px">Baixe a escala para compartilhar ou importe uma tabela externa no padrão: Data · Operadores · Inicio.</p><div class="calendar" id="calendar"></div><details class="schedule-note"><summary>Como usar a escala</summary><p class="small">Toque em qualquer dia para adicionar, editar ou remover um plantão. O gerador automático usa apenas segunda a sexta; fins de semana podem ser cadastrados manualmente. Os feriados nacionais cadastrados aparecem em vermelho.</p></details></div>
 <details class="more-personal"><summary>⚠ Dias em risco · antecipe faltas de equipe <span id="riskBadge" class="pill red" style="display:none"></span></summary><div class="details-content"><div class="card"><h2>Dias em risco</h2><p class="small">Mostra os dias úteis em que faltam operadores. Com menos de 3 disponíveis, o dia é ignorado pela escala. Também lista plantões já marcados com alguém indisponível (férias, missão, IFR ou indisponibilidade).</p><div class="grid"><div><label for="riskMonth">Mês</label><select id="riskMonth"></select></div><div><label for="riskYear">Ano</label><select id="riskYear"></select></div></div><div id="riskPanel" style="margin-top:12px"></div></div></div></details>
+<details class="more-personal" id="equilibrioDetails"><summary>⚖ Equilíbrio da carga · quem está acima ou abaixo</summary><div class="details-content"><div class="card"><h2>Equilíbrio da carga</h2><p class="small">Compara cada operador com a média do grupo em plantões, sábados, feriados e horas.</p><div class="grid"><div><label for="eqYear">Ano</label><select id="eqYear"></select></div><div><label for="eqPeriod">Período</label><select id="eqPeriod"><option value="year">Ano inteiro</option><option value="past">Já realizado (até hoje)</option><option value="future">Previsto (de hoje em diante)</option></select></div></div><div id="eqPanel" style="margin-top:12px"></div></div></div></details>
 <details class="more-personal"><summary>Agenda do grupo · calendário da equipe</summary><div class="details-content"><div class="card"><h2>Calendário da equipe</h2><p class="small">Consulte a escala e os compromissos de todos os operadores.</p><div class="grid"><div><label>Operador</label><select id="adminOperatorFilter"><option value="all">Todos os operadores</option></select></div><div><label>Mês</label><select id="adminMonth"></select></div><div><label>Ano</label><select id="adminYear"></select></div></div><div class="calendar" id="adminCalendar" style="margin-top:12px"></div><div id="adminAgenda" style="margin-top:12px"></div></div></div></details>
 <details class="more-personal"><summary>Gestão geral · geração e backup da escala</summary><div class="details-content"><div class="card admin-tools"><div class="row between"><div><h2>Gestão Geral</h2><p class="small">Área de administração: visão consolidada e geração da escala.</p></div><span class="pill gold">ADMINISTRAÇÃO</span></div><p class="small" style="margin:8px 0 0">Planeja o ano inteiro. Meses anteriores são preservados; o mês vigente exige sua aprovação e meses futuros podem ser atualizados automaticamente.</p><div class="grid" style="margin-top:12px"><div><label for="monthlyGenerateMonth">Mês para geração mensal</label><select id="monthlyGenerateMonth"></select></div><div><label for="monthlyGenerateYear">Ano</label><select id="monthlyGenerateYear"></select></div></div><p class="small" style="margin:7px 0 0">Recalcula somente o mês escolhido. No mês vigente, pede aprovação antes de aplicar.</p><div class="actions" style="margin-top:12px"><button class="secondary" id="export">Exportar backup</button></div></div></div></details>
 <details class="more-personal" id="swapsAdminDetails"><summary>🔁 Trocas de plantão · aprovação <span id="swapsAdminCount" class="small"></span></summary><div class="details-content"><div class="card"><div class="row between"><h2>Trocas de plantão</h2><button type="button" class="secondary" id="swapsAdminRefresh">Atualizar</button></div><p class="small">Pedidos já aceitos pelo colega aguardam sua decisão. Ao aprovar, o sistema confere as regras e troca os operadores na escala; os plantões trocados ficam travados contra recálculo automático.</p><div id="swapsAdminList">Abra para carregar.</div></div></div></details>
@@ -613,8 +614,8 @@ async function renderLeaveRequestsAdmin(){
  if(error){box.textContent="Não foi possível carregar solicitações: "+error.message;return;}
  if(!data?.length){box.textContent="Nenhuma solicitação pendente.";return;}
  const labels={ferias:"Férias",afastamento:"Afastamento",indisponibilidade:"Indisponibilidade",missao:"Missão",ifr:"IFR"};
- box.innerHTML=data.map(r=>{const op=state.ops?.find(o=>o.id===r.perfis?.operador_id);const name=op?.name||r.perfis?.nome||r.perfis?.email||"Operador sem identificação";const details=r.detalhes||{};const extra=r.tipo==="missao"?(details.title||""):r.tipo==="ifr"?((details.time||"07:00")+" · "+(details.durationHours||6)+"h"):"";const warning=(r.tipo==="ferias"||r.tipo==="missao"||r.tipo==="ifr")&&!op?'<br><span class="small" style="color:#ffcf70">Atenção: usuário sem vínculo com operador.</span>':'';return `<div class="approval-row" data-id="${escapeHtml(r.id)}" style="grid-template-columns:1fr auto auto"><div><b>${escapeHtml(name)}</b><br>${escapeHtml(labels[r.tipo]||r.tipo)} · ${fmt(r.data_inicio)} a ${fmt(r.data_fim)}<br><span class="small">${escapeHtml(r.observacoes||extra||"")}</span>${warning}</div><button type="button" class="good leave-approve">Aprovar</button><button type="button" class="danger leave-reject">Rejeitar</button></div>`;}).join("");
- box.querySelectorAll(".leave-approve").forEach(b=>b.onclick=()=>decideLeaveRequest(b.closest(".approval-row").dataset.id,true,""));
+ box.innerHTML=data.map(r=>{const op=state.ops?.find(o=>o.id===r.perfis?.operador_id);const name=op?.name||r.perfis?.nome||r.perfis?.email||"Operador sem identificação";const details=r.detalhes||{};const extra=r.tipo==="missao"?(details.title||""):r.tipo==="ifr"?((details.time||"07:00")+" · "+(details.durationHours||6)+"h"):"";const warning=(r.tipo==="ferias"||r.tipo==="missao"||r.tipo==="ifr")&&!op?'<br><span class="small" style="color:#ffcf70">Atenção: usuário sem vínculo com operador.</span>':'';const imp=impactFor(r,data);return `<div class="approval-row" data-id="${escapeHtml(r.id)}" data-risk="${imp.level}" style="grid-template-columns:1fr auto auto"><div><b>${escapeHtml(name)}</b><br>${escapeHtml(labels[r.tipo]||r.tipo)} · ${fmt(r.data_inicio)} a ${fmt(r.data_fim)}<br><span class="small">${escapeHtml(r.observacoes||extra||"")}</span>${warning}${imp.html}</div><button type="button" class="good leave-approve">Aprovar</button><button type="button" class="danger leave-reject">Rejeitar</button></div>`;}).join("");
+ box.querySelectorAll(".leave-approve").forEach(b=>b.onclick=()=>{const row=b.closest(".approval-row");if(row.dataset.risk==="critical"&&!confirm("Aprovar este pedido deixa dias com menos de 3 operadores (esses dias serão ignorados pela escala). Aprovar mesmo assim?"))return;decideLeaveRequest(row.dataset.id,true,"")});
  box.querySelectorAll(".leave-reject").forEach(b=>b.onclick=async()=>{const reason=prompt("Motivo da rejeição (opcional):")||"";await decideLeaveRequest(b.closest(".approval-row").dataset.id,false,reason);});
 }
 async function decideLeaveRequest(id,approve,reason=""){
@@ -819,7 +820,7 @@ function generate(mode='annual', monthOverride=null, silent=false){
    if((monthCount[mk]||0)>=target)continue;
    const available=ops.filter(o=>!isUnavailableForShift(o.id,s,state.config.start,state.config.hours)&&((state.availability[o.id]||{})[s]||'')!=='unavailable'&&!hasMonthlyOvertimeLimit(o.id,mk,shifts,Number(state.config.hours)||16));
    const sorted=available.map(o=>({o,week:opWeek[wk]?.[o.id]||shifts.filter(x=>weekKey(x.date)===wk&&x.ops.includes(o.id)).length,total:totalCount[o.id]||0,sat:satCount[o.id]||0,hol:holidayCount[o.id]||0,mark:(state.availability[o.id]||{})[s]||'',pref:((state.availability[o.id]||{})[s]||'')==='preferred'?2:((state.availability[o.id]||{})[s]||'')==='available'?1:0}));
-   sorted.sort((a,b)=>b.pref-a.pref||a.week-b.week||a.total-b.total||a.sat-b.sat||a.hol-b.hol);
+   const minTotal=Math.min(...sorted.filter(x=>x.week<2).map(x=>x.total));sorted.forEach(x=>{x.over=x.total>minTotal+1?1:0});sorted.sort((a,b)=>a.over-b.over||b.pref-a.pref||a.week-b.week||a.total-b.total||a.sat-b.sat||a.hol-b.hol);
    const chosen=sorted.filter(x=>x.week<2).slice(0,3).map(x=>x.o.id);if(chosen.length<3){skipped.push(s);continue}
    const saturday=dt.getDay()===6;shifts.push({id:'sh'+Date.now()+Math.random().toString(16).slice(2),date:s,ops:chosen,start:state.config.start,saturday,notes:''});weekSlots++;monthCount[mk]=(monthCount[mk]||0)+1;
    chosen.forEach(id=>{opWeek[wk]=opWeek[wk]||{};opWeek[wk][id]=(opWeek[wk][id]||0)+1;totalCount[id]++;if(saturday)satCount[id]++;if(holidayFor(s))holidayCount[id]++});
@@ -1675,7 +1676,7 @@ async function onSwapsAdminClick(e){
 function setupExtras(){
  extrasWired=true;
  const on=(id,ev,fn)=>{const el=$(id);if(el)el.addEventListener(ev,fn)};
- on('riskMonth','change',renderRisk);on('riskYear','change',renderRisk);
+ on('riskMonth','change',renderRisk);on('riskYear','change',renderRisk);on('eqYear','change',renderBalance);on('eqPeriod','change',renderBalance);
  on('swapColleague','change',renderSwapReturnOptions);on('swapKind','change',renderSwapReturnOptions);
  on('swapSubmit','click',submitSwap);on('swapRefresh','click',loadMySwaps);on('swapMyList','click',onSwapListClick);
  on('swapsAdminRefresh','click',renderSwapsAdmin);on('swapsAdminList','click',onSwapsAdminClick);
@@ -1689,7 +1690,7 @@ function setupExtras(){
 }
 function renderExtras(){
  if(!extrasWired)setupExtras();
- renderRisk();renderSwapForm();
+ renderRisk();renderBalance();renderSwapForm();
  if(!swapsLoadedOnce&&authUser&&authProfile?.ativo){swapsLoadedOnce=true;loadMySwaps();loadMyAvisos();if(hasAccessRole('admin'))renderSwapsAdmin()}
 }
 
@@ -1811,6 +1812,132 @@ async function renderAvisosAdmin(){
   const l=a.lido_em?'':waLink(a.operador_id,a.titulo+': '+a.mensagem);
   return `<div class="event-line"><div style="flex:1"><b>${escapeHtml(nameOf(a.operador_id))}</b> · ${a.lido_em?'✔ lido em '+new Date(a.lido_em).toLocaleString('pt-BR'):'⏳ ainda não lido'}<div>${escapeHtml(a.mensagem)}</div><div class="small">${new Date(a.criado_em).toLocaleString('pt-BR')}${l?` · <a href="${l}" target="_blank" rel="noopener">Avisar no WhatsApp</a>`:''}</div></div></div>`;
  }).join(''):'<p class="small">Nenhum aviso enviado ainda.</p>';
+}
+// ---------- 2) Prévia do impacto de um pedido pendente ----------
+function pendingPeriodDates(r){
+ const out=[];
+ for(let d=new Date(r.data_inicio+'T12:00:00'),last=new Date(r.data_fim+'T12:00:00');d<=last&&out.length<400;d.setDate(d.getDate()+1))out.push(iso(d));
+ if(r.tipo==='ifr'){const n=new Date(r.data_inicio+'T12:00:00');n.setDate(n.getDate()+1);out.push(iso(n))}
+ return out;
+}
+// Aplica o pedido SÓ na memória (para simular) e devolve a função que desfaz.
+function applyHypothetical(r,op){
+ const st=r.data_inicio,en=r.data_fim,det=r.detalhes||{};
+ if(r.tipo==='ferias'||r.tipo==='afastamento'){
+  const v={op,start:st,end:en};state.vacations.push(v);
+  return()=>{const i=state.vacations.indexOf(v);if(i>=0)state.vacations.splice(i,1)};
+ }
+ if(r.tipo==='missao'){
+  const m={id:'__sim',op,title:'',start:st,end:en,description:''};state.missions=state.missions||[];state.missions.push(m);
+  return()=>{const i=state.missions.indexOf(m);if(i>=0)state.missions.splice(i,1)};
+ }
+ if(r.tipo==='ifr'){
+  const x={id:'__sim',op,category:'IFR',title:'IFR',date:st,time:det.time||'07:00',durationHours:Number(det.durationHours)||6};
+  state.reminders=state.reminders||[];state.reminders.push(x);
+  return()=>{const i=state.reminders.indexOf(x);if(i>=0)state.reminders.splice(i,1)};
+ }
+ if(r.tipo==='indisponibilidade'){
+  const existed=!!state.availability[op],av=state.availability[op]=state.availability[op]||{},prev={};
+  pendingPeriodDates(r).forEach(d=>{prev[d]=av[d];av[d]='unavailable'});
+  return()=>{Object.entries(prev).forEach(([d,v])=>{if(v===undefined)delete av[d];else av[d]=v});if(!existed&&!Object.keys(av).length)delete state.availability[op]};
+ }
+ return()=>{};
+}
+function shortDates(list){
+ const a=[...list].sort(),shown=a.slice(0,6).map(d=>fmt(d).slice(0,5)).join(', ');
+ return a.length>6?shown+' e mais '+(a.length-6):shown;
+}
+// Calcula o que muda na equipe mínima (3 operadores) se o pedido for aprovado.
+function impactFor(r,pendingList){
+ try{
+  const op=r.perfis?.operador_id;
+  if(!op||!state.ops.some(o=>o.id===op))return {level:'none',html:'<div class="small" style="margin-top:6px">Prévia indisponível: usuário sem vínculo com operador.</div>'};
+  const today=iso(new Date()),current=today.slice(0,7),dates=pendingPeriodDates(r).filter(d=>d>=today);
+  if(!dates.length)return {level:'none',html:'<div class="small" style="margin-top:6px">Prévia indisponível: o período já passou.</div>'};
+  const free=s=>state.ops.length-state.ops.filter(o=>absenceReason(o.id,s).length).length;
+  const weekday=s=>{const w=date(s).getDay();return w!==0&&w!==6&&!holidayFor(s)};
+  const before={},after={},afterAll={},scheduled=dates.filter(s=>{const sh=shiftOn(s);return sh&&sh.ops.includes(op)});
+  dates.forEach(s=>before[s]=free(s));
+  let undo=applyHypothetical(r,op);
+  try{dates.forEach(s=>after[s]=free(s))}finally{undo()}
+  const undos=[];
+  try{
+   (pendingList||[]).forEach(p=>{const po=p.perfis?.operador_id;if(po&&state.ops.some(o=>o.id===po))undos.push(applyHypothetical(p,po))});
+   dates.forEach(s=>afterAll[s]=free(s));
+  }finally{undos.reverse().forEach(u=>u())}
+  const wk=dates.filter(weekday);
+  const lost=wk.filter(s=>before[s]>=3&&after[s]<3),thin=wk.filter(s=>after[s]===3&&before[s]>3),combined=wk.filter(s=>after[s]>=3&&afterAll[s]<3&&!lost.includes(s));
+  const auto=scheduled.filter(s=>s.slice(0,7)>current&&!(shiftOn(s)||{}).locked).length,manual=scheduled.length-auto;
+  const lines=[];
+  if(lost.length)lines.push(`<b>${lost.length} dia(s) ficam com menos de 3 operadores</b> e serão ignorados pela escala: ${shortDates(lost)}.`);
+  if(combined.length)lines.push(`Junto com outros pedidos pendentes, mais ${combined.length} dia(s) caem abaixo de 3: ${shortDates(combined)}.`);
+  if(thin.length)lines.push(`${thin.length} dia(s) ficam com só 3 operadores (sem folga): ${shortDates(thin)}.`);
+  if(scheduled.length)lines.push(`Plantões deste operador no período: ${scheduled.length}${auto?` · ${auto} refeito(s) automaticamente`:''}${manual?` · ${manual} para ajustar à mão (mês atual ou plantão travado)`:''}.`);
+  const level=lost.length?'critical':(lines.length?'warn':'ok');
+  const cls=level==='critical'?'alert-item critical':level==='warn'?'alert-item':'alert-item ok';
+  const body=lines.length?lines.map(x=>`<div>${x}</div>`).join(''):'Sem impacto na equipe mínima: todos os dias do período continuam com 3 ou mais operadores.';
+  return {level,html:`<div class="${cls}" style="margin:8px 0 0">${level==='critical'?'⚠ ':level==='ok'?'✔ ':''}${body}</div>`};
+ }catch(e){console.warn('Prévia de impacto:',e);return {level:'none',html:''}}
+}
+
+// ---------- 6) Equilíbrio da carga ----------
+function opLoad(id,y,period){
+ const today=iso(new Date()),curM=today.slice(0,7),inP=s=>period==='past'?s<=today:period==='future'?s>today:true;
+ const mine=state.shifts.filter(s=>s.date.startsWith(y+'-')&&s.ops.includes(id)&&inP(s.date));
+ let vac=0,bank=0;
+ for(let m=0;m<12;m++){
+  const mk=y+'-'+String(m+1).padStart(2,'0');
+  vacationDays(id,y,m).forEach(s=>{if(inP(s))vac++});
+  const full=period==='year'||(period==='past'&&mk<curM)||(period==='future'&&mk>curM);
+  if(full)bank+=monthlyWorkload(id,y,m).difference;
+ }
+ return {shifts:mine.length,sat:mine.filter(s=>date(s.date).getDay()===6).length,hol:mine.filter(s=>holidayFor(s.date)).length,hours:mine.length*(Number(state.config.hours)||16),vac,bank};
+}
+function computeBalance(y,period){
+ const rows=state.ops.map(o=>({o,...opLoad(o.id,y,period)}));
+ const n=rows.length||1,mean=rows.reduce((a,r)=>a+r.shifts,0)/n,thr=Math.max(2,mean*0.1);
+ rows.forEach(r=>{r.diff=r.shifts-mean;r.status=r.diff>=thr?'acima':r.diff<=-thr?'abaixo':'media'});
+ rows.sort((a,b)=>b.shifts-a.shifts||a.o.name.localeCompare(b.o.name));
+ return {rows,mean,max:Math.max(1,...rows.map(r=>r.shifts)),spread:rows.length?rows[0].shifts-rows[rows.length-1].shifts:0};
+}
+function ruleCompliance(y){
+ const shifts=state.shifts.filter(s=>s.date.startsWith(y+'-')),byW={};
+ shifts.forEach(s=>{const k=weekKey(s.date);(byW[k]=byW[k]||[]).push(s)});
+ const lt3=shifts.filter(s=>s.ops.length<3).map(s=>s.date),opWeek=[],teamWeek=[],low=[];
+ Object.entries(byW).forEach(([wk,l])=>{
+  if(l.length>3)teamWeek.push({wk,n:l.length});
+  state.ops.forEach(o=>{const n=l.filter(s=>s.ops.includes(o.id)).length;if(n>2)opWeek.push({wk,op:o.id,n})});
+ });
+ const thisWeek=weekKey(iso(new Date()));
+ for(let d=new Date(y,0,1);d.getFullYear()===y;d.setDate(d.getDate()+1)){
+  if(d.getDay()!==1)continue;
+  const wk=iso(d);if(wk<thisWeek)continue;
+  const usable=[0,1,2,3,4].filter(k=>{const x=new Date(d);x.setDate(x.getDate()+k);return x.getFullYear()===y&&!holidayFor(iso(x))}).length;
+  if(usable<3)continue;
+  const n=(byW[wk]||[]).length;if(n<3)low.push({wk,n});
+ }
+ return {lt3,opWeek,teamWeek,low};
+}
+function renderRuleChecks(y){
+ const c=ruleCompliance(y),dd=l=>l.slice(0,6).map(x=>fmt(x).slice(0,5)).join(', ')+(l.length>6?' e mais '+(l.length-6):'');
+ const item=(ok,okTxt,badTxt)=>`<div class="alert-item ${ok?'ok':'critical'}" style="margin:6px 0">${ok?'✔ '+okTxt:'✖ '+badTxt}</div>`;
+ let h=item(!c.lt3.length,'Todos os plantões têm 3 ou mais operadores.',`${c.lt3.length} plantão(ões) com menos de 3 operadores: ${dd(c.lt3)}.`);
+ h+=item(!c.opWeek.length,'Nenhum operador passa de 2 plantões na semana.',`${c.opWeek.length} caso(s) de operador com mais de 2 plantões na semana: ${c.opWeek.slice(0,4).map(x=>nameOf(x.op)+' ('+x.n+') em '+fmt(x.wk).slice(0,5)).join('; ')}.`);
+ h+=item(!c.teamWeek.length,'Nenhuma semana passa de 3 plantões para a equipe.',`${c.teamWeek.length} semana(s) com mais de 3 plantões: ${dd(c.teamWeek.map(x=>x.wk))}.`);
+ if(c.low.length)h+=`<div class="alert-item" style="margin:6px 0">⚠ ${c.low.length} semana(s) futura(s) com menos de 3 plantões: ${c.low.slice(0,6).map(x=>fmt(x.wk).slice(0,5)+' ('+x.n+')').join(', ')}${c.low.length>6?' e mais '+(c.low.length-6):''}. Normalmente é falta de operadores disponíveis (férias, indisponibilidade) com o limite de 2 plantões por operador.</div>`;
+ return h;
+}
+function renderBalance(){
+ const box=$('eqPanel');if(!box)return;
+ const ys=$('eqYear'),ps=$('eqPeriod'),cy=new Date().getFullYear();
+ if(!ys.options.length){ys.innerHTML=Array.from({length:4},(_,i)=>`<option value="${cy-1+i}">${cy-1+i}</option>`).join('');ys.value=String(state.config.year||cy)}
+ const y=Number(ys.value),b=computeBalance(y,ps.value);
+ if(!b.rows.length){box.textContent='Cadastre operadores para ver o equilíbrio.';return}
+ const fmt1=v=>(Math.round(v*10)/10).toString().replace('.',',');
+ const chip=r=>r.status==='acima'?`<span class="pill gold">+${fmt1(r.diff)} acima</span>`:r.status==='abaixo'?`<span class="pill info">${fmt1(r.diff)} abaixo</span>`:'<span class="pill ok">na média</span>';
+ const top=b.rows[0],low=b.rows[b.rows.length-1];
+ const resumo=b.spread<=Math.max(2,b.mean*0.1)?`<div class="alert-item ok">Distribuição equilibrada: a diferença entre quem tem mais e quem tem menos é de ${b.spread} plantão(ões).</div>`:`<div class="alert-item">Diferença de <b>${b.spread}</b> plantões entre ${escapeHtml(top.o.name)} (${top.shifts}) e ${escapeHtml(low.o.name)} (${low.shifts}). A média do grupo é ${fmt1(b.mean)}. O gerador já dá prioridade a quem tem menos plantões; a diferença também pode vir de férias e afastamentos.</div>`;
+ box.innerHTML=renderRuleChecks(y)+resumo+`<div class="tablewrap"><table><thead><tr><th>Operador</th><th>Plantões</th><th>Sábados</th><th>Feriados</th><th>Horas</th><th>Saldo de horas</th><th>Férias (dias)</th><th>Situação</th></tr></thead><tbody>`+b.rows.map(r=>`<tr><td><b>${escapeHtml(r.o.name)}</b></td><td style="min-width:130px">${r.shifts}<div class="eq-bar ${r.status}"><span style="width:${Math.round(r.shifts/b.max*100)}%"></span></div></td><td>${r.sat}</td><td>${r.hol}</td><td>${r.hours} h</td><td>${ps.value==='year'||r.bank?`${r.bank>0?'+':''}${fmt1(r.bank)} h`:'—'}</td><td>${r.vac}</td><td>${chip(r)}</td></tr>`).join('')+`</tbody></table></div><p class="small" style="margin-top:8px">Conta os plantões já escalados (inclusive os travados). Saldo de horas = horas escaladas + crédito de férias − horas esperadas, somado nos meses do período. Acima/abaixo: mais de 10% (ou 2 plantões) da média do grupo.</p>`;
 }
 /* ===== FIM DOS NOVOS RECURSOS ===== */
 
@@ -2076,6 +2203,14 @@ html[data-tema="escuro"] #authMsg.error{color:#ff9aa0}html[data-tema="escuro"] #
 #oraculo-header{background:var(--azul)}
 #oraculo-header .avatar{background:rgba(255,255,255,.14)}
 #oraculo-message{background:var(--surface-2);color:var(--ink)}
+.pill.ok{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-line)}
+.pill.info{background:var(--surface-2);color:var(--sinal);border-color:var(--sinal)}
+html[data-tema="escuro"] .pill.info{color:#8fc0f5;border-color:#5b8fcb}
+@media(prefers-color-scheme:dark){html:not([data-tema="claro"]) .pill.info{color:#8fc0f5;border-color:#5b8fcb}}
+.eq-bar{height:8px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:4px}
+.eq-bar span{display:block;height:100%;background:var(--sinal)}
+.eq-bar.acima span{background:var(--gold)}
+.eq-bar.abaixo span{background:#6fa3dc}
 
 </style>
 <script>
