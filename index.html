@@ -2,6 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a2d57">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<script>try{var t=localStorage.getItem("prf-tema");if(t==="claro"||t==="escuro")document.documentElement.setAttribute("data-tema",t)}catch(e){}</script>
 <title>Escala PRF — GPT 04 RJ</title>
 <style>
 :root{--navy:#10243a;--blue:#173e60;--gold:#f2c94c;--red:#d94b4b;--bg:#f3f6fa;--ink:#172536;--muted:#64748b;--line:#dce4ed;--green:#16845b}
@@ -200,7 +204,7 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
  <p class="op-muted">Esta área exibe os dados vinculados à sua conta. Em caso de divergência na escala ou nas férias, contate a administração.</p>
 </section>
 
-<header><div class="brand"><img class="shield" src="https://upload.wikimedia.org/wikipedia/commons/1/1b/PRF_new.png" alt="Brasão da Polícia Rodoviária Federal"><div><h1>ESCALA PRF · GPT 04 RJ</h1><p>Planejamento anual, plantões e carga horária mensal</p><p id="syncStatus" style="font-size:12px;color:#d7e8f5;margin-top:5px">Conectando ao banco compartilhado…</p></div></div></header>
+<header><button type="button" id="themeToggle" class="theme-toggle" aria-label="Alternar entre tema claro e escuro" title="Tema claro/escuro">◐</button><div class="brand"><img class="shield" src="https://upload.wikimedia.org/wikipedia/commons/1/1b/PRF_new.png" alt="Brasão da Polícia Rodoviária Federal"><div><h1>ESCALA PRF · GPT 04 RJ</h1><p>Planejamento anual, plantões e carga horária mensal</p><p id="syncStatus" style="font-size:12px;color:#d7e8f5;margin-top:5px">Conectando ao banco compartilhado…</p></div></div></header>
 <main>
 <div class="tabs" aria-label="Navegação principal">
 <button class="tab active destaque-nav" data-tab="individual"><span class="nav-ico">⌂</span><span>Meu Plantão</span></button><button class="tab destaque-nav" data-tab="disponibilidade"><span class="nav-ico">◷</span><span>Disponibilidade</span></button><button class="tab" data-tab="gestao"><span class="nav-ico">▤</span><span>Gestão e Escala</span></button><button class="tab" data-tab="operadores"><span class="nav-ico">♙</span><span>Operadores</span></button><button class="tab" data-tab="config"><span class="nav-ico">⚙</span><span>Configurações</span></button><button class="tab" data-tab="supervisao"><span class="nav-ico">◈</span><span>Supervisão</span></button>
@@ -211,6 +215,7 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 <details class="more-personal"><summary>Agenda do grupo · calendário da equipe</summary><div class="details-content"><div class="card"><h2>Calendário da equipe</h2><p class="small">Consulte a escala e os compromissos de todos os operadores.</p><div class="grid"><div><label>Operador</label><select id="adminOperatorFilter"><option value="all">Todos os operadores</option></select></div><div><label>Mês</label><select id="adminMonth"></select></div><div><label>Ano</label><select id="adminYear"></select></div></div><div class="calendar" id="adminCalendar" style="margin-top:12px"></div><div id="adminAgenda" style="margin-top:12px"></div></div></div></details>
 <details class="more-personal"><summary>Gestão geral · geração e backup da escala</summary><div class="details-content"><div class="card admin-tools"><div class="row between"><div><h2>Gestão Geral</h2><p class="small">Área de administração: visão consolidada e geração da escala.</p></div><span class="pill gold">ADMINISTRAÇÃO</span></div><p class="small" style="margin:8px 0 0">Planeja o ano inteiro. Meses anteriores são preservados; o mês vigente exige sua aprovação e meses futuros podem ser atualizados automaticamente.</p><div class="grid" style="margin-top:12px"><div><label for="monthlyGenerateMonth">Mês para geração mensal</label><select id="monthlyGenerateMonth"></select></div><div><label for="monthlyGenerateYear">Ano</label><select id="monthlyGenerateYear"></select></div></div><p class="small" style="margin:7px 0 0">Recalcula somente o mês escolhido. No mês vigente, pede aprovação antes de aplicar.</p><div class="actions" style="margin-top:12px"><button class="secondary" id="export">Exportar backup</button></div></div></div></details>
 <details class="more-personal" id="swapsAdminDetails"><summary>🔁 Trocas de plantão · aprovação <span id="swapsAdminCount" class="small"></span></summary><div class="details-content"><div class="card"><div class="row between"><h2>Trocas de plantão</h2><button type="button" class="secondary" id="swapsAdminRefresh">Atualizar</button></div><p class="small">Pedidos já aceitos pelo colega aguardam sua decisão. Ao aprovar, o sistema confere as regras e troca os operadores na escala; os plantões trocados ficam travados contra recálculo automático.</p><div id="swapsAdminList">Abra para carregar.</div></div></div></details>
+<details class="more-personal" id="avisosAdminDetails"><summary>📣 Avisos enviados · quem já leu</summary><div class="details-content"><div class="card"><div class="row between"><h2>Avisos de mudança na escala</h2><button type="button" class="secondary" id="avisosAdminRefresh">Atualizar</button></div><p class="small">Quando a escala muda, os operadores afetados são avisados automaticamente. Para quem ainda não leu, use o botão do WhatsApp.</p><div id="avisosAdminList">Abra para carregar.</div></div></div></details>
 <details class="more-personal" id="auditDetails"><summary>📝 Registro de alterações · quem mudou o quê</summary><div class="details-content"><div class="card"><div class="row between"><h2>Registro de alterações</h2><div class="row"><select id="auditFilter" style="width:auto"><option value="">Tudo</option><option value="escala">Escala</option><option value="disponibilidade">Disponibilidade</option><option value="troca">Trocas</option><option value="ausencia">Ausências</option><option value="cadastro">Cadastros</option><option value="acesso">Acessos</option></select><button type="button" class="secondary" id="auditRefresh">Atualizar</button></div></div><p class="small">Mostra as últimas 100 alterações. Os registros não podem ser editados nem apagados.</p><div id="auditList" class="small">Abra para carregar.</div></div></div></details>
 <details class="more-personal"><summary>Histórico de atualizações</summary><div class="details-content"><div class="card"><h2>Histórico de atualizações da escala</h2><div id="scheduleHistoryList"><p class="small">Nenhuma atualização registrada.</p></div></div></div></details>
 <details class="more-personal"><summary>Plantões do mês · lista detalhada</summary><div class="details-content"><div class="card"><h2>Plantões do mês</h2><div class="tablewrap"><table><thead><tr><th>Data</th><th>Equipe</th><th>Início</th><th>Término</th><th></th></tr></thead><tbody id="monthShifts"></tbody></table></div></div></div></details>
@@ -276,6 +281,7 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 
 </div>
 <div id="myDutyDashboard" class="card personal-dashboard" style="margin-top:12px"><div class="personal-hero" id="myDutyHero"></div><div class="grid duty-counts" style="margin-top:12px"><div class="personal-tile duty-month"><strong id="individualMonthCount">0</strong><span id="individualMonthLabel">Plantões do mês</span></div><div class="personal-tile duty-year"><strong id="individualCount">0</strong><span id="individualYearLabel">Plantões do ano</span></div><div class="personal-tile"><strong id="individualVacation">0</strong><span>Dias de férias no ano</span></div></div><div class="grid" style="margin-top:12px"><div class="personal-tile"><h3>Próximos compromissos</h3><div id="myDutyEvents" class="small">Selecione um operador.</div></div><div class="personal-tile"><h3>Minha escala</h3><div id="myDutyShifts" class="small"></div></div></div></div>
+<div class="card" id="avisosCard" style="display:none"><div class="row between"><div><h2>🔔 Avisos da escala <span id="avisosBadge" class="pill red" style="display:none"></span></h2><p class="small">Você é avisado aqui quando um plantão seu for incluído, removido ou trocado.</p></div><div class="actions"><button type="button" class="secondary" id="avisosNotifyBtn" style="display:none">Ativar avisos no aparelho</button><button type="button" class="secondary" id="avisosReadAll" style="display:none">Marcar como lidos</button></div></div><div id="avisosList" class="small">Carregando...</div></div>
 <div class="card" id="swapCard"><div class="row between"><div><h2>🔁 Troca de plantão</h2><p class="small">Peça a um colega para cobrir ou trocar um plantão futuro. Ele precisa aceitar e a administração aprova. A troca só vale depois da aprovação.</p></div><button type="button" class="secondary" id="swapRefresh">Atualizar</button></div>
 <p id="swapNoLink" class="small" style="display:none">Sua conta ainda não está vinculada a um operador da escala.</p>
 <div id="swapFormWrap"><div class="grid"><div><label for="swapMyShift">Meu plantão</label><select id="swapMyShift"></select></div><div><label for="swapColleague">Colega</label><select id="swapColleague"></select></div><div><label for="swapKind">Tipo</label><select id="swapKind"><option value="cobertura">Cobertura: o colega assume meu plantão</option><option value="troca">Troca: eu assumo um plantão do colega</option></select></div></div>
@@ -449,7 +455,7 @@ async function setWorkspaceMode(mode){
     const {data,error}=await supabaseClient.from("app_state").select("data,updated_at").eq("id","principal").maybeSingle();
     if(error)throw error;
     if(data?.data&&Array.isArray(data.data.ops)){
-     state=data.data;state.availability=state.availability||{};state.missions=state.missions||[];state.reminders=state.reminders||[];
+     state=data.data;state.availability=state.availability||{};state.missions=state.missions||[];state.reminders=state.reminders||[];shiftBaseline=shiftSnapshot();
      if(data.updated_at)lastRemoteUpdatedAt=data.updated_at;
      localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
     }
@@ -493,7 +499,7 @@ async function setWorkspaceMode(mode){
   renderPersonalCalendar();
   renderAvailability();
   updateWorkspaceControls();
-  loadMySwaps();
+  loadMySwaps();loadMyAvisos();
   return;
  }
  if(root)root.style.display="none";
@@ -739,6 +745,7 @@ function load(){try{let x=JSON.parse(localStorage.getItem("escalaPRF_v1"))||fres
 function fresh(){return {ops:defaultOps,vacations:[],shifts:[],availability:{},missions:[],reminders:[],config:{year:2027,start:"07:00",hours:16,credit:1.5}}}
 function setSyncStatus(message, color="#d7e8f5") { const el=$("syncStatus"); if(el){el.textContent=message;el.style.color=color;} }
 function save(){
+ try{detectShiftChanges()}catch(e){console.warn("avisos",e)}
  localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
  render();
  if(!supabaseClient){setSyncStatus("Sem conexão com o banco · alterações salvas apenas neste celular", "#ffd27a");return}
@@ -837,7 +844,7 @@ function generate(mode='annual', monthOverride=null, silent=false){
  }
  shifts.sort((a,b)=>a.date.localeCompare(b.date));state.shifts=shifts;
  state.scheduleHistory=state.scheduleHistory||[];state.scheduleHistory.push({at:new Date().toISOString(),mode,months:[...monthSet],automatic:!!silent,changes:months.map(m=>({month:m,previous:oldShifts.filter(x=>x.date.startsWith(m)).length,generated:shifts.filter(x=>x.date.startsWith(m)).length}))});
- audit('escala',(silent?'Recálculo automático ':'Geração manual ')+(mode==='annual'?'anual':'mensal'),{meses:[...monthSet],plantoes:shifts.filter(x=>monthSet.has(x.date.slice(0,7))).length});save();if(!silent)alert(`Escala ${mode==='annual'?'anual':'mensal'} atualizada. ${months.length} mês(es) processado(s). ${skipped.length?skipped.length+' datas sem equipe elegível ou dentro dos limites.':''} Meses anteriores preservados.`);return true;
+ if(!silent)avisoBulk=true;audit('escala',(silent?'Recálculo automático ':'Geração manual ')+(mode==='annual'?'anual':'mensal'),{meses:[...monthSet],plantoes:shifts.filter(x=>monthSet.has(x.date.slice(0,7))).length});save();if(!silent)alert(`Escala ${mode==='annual'?'anual':'mensal'} atualizada. ${months.length} mês(es) processado(s). ${skipped.length?skipped.length+' datas sem equipe elegível ou dentro dos limites.':''} Meses anteriores preservados.`);return true;
 }
 let processingPendingRecalc=false;
 // Operadores avisam (via servidor) quais meses mudaram; o administrador recalcula e limpa o aviso.
@@ -1339,7 +1346,7 @@ function handleScheduleUpload(event){
    const extra=parsed.length>8?`\n... e mais ${parsed.length-8} plantão(ões).`:'';
    const msg=`Prévia da importação\n\n${parsed.length} plantão(ões) identificado(s).\n${replacing} data(s) já possuem escala e serão substituídas.\n\n${summary}${extra}\n\nDeseja confirmar?`;
    if(!confirm(msg))return;
-   const dates=new Set(parsed.map(x=>x.date));audit("escala","Escala importada de arquivo CSV",{plantoes:parsed.length});state.shifts=state.shifts.filter(x=>!dates.has(x.date)).concat(parsed);save();alert(`Importação concluída: ${parsed.length} plantão(ões) incluído(s).`);
+   const dates=new Set(parsed.map(x=>x.date));avisoBulk=true;audit("escala","Escala importada de arquivo CSV",{plantoes:parsed.length});state.shifts=state.shifts.filter(x=>!dates.has(x.date)).concat(parsed);save();alert(`Importação concluída: ${parsed.length} plantão(ões) incluído(s).`);
   }catch(err){alert(err.message||'Erro ao ler o arquivo.');}finally{event.target.value='';}
  };reader.onerror=()=>{alert('Não foi possível ler o arquivo.');event.target.value='';};reader.readAsText(file,'UTF-8');
 }
@@ -1356,7 +1363,7 @@ function applyRemoteRow(row){
  if(!row || !row.data || !Array.isArray(row.data.ops)) return false;
  const stamp=row.updated_at || "";
  if(stamp && lastRemoteUpdatedAt && Date.parse(stamp) <= Date.parse(lastRemoteUpdatedAt)) return false;
- state=row.data; state.availability=state.availability||{};state.missions=state.missions||[];state.reminders=state.reminders||[];
+ state=row.data; state.availability=state.availability||{};state.missions=state.missions||[];state.reminders=state.reminders||[];shiftBaseline=shiftSnapshot();
  localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
  if(stamp) lastRemoteUpdatedAt=stamp;
  render();
@@ -1382,7 +1389,7 @@ async function startSharedApp(){
    const {data,error}=await supabaseClient.from("app_state").select("data,updated_at").eq("id","principal").maybeSingle();
    if(error) throw error;
    if(data?.data && Array.isArray(data.data.ops)){
-     state=data.data; state.availability=state.availability||{};state.missions=state.missions||[];state.reminders=state.reminders||[];
+     state=data.data; state.availability=state.availability||{};state.missions=state.missions||[];state.reminders=state.reminders||[];shiftBaseline=shiftSnapshot();
      lastRemoteUpdatedAt=data.updated_at||"";
      localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
    } else {
@@ -1675,12 +1682,15 @@ function setupExtras(){
  on('auditRefresh','click',loadAudit);on('auditFilter','change',loadAudit);
  const ad=$('auditDetails');if(ad)ad.addEventListener('toggle',()=>{if(ad.open)loadAudit()});
  const sd=$('swapsAdminDetails');if(sd)sd.addEventListener('toggle',()=>{if(sd.open)renderSwapsAdmin()});
- setInterval(()=>{if(document.visibilityState==='visible'&&authUser&&authProfile?.ativo&&myOperatorId())loadMySwaps()},30000);
+ setInterval(()=>{if(document.visibilityState==='visible'&&authUser&&authProfile?.ativo&&myOperatorId()){loadMySwaps();loadMyAvisos()}},30000);
+ on('avisosReadAll','click',markAvisosRead);on('avisosAdminRefresh','click',renderAvisosAdmin);
+ on('avisosNotifyBtn','click',async()=>{try{await Notification.requestPermission()}catch(e){}loadMyAvisos()});
+ const avd=$('avisosAdminDetails');if(avd)avd.addEventListener('toggle',()=>{if(avd.open)renderAvisosAdmin()});
 }
 function renderExtras(){
  if(!extrasWired)setupExtras();
  renderRisk();renderSwapForm();
- if(!swapsLoadedOnce&&authUser&&authProfile?.ativo){swapsLoadedOnce=true;loadMySwaps();if(hasAccessRole('admin'))renderSwapsAdmin()}
+ if(!swapsLoadedOnce&&authUser&&authProfile?.ativo){swapsLoadedOnce=true;loadMySwaps();loadMyAvisos();if(hasAccessRole('admin'))renderSwapsAdmin()}
 }
 
 // Sugere o operador cujo e-mail cadastrado é igual ao e-mail da conta.
@@ -1720,6 +1730,88 @@ async function syncMyReminders(){
  if(error){console.warn('Lembretes não sincronizados:',error.message);setSyncStatus('Não foi possível enviar seus lembretes · '+(/does not exist|schema cache/i.test(error.message)?'falta executar o arquivo SQL 3':error.message),'#ffd27a')}
  else setSyncStatus('Sincronizado · seus lembretes foram enviados','#a9f0c8');
 }
+// ---------- Avisos de mudança na escala ----------
+let shiftBaseline=null,pendingAvisos={},avisoTimer=null,avisoBulk=false,avisosCache=[];
+function loadAvisosSeen(){try{return new Set(JSON.parse(localStorage.getItem('prf-avisos-seen')||'[]'))}catch(e){return new Set()}}
+function saveAvisosSeen(set){try{localStorage.setItem('prf-avisos-seen',JSON.stringify([...set].slice(-200)))}catch(e){}}
+function shiftSnapshot(){const m={};(state.shifts||[]).forEach(s=>{m[s.date]=[...(s.ops||[])]});return m}
+function noteChange(op,d,kind){
+ const e=pendingAvisos[op]||(pendingAvisos[op]={added:new Set(),removed:new Set()});
+ const mine=kind==='added'?e.added:e.removed,other=kind==='added'?e.removed:e.added;
+ if(other.has(d))other.delete(d);else mine.add(d);
+}
+// Compara a escala atual com a última versão conhecida e anota quem ganhou ou perdeu plantões (hoje em diante).
+function detectShiftChanges(){
+ if(!hasAccessRole('admin')||!shiftBaseline){shiftBaseline=shiftSnapshot();return}
+ const now=shiftSnapshot(),today=iso(new Date());
+ new Set([...Object.keys(shiftBaseline),...Object.keys(now)]).forEach(d=>{
+  if(d<today)return;
+  const before=shiftBaseline[d]||[],after=now[d]||[];
+  before.filter(o=>!after.includes(o)).forEach(o=>noteChange(o,d,'removed'));
+  after.filter(o=>!before.includes(o)).forEach(o=>noteChange(o,d,'added'));
+ });
+ shiftBaseline=now;
+ if(Object.values(pendingAvisos).some(e=>e.added.size+e.removed.size>0)){clearTimeout(avisoTimer);avisoTimer=setTimeout(flushAvisos,4000)}
+}
+function listDates(set){
+ const a=[...set].sort();
+ if(a.length<=6)return a.map(d=>fmt(d).slice(0,5)).join(', ');
+ return a.length+' datas, de '+fmt(a[0]).slice(0,5)+' a '+fmt(a[a.length-1]).slice(0,5);
+}
+function buildAvisoText(e){
+ const p=[];
+ if(e.added.size)p.push('Plantões incluídos: '+listDates(e.added)+'.');
+ if(e.removed.size)p.push('Plantões removidos: '+listDates(e.removed)+'.');
+ p.push('Confira em Meu Plantão.');
+ return p.join(' ');
+}
+async function flushAvisos(){
+ avisoTimer=null;
+ const entries=Object.entries(pendingAvisos).filter(([,e])=>e.added.size+e.removed.size>0),bulk=avisoBulk;
+ pendingAvisos={};avisoBulk=false;
+ if(!entries.length||!supabaseClient||!hasAccessRole('admin'))return;
+ const total=entries.reduce((n,[,e])=>n+e.added.size+e.removed.size,0);
+ if((bulk||total>=8)&&!confirm(`A escala mudou para ${entries.length} operador(es) (${total} alterações de plantão). Enviar aviso a eles?`))return;
+ const avisos=entries.map(([op,e])=>({operador_id:op,titulo:'Sua escala foi alterada',mensagem:buildAvisoText(e)}));
+ const {error}=await supabaseClient.rpc('avisos_publicar',{p_avisos:avisos});
+ if(error){console.warn('Avisos não enviados:',error.message);setSyncStatus('Escala salva, mas os avisos não foram enviados · '+(/does not exist|schema cache/i.test(error.message)?'falta executar o arquivo SQL 5':error.message),'#ffd27a');return}
+ setSyncStatus(`Escala salva · ${avisos.length} operador(es) avisado(s)`,'#a9f0c8');
+ if($('avisosAdminDetails')?.open)renderAvisosAdmin();
+}
+async function loadMyAvisos(){
+ const card=$('avisosCard'),box=$('avisosList');if(!card||!box)return;
+ const me=myOperatorId();
+ if(!me||!supabaseClient||!authProfile?.ativo){card.style.display='none';return}
+ const {data,error}=await supabaseClient.from('avisos_escala').select('id,criado_em,titulo,mensagem,lido_em').eq('operador_id',me).order('criado_em',{ascending:false}).limit(20);
+ if(error){card.style.display=/relation|schema cache|does not exist/i.test(error.message)?'none':'block';if(card.style.display==='block')box.textContent='Não foi possível carregar os avisos: '+error.message;return}
+ card.style.display='block';
+ avisosCache=data||[];
+ const unread=avisosCache.filter(a=>!a.lido_em),seen=loadAvisosSeen();
+ if('Notification' in window&&Notification.permission==='granted')
+  unread.filter(a=>!seen.has(a.id)&&Date.now()-Date.parse(a.criado_em)<864e5).slice(0,3).forEach(a=>{try{new Notification(a.titulo,{body:a.mensagem})}catch(e){}});
+ unread.forEach(a=>seen.add(a.id));saveAvisosSeen(seen);
+ const badge=$('avisosBadge');if(badge){badge.style.display=unread.length?'inline-block':'none';badge.textContent=unread.length}
+ $('avisosReadAll').style.display=unread.length?'inline-block':'none';
+ box.innerHTML=avisosCache.length?avisosCache.map(a=>`<div class="event-line"><div style="flex:1"><b>${escapeHtml(a.titulo)}${a.lido_em?'':' · novo'}</b><div>${escapeHtml(a.mensagem)}</div><div class="small">${new Date(a.criado_em).toLocaleString('pt-BR')}</div></div></div>`).join(''):'Nenhum aviso.';
+ const nb=$('avisosNotifyBtn');if(nb)nb.style.display=('Notification' in window&&Notification.permission==='default')?'inline-block':'none';
+}
+async function markAvisosRead(){
+ const ids=avisosCache.filter(a=>!a.lido_em).map(a=>a.id);if(!ids.length)return;
+ const {error}=await supabaseClient.rpc('avisos_marcar_lido',{p_ids:ids});
+ if(error){alert('Não foi possível marcar como lidos: '+error.message);return}
+ await loadMyAvisos();
+}
+async function renderAvisosAdmin(){
+ const box=$('avisosAdminList');if(!box)return;
+ if(!supabaseClient||!authProfile?.ativo||!hasAccessRole('admin')){box.textContent='Disponível apenas para administradores.';return}
+ box.textContent='Carregando...';
+ const {data,error}=await supabaseClient.from('avisos_escala').select('id,criado_em,operador_id,titulo,mensagem,lido_em').order('criado_em',{ascending:false}).limit(40);
+ if(error){box.textContent=/relation|schema cache|does not exist/i.test(error.message)?'Recurso ainda não ativado no banco (falta executar o arquivo SQL 5).':'Não foi possível carregar: '+error.message;return}
+ box.innerHTML=data?.length?data.map(a=>{
+  const l=a.lido_em?'':waLink(a.operador_id,a.titulo+': '+a.mensagem);
+  return `<div class="event-line"><div style="flex:1"><b>${escapeHtml(nameOf(a.operador_id))}</b> · ${a.lido_em?'✔ lido em '+new Date(a.lido_em).toLocaleString('pt-BR'):'⏳ ainda não lido'}<div>${escapeHtml(a.mensagem)}</div><div class="small">${new Date(a.criado_em).toLocaleString('pt-BR')}${l?` · <a href="${l}" target="_blank" rel="noopener">Avisar no WhatsApp</a>`:''}</div></div></div>`;
+ }).join(''):'<p class="small">Nenhum aviso enviado ainda.</p>';
+}
 /* ===== FIM DOS NOVOS RECURSOS ===== */
 
 startAuth();
@@ -1756,4 +1848,237 @@ fab.addEventListener('click',()=>toggle(!panel.classList.contains('oraculo-open'
 </script>
 <!-- FIM DO INSPETOR ORÁCULO -->
 
+<style id="tema-prf-v2">
+/* ==========================================================================
+   TEMA PRF v2 · "Rodovia"
+   Azul institucional + amarelo de faixa + branco de sinalização.
+   Dia (claro) e Noite (escuro); segue o aparelho e pode ser trocado no botão ◐.
+   Este bloco vem por último e sobrepõe o tema anterior sem mexer nas telas.
+   ========================================================================== */
+:root{
+ --azul:#0a2d57;--blue:#14508f;--navy:#0a2d57;--sinal:#0b4c9a;
+ --gold:#ffc20e;--gold-ink:#241a00;--red:#c62f2f;--green:#0b7a55;
+ --bg:#edf0f4;--surface:#ffffff;--surface-2:#f3f6f9;--ink:#0f2236;--muted:#53657a;
+ --line:#d3dbe4;--line-strong:#97a9bd;--focus:#0b4c9a;
+ --chip:#0a2d57;--chip-ink:#ffffff;
+ --weekend:#fff2c2;--weekend-line:#e2c45a;--holiday:#fbdddb;--holiday-line:#dc938f;
+ --warn-bg:#fff6d1;--warn-line:#e4c54c;--warn-ink:#3a2f00;
+ --bad-bg:#fde7e5;--bad-line:#e2a09a;--bad-ink:#5a1411;
+ --ok-bg:#e3f4eb;--ok-line:#9ccfb4;--ok-ink:#0a3d2a;
+ --ifr-bg:#f2eafb;--ifr-line:#c7aee9;--ifr-ink:#35185d;
+ --font-body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+ --font-head:"Barlow Semi Condensed","Barlow",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+ color-scheme:light;
+}
+html[data-tema="escuro"]{
+ --azul:#061a33;--blue:#2a6db8;--navy:#061a33;--sinal:#0f58ad;
+ --bg:#09131f;--surface:#112033;--surface-2:#0d1a2a;--ink:#e8eef5;--muted:#9db0c4;
+ --line:#24374c;--line-strong:#3e566f;--focus:#ffc20e;
+ --chip:#1c4a7e;--chip-ink:#ffffff;
+ --weekend:#2a2711;--weekend-line:#6f6020;--holiday:#38202a;--holiday-line:#86404b;
+ --warn-bg:#2b2711;--warn-line:#7d6a22;--warn-ink:#f6e8ae;
+ --bad-bg:#3a1f25;--bad-line:#94434d;--bad-ink:#ffd5d8;
+ --ok-bg:#113527;--ok-line:#237a59;--ok-ink:#bdf0d6;
+ --ifr-bg:#261c3b;--ifr-line:#6e4da0;--ifr-ink:#e6d8ff;
+ color-scheme:dark;
+}
+@media(prefers-color-scheme:dark){
+ html:not([data-tema="claro"]){
+  --azul:#061a33;--blue:#2a6db8;--navy:#061a33;--sinal:#0f58ad;
+  --bg:#09131f;--surface:#112033;--surface-2:#0d1a2a;--ink:#e8eef5;--muted:#9db0c4;
+  --line:#24374c;--line-strong:#3e566f;--focus:#ffc20e;
+  --chip:#1c4a7e;--chip-ink:#ffffff;
+  --weekend:#2a2711;--weekend-line:#6f6020;--holiday:#38202a;--holiday-line:#86404b;
+  --warn-bg:#2b2711;--warn-line:#7d6a22;--warn-ink:#f6e8ae;
+  --bad-bg:#3a1f25;--bad-line:#94434d;--bad-ink:#ffd5d8;
+  --ok-bg:#113527;--ok-line:#237a59;--ok-ink:#bdf0d6;
+  --ifr-bg:#261c3b;--ifr-line:#6e4da0;--ifr-ink:#e6d8ff;
+  color-scheme:dark;
+ }
+}
+
+/* ---- Base ---- */
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-body);padding-bottom:92px}
+a{color:var(--sinal)}
+html[data-tema="escuro"] a{color:#8fc0f5}
+@media(prefers-color-scheme:dark){html:not([data-tema="claro"]) a{color:#8fc0f5}}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---- Cabeçalho: faixa amarela tracejada, como a linha do centro da pista ---- */
+header:not(#oraculo-header){background:var(--azul);color:#fff;border-bottom:0;box-shadow:none;padding:16px max(18px,calc((100% - 1250px)/2)) 24px}
+header:not(#oraculo-header):after{content:"";position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;height:6px;border:0;border-radius:0;box-shadow:none;background:repeating-linear-gradient(90deg,var(--gold) 0 30px,transparent 30px 46px);pointer-events:none}
+.shield{filter:none}
+h1{font-family:var(--font-head);font-weight:700;font-size:clamp(21px,3.6vw,30px);letter-spacing:.3px;line-height:1.1}
+header:not(#oraculo-header) p{color:#c6d6e8}
+#oraculo-header{padding:14px 15px;border:0;box-shadow:none;overflow:visible}
+#oraculo-header:after{content:none}
+.theme-toggle{position:absolute;z-index:3;right:84px;top:50%;transform:translateY(-50%);width:42px;height:42px;padding:0;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center}
+.theme-toggle:hover{background:rgba(255,255,255,.2)}
+@media(max-width:650px){.theme-toggle{right:76px;width:38px;height:38px;font-size:18px}}
+#authUserBar{background:#05172c;color:#e1ebf5;border-bottom:1px solid #16355a}
+#authUserBar button{background:transparent;border:1px solid #4a6a8e;color:#fff;border-radius:6px}
+#roleModeBar{background:var(--surface);color:var(--ink);border-top:0;border-bottom:1px solid var(--line)}
+#roleModeBar .role-mode-caption{color:var(--muted)}
+#roleModeBar button{background:transparent;color:var(--ink);border:1px solid var(--line-strong);border-radius:6px;font-weight:600}
+#roleModeBar button.active{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+
+/* ---- Navegação ---- */
+.tabs{background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:none;padding:6px}
+.tab{background:transparent;color:var(--ink);border:1px solid transparent;border-radius:7px;font-family:var(--font-head);font-weight:600;font-size:15px;letter-spacing:.2px;box-shadow:none}
+.tab .nav-ico{color:var(--muted)}
+.tab:hover{background:var(--surface-2)}
+.tab.active{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);box-shadow:none}
+.tab.active .nav-ico{color:var(--gold-ink)}
+.tab.destaque-nav{background:var(--surface-2);color:var(--ink);border:1px solid var(--sinal);box-shadow:none}
+.tab.destaque-nav .nav-ico{color:var(--sinal)}
+.tab.destaque-nav.active{background:var(--gold);color:var(--gold-ink);border:1px solid var(--gold);box-shadow:none}
+.tab.destaque-nav.active .nav-ico{color:var(--gold-ink)}
+@media(max-width:650px){
+ body{padding-bottom:92px}
+ header:not(#oraculo-header){padding:14px 14px 20px}
+ .tabs{background:var(--azul);border:1px solid rgba(255,255,255,.16);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.38);backdrop-filter:none}
+ .tab{color:#d3e2f2;font-size:12px}
+ .tab .nav-ico{color:#9fbbd8}
+ .tab:hover{background:rgba(255,255,255,.08)}
+ .tab.destaque-nav{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3);color:#e4eef9}
+ .tab.destaque-nav .nav-ico{color:#bcd5ee}
+ .tab.active,.tab.destaque-nav.active{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+ .tab.active .nav-ico,.tab.destaque-nav.active .nav-ico{color:var(--gold-ink)}
+}
+
+/* ---- Painéis, títulos, formulários ---- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:none;color:var(--ink)}
+h2,h3{color:var(--ink);font-family:var(--font-head);font-weight:700;letter-spacing:.1px}
+h2{font-size:22px;line-height:1.15}h3{font-size:17px}
+label{color:var(--muted);font-weight:600}
+input,select,textarea{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-radius:6px;min-height:42px;font-family:inherit}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--focus);outline-offset:0;border-color:var(--ink)}
+button{background:var(--blue);border:1px solid var(--blue);color:#fff;border-radius:6px;box-shadow:none;font-family:var(--font-head);font-weight:600;font-size:15px;letter-spacing:.2px}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button.secondary{background:transparent;color:var(--ink);border:1px solid var(--line-strong)}
+button.secondary:hover:not(:disabled){background:var(--surface-2);filter:none}
+button.danger{background:var(--red);border-color:var(--red);color:#fff}
+button.good{background:var(--green);border-color:var(--green);color:#fff}
+.small{color:var(--muted)}
+.metric,.pro-metric{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;color:var(--ink)}
+.metric strong{color:var(--ink);font-family:var(--font-head);font-size:28px;font-weight:700}
+.metric span{color:var(--muted)}
+table{color:var(--ink)}
+th{background:var(--surface-2);color:var(--muted);font-weight:700}
+td,th{border-bottom:1px solid var(--line)}
+.rankbar{background:var(--line)}
+.rankbar span{background:var(--sinal)}
+.operator,.event-line{border-bottom-color:var(--line)}
+.operator-access{background:var(--surface-2);border:1px solid var(--line);border-radius:6px}
+.pill{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.pill.red{background:var(--red);color:#fff;border-color:var(--red)}
+.pill.gold{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+#syncStatus{color:#bfe9d3!important}
+
+/* ---- Faixas de aviso: a cor fica na borda lateral ---- */
+.notice,.alert-item{background:var(--warn-bg);border:1px solid var(--warn-line);border-left:6px solid var(--gold);border-radius:6px;color:var(--warn-ink)}
+.success,.alert-item.ok{background:var(--ok-bg);border:1px solid var(--ok-line);border-left:6px solid var(--green);border-radius:6px;color:var(--ok-ink)}
+.alert-item.critical{background:var(--bad-bg);border:1px solid var(--bad-line);border-left:6px solid var(--red);color:var(--bad-ink)}
+
+/* ---- Calendário ---- */
+.calendar{gap:4px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:4px;color:var(--ink)}
+.dayhead{font-family:var(--font-head);font-weight:700;font-size:16px}
+.day.weekend{background:var(--weekend);border-color:var(--weekend-line)}
+.day.holiday{background:var(--holiday);border-color:var(--holiday-line)}
+.day small{color:var(--muted)}
+.dow{color:var(--muted);font-family:var(--font-head);font-weight:600}
+.assignment{background:var(--chip);color:var(--chip-ink);border-radius:3px;font-weight:500}
+#personalMonthGrid .day{background:var(--surface);border:1px solid var(--line)}
+#personalMonthGrid .day.weekend{background:var(--weekend);border-color:var(--weekend-line)}
+#personalMonthGrid .day.holiday{background:var(--holiday);border-color:var(--holiday-line)}
+#personalMonthGrid .day:hover{border-color:var(--sinal);filter:none}
+@media(max-width:650px){.dayhead{font-size:13px}}
+
+/* ---- Meu Plantão: a "placa azul" de serviço (o ponto de destaque do visual) ---- */
+.personal-dashboard{background:var(--sinal);color:#fff;border:0;border-radius:14px;padding:20px;box-shadow:inset 0 0 0 4px var(--sinal),inset 0 0 0 6px rgba(255,255,255,.92)}
+.personal-dashboard h2,.personal-dashboard h3,.personal-hero{color:#fff}
+.personal-dashboard .small{color:#d3e4f7}
+.personal-tile{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.34);border-radius:8px}
+.personal-tile strong{color:#fff;font-family:var(--font-head);font-weight:700}
+.personal-tile span{color:#e3eefb}
+.duty-month{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.duty-month strong{color:var(--gold-ink);font-size:clamp(36px,6vw,48px);line-height:1}
+.duty-month span{color:var(--gold-ink);font-weight:600}
+.duty-year{opacity:1}
+.duty-year strong{color:#fff}.duty-year span{color:#e3eefb}
+@media(max-width:650px){.personal-dashboard{padding:16px}}
+.personal-day-summary{background:var(--surface-2);border:1px solid var(--line);border-radius:6px}
+.personal-day-summary .team-member{background:var(--surface);border:1px solid var(--line-strong);color:var(--ink);border-radius:4px}
+.personal-day-summary .day-event{border-top-color:var(--line)}
+.quick-action-grid button{border-radius:6px}
+
+/* ---- IFR ---- */
+.ifr-card{background:var(--surface);border:1px solid var(--line);border-left:6px solid #7b3fc4}
+.ifr-summary{background:var(--ifr-bg);border:1px solid var(--ifr-line);color:var(--ifr-ink);border-radius:6px}
+
+/* ---- Administração ---- */
+.admin-tools{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--gold)}
+.schedule-primary{background:var(--surface);border:1px solid var(--line-strong);border-left:8px solid var(--gold);box-shadow:none}
+.schedule-primary> .row h2{color:var(--ink);font-size:clamp(22px,3.2vw,28px)}
+.schedule-note{background:var(--surface-2);border:1px solid var(--line);border-radius:6px}
+.schedule-note summary{color:var(--ink)}
+.schedule-note summary:after,.more-personal summary:after{color:var(--sinal)}
+html[data-tema="escuro"] .schedule-note summary:after,html[data-tema="escuro"] .more-personal summary:after{color:var(--gold)}
+@media(prefers-color-scheme:dark){html:not([data-tema="claro"]) .schedule-note summary:after,html:not([data-tema="claro"]) .more-personal summary:after{color:var(--gold)}}
+.more-personal{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.more-personal summary{color:var(--ink);font-family:var(--font-head);font-weight:700;font-size:17px}
+.generate-main,.generate-icon,.add-operator-icon{background:var(--gold);color:var(--gold-ink);border:1px solid #e0a800;border-radius:8px;box-shadow:none;font-family:var(--font-head);font-weight:700;letter-spacing:.3px}
+.generate-main{font-size:19px}
+.add-operator-icon>span:first-child{background:var(--azul);color:var(--gold)}
+html[data-tema="escuro"] .add-operator-icon>span:first-child{background:#061a33}
+.new-operator-form{background:var(--surface-2);border:1px solid var(--line-strong);border-radius:6px}
+
+/* ---- Janelas ---- */
+.modal{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-radius:10px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.modal .small{color:var(--muted)}
+.operator-check{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:6px}
+.operator-check.unavailable{background:var(--surface-2);opacity:.55}
+
+/* ---- Entrada (login) ---- */
+#authGate{background:var(--azul)}
+#authCard{background:var(--surface);color:var(--ink);border-radius:12px;border-top:6px solid var(--gold);box-shadow:0 24px 70px rgba(0,0,0,.45)}
+#authCard h2{color:var(--ink);font-family:var(--font-head);font-size:28px}
+#authCard .auth-sub{color:var(--muted)}
+#authCard label{color:var(--muted)}
+#authCard input,#authCard select{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-radius:6px}
+#authCard button{border-radius:6px;font-family:var(--font-head);font-weight:600;font-size:16px}
+#authSubmit{background:var(--blue);color:#fff}
+.auth-secondary{background:transparent;color:var(--ink);border:1px solid var(--line-strong)!important}
+#authMsg{color:var(--ink)}
+#authMsg.error{color:#c62f2f}#authMsg.ok{color:#0b7a55}
+html[data-tema="escuro"] #authMsg.error{color:#ff9aa0}html[data-tema="escuro"] #authMsg.ok{color:#7fe0b3}
+#authPending{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);border-left:6px solid var(--gold);border-radius:6px}
+#adminApproval{background:var(--surface-2)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-left:6px solid var(--gold)!important;border-radius:6px!important}
+.approval-row{border-top-color:var(--line)!important}
+.approval-row select{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-radius:6px}
+
+/* ---- Área do operador ---- */
+#operatorHome .op-card{background:var(--surface);border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+#operatorHome h2,#operatorHome h3{color:var(--ink)}
+#operatorHome .op-muted{color:var(--muted)}
+#operatorHome .op-stat{background:var(--surface-2);border:1px solid var(--line);border-radius:6px}
+#operatorHome .op-stat strong{color:var(--ink);font-family:var(--font-head);font-size:28px}
+#operatorHome .op-event{border-bottom-color:var(--line)}
+#operatorHome .op-status{background:var(--ok-bg);color:var(--ok-ink);border-left:6px solid var(--green);border-radius:6px}
+
+/* ---- Inspetor Oráculo ---- */
+#oraculo-fab{background:var(--gold);color:var(--gold-ink);box-shadow:0 4px 16px rgba(0,0,0,.35)}
+#oraculo-panel{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-radius:12px}
+#oraculo-header{background:var(--azul)}
+#oraculo-header .avatar{background:rgba(255,255,255,.14)}
+#oraculo-message{background:var(--surface-2);color:var(--ink)}
+
+</style>
+<script>
+(function(){var b=document.getElementById("themeToggle");if(!b)return;function efetivo(){var t=document.documentElement.getAttribute("data-tema");if(t)return t;return window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro"}b.addEventListener("click",function(){var n=efetivo()==="escuro"?"claro":"escuro";document.documentElement.setAttribute("data-tema",n);try{localStorage.setItem("prf-tema",n)}catch(e){}var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",n==="escuro"?"#061a33":"#0a2d57")})})();
+</script>
 </body></html>
