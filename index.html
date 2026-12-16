@@ -273,7 +273,7 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 <div class="row" style="margin-top:12px"><button class="secondary" id="clearAvailability">Limpar marcações deste mês</button><span class="small">Toque em um dia para alternar: sem marcação → disponível → preferência → indisponível.</span></div></div>
 </section>
 <section id="individual" class="panel active">
-<div class="card"><h2>Meu Plantão</h2><p class="small">Visão individual da escala e dos compromissos.</p><div class="grid"><div><label>Selecionar operador</label><select id="individualOperator"></select></div></div><span id="individualNext" hidden></span></div>
+<div class="card"><h2>Meu Plantão</h2><p class="small">Visão individual da escala e dos compromissos.</p><div class="grid"><div><label>Selecionar operador</label><select id="individualOperator"></select></div></div><div class="actions" style="margin-top:12px"><button type="button" class="good vac-open">🏖️ Cadastrar férias</button></div><span id="individualNext" hidden></span></div>
 <div class="card" id="personalCalendarCard">
  <div class="row between"><div><h2>Minha agenda</h2><p class="small">Escala, disponibilidade e compromissos em um só lugar. Toque em um dia para registrar.</p></div><div class="actions"><button type="button" class="secondary" id="personalCalendarMode">Ver agenda</button></div></div>
  <div class="row between" style="margin:10px 0"><div class="actions"><button class="secondary" id="personalPrev">‹</button><strong id="personalMonthLabel">Mês</strong><button class="secondary" id="personalNext">›</button></div><button type="button" id="personalToday" class="secondary">Hoje</button></div>
@@ -281,6 +281,7 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
  <div id="personalMonthGrid" class="calendar"></div><div id="personalAgendaList" style="display:none;margin-top:12px"></div>
 
 </div>
+<div class="card" id="vacationCard"><div class="row between"><div><h2>🏖️ Minhas férias</h2><p class="small">Cadastre o período das suas férias. Elas bloqueiam seus plantões na escala assim que forem aprovadas.</p></div><button type="button" class="good vac-open">Cadastrar férias</button></div><div id="vacList" class="small" style="margin-top:8px">Carregando...</div></div>
 <div id="myDutyDashboard" class="card personal-dashboard" style="margin-top:12px"><div class="personal-hero" id="myDutyHero"></div><div class="grid duty-counts" style="margin-top:12px"><div class="personal-tile duty-month"><strong id="individualMonthCount">0</strong><span id="individualMonthLabel">Plantões do mês</span></div><div class="personal-tile duty-year"><strong id="individualCount">0</strong><span id="individualYearLabel">Plantões do ano</span></div><div class="personal-tile"><strong id="individualVacation">0</strong><span>Dias de férias no ano</span></div></div><div class="grid" style="margin-top:12px"><div class="personal-tile"><h3>Próximos compromissos</h3><div id="myDutyEvents" class="small">Selecione um operador.</div></div><div class="personal-tile"><h3>Minha escala</h3><div id="myDutyShifts" class="small"></div></div></div></div>
 <div class="card" id="avisosCard" style="display:none"><div class="row between"><div><h2>🔔 Avisos da escala <span id="avisosBadge" class="pill red" style="display:none"></span></h2><p class="small">Você é avisado aqui quando um plantão seu for incluído, removido ou trocado.</p></div><div class="actions"><button type="button" class="secondary" id="avisosNotifyBtn" style="display:none">Ativar avisos no aparelho</button><button type="button" class="secondary" id="avisosReadAll" style="display:none">Marcar como lidos</button></div></div><div id="avisosList" class="small">Carregando...</div></div>
 <div class="card" id="swapCard"><div class="row between"><div><h2>🔁 Troca de plantão</h2><p class="small">Peça a um colega para cobrir ou trocar um plantão futuro. Ele precisa aceitar e a administração aprova. A troca só vale depois da aprovação.</p></div><button type="button" class="secondary" id="swapRefresh">Atualizar</button></div>
@@ -309,6 +310,11 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 <div id="personalEventForm" style="display:none"><label>O que deseja registrar?</label><select id="personalEventType"><option value="available">Disponibilidade</option><option value="preferred">Preferência de plantão</option><option value="unavailable">Indisponibilidade</option><option value="mission">Missão</option><option value="ifr">IFR</option><option value="vacation">Férias</option><option value="hearing">Audiência</option><option value="urgent">Urgência</option><option value="other">Outro compromisso</option></select>
 <div id="personalEventFields"><label>Título</label><input id="personalEventTitle" placeholder="Nome do evento"><div class="grid"><div><label>Data inicial</label><input type="date" id="personalEventStart"></div><div><label>Data final</label><input type="date" id="personalEventEnd"></div><div><label>Horário</label><input type="time" id="personalEventTime" value="09:00"></div></div><div id="personalIfrFields" style="display:none"><label>Duração do IFR</label><select id="personalIfrDuration"><option value="6">6 horas</option><option value="12">12 horas</option></select><p class="small">O sistema acrescenta automaticamente 12 horas de descanso após o IFR.</p></div><label>Descrição</label><textarea id="personalEventDescription" rows="2" placeholder="Detalhes (opcional)"></textarea></div>
 <div class="actions" style="margin-top:14px"><button type="button" class="secondary" id="personalEventCancel">Voltar</button><button type="button" class="good" id="personalEventSave">Salvar na agenda</button></div></div></div></div>
+<div class="modal-backdrop" id="vacationModal" role="dialog" aria-modal="true" aria-labelledby="vacTitle"><div class="modal"><div class="modal-head"><div><h2 id="vacTitle">Cadastrar férias</h2><div class="small" id="vacSubtitle"></div></div><button class="secondary" type="button" id="vacClose">Fechar</button></div>
+<div class="grid" style="margin-top:12px"><div><label for="ferStart">Primeiro dia de férias</label><input type="date" id="ferStart"></div><div><label for="ferEnd">Último dia de férias</label><input type="date" id="ferEnd"></div></div>
+<label for="vacNote" style="margin-top:10px">Observação (opcional)</label><textarea id="vacNote" rows="2" maxlength="300" placeholder="Ex.: férias de janeiro, 1ª parcela"></textarea>
+<div id="vacPreview" class="small" style="margin-top:10px"></div><div id="vacStatus" class="small" style="margin-top:8px;color:#b42318"></div>
+<div class="actions" style="margin-top:14px"><button type="button" class="secondary" id="vacCancel">Cancelar</button><button type="button" class="good" id="vacSave">Enviar pedido</button></div></div></div>
 <div class="modal-backdrop" id="operatorEditModal" role="dialog" aria-modal="true" aria-labelledby="operatorEditTitle"><div class="modal"><div class="modal-head"><div><h2 id="operatorEditTitle">Editar operador</h2><div class="small">Atualize os dados funcionais e de contato.</div></div><button class="secondary" type="button" onclick="closeOperatorEdit()">Fechar</button></div><input type="hidden" id="editOperatorId"><div class="grid" style="margin-top:12px"><div><label for="editOperatorName">Nome completo</label><input id="editOperatorName" autocomplete="name"></div><div><label for="editOperatorMatricula">Matrícula funcional</label><input id="editOperatorMatricula"></div><div><label for="editOperatorEmail">E-mail funcional da PRF</label><input id="editOperatorEmail" type="email" autocomplete="email"></div><div><label for="editOperatorCpf">CPF</label><input id="editOperatorCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></div><div><label for="editOperatorPhone">Telefone / WhatsApp com DDD</label><input id="editOperatorPhone" placeholder="Um ou mais números, separados por vírgula"></div><div><label for="editOperatorBirthDate">Data de nascimento</label><input id="editOperatorBirthDate" type="date"></div></div><p class="small">Se houver mais de um telefone, separe os números por vírgula.</p><div class="modal-actions"><span></span><div class="actions"><button class="secondary" type="button" onclick="closeOperatorEdit()">Cancelar</button><button class="good" type="button" onclick="saveOperatorEdit()">Salvar alterações</button></div></div></div></div>
 <div class="modal-backdrop" id="shiftModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modal-head"><div><h2 id="modalTitle">Editar plantão</h2><div class="small" id="modalDate"></div></div><button class="secondary" type="button" onclick="closeShiftModal()">Fechar</button></div><p class="small">Marque quem vai trabalhar neste dia. Operadores em férias aparecem desabilitados.</p><div id="modalOperators" class="operator-checks"></div><label for="modalStart">Horário de início</label><input id="modalStart" type="time"><div class="small" id="modalEnd" style="margin-top:6px"></div><div class="modal-actions"><button class="danger" id="deleteShift" type="button" onclick="deleteCurrentShift()">Remover plantão</button><div class="actions"><button class="secondary" type="button" onclick="closeShiftModal()">Cancelar</button><button class="good" type="button" onclick="saveShiftModal()">Salvar alterações</button></div></div></div></div>
 <footer class="small" style="text-align:center;padding:12px">Escala PRF · Dados compartilhados pelo Supabase. Faça backups periódicos.</footer>
@@ -346,6 +352,7 @@ function showAuthMode(mode){
  authMode=mode;
  $("signupNameWrap").style.display=mode==="signup"?"block":"none";
  $("authSubmit").textContent=mode==="signup"?"Criar conta":"Entrar";
+ $("showSignup").textContent=mode==="signup"?"Já tenho cadastro":"Criar cadastro";
  $("authPassword").autocomplete=mode==="signup"?"new-password":"current-password";
  $("keepConnected").style.display=mode==="signup"?"none":"inline-block";
  $("keepConnected").parentElement.style.display=mode==="signup"?"none":"flex";
@@ -663,9 +670,15 @@ async function handleAuthSubmit(){
    const nome=$("signupName").value.trim();
    if(!nome){authMessage("Informe seu nome completo.","error");return}
    const {data,error}=await supabaseClient.auth.signUp({
-    email,password,options:{data:{nome,name:nome,full_name:nome}}
+    email,password,options:{emailRedirectTo:location.origin+location.pathname,data:{nome,name:nome,full_name:nome}}
    });
    if(error)throw error;
+   // E-mail que já tem conta: o Supabase finge sucesso (não revela quem está cadastrado) e devolve "identities" vazio.
+   if(Array.isArray(data?.user?.identities)&&data.user.identities.length===0){
+    showAuthMode("login");
+    authMessage("Este e-mail já tem cadastro. Digite sua senha e toque em Entrar, ou use Esqueci a senha.","error");
+    return;
+   }
    authMessage(data.session?"Cadastro criado. Aguarde aprovação do administrador.":"Cadastro criado. Confirme seu e-mail e aguarde aprovação.","ok");
    return;
   }
@@ -711,7 +724,7 @@ async function startAuth(){
  $("showSignup").onclick=()=>showAuthMode(authMode==="signup"?"login":"signup");
  $("forgotPassword").onclick=async()=>{
   const email=$("authEmail").value.trim();if(!email){authMessage("Informe seu e-mail para receber o link de recuperação.","error");return}
-  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.href});
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
   authMessage(error?error.message:"Se o e-mail estiver cadastrado, enviaremos o link de recuperação.",error?"error":"ok");
  };
  $("authSignout").onclick=signOutFromApp;$("pendingSignout").onclick=signOutFromApp;
@@ -1675,6 +1688,7 @@ async function onSwapsAdminClick(e){
 // ---------- ligação com a tela ----------
 function setupExtras(){
  extrasWired=true;
+ setupVacation();
  const on=(id,ev,fn)=>{const el=$(id);if(el)el.addEventListener(ev,fn)};
  on('riskMonth','change',renderRisk);on('riskYear','change',renderRisk);on('eqYear','change',renderBalance);on('eqPeriod','change',renderBalance);
  on('swapColleague','change',renderSwapReturnOptions);on('swapKind','change',renderSwapReturnOptions);
@@ -1683,15 +1697,15 @@ function setupExtras(){
  on('auditRefresh','click',loadAudit);on('auditFilter','change',loadAudit);
  const ad=$('auditDetails');if(ad)ad.addEventListener('toggle',()=>{if(ad.open)loadAudit()});
  const sd=$('swapsAdminDetails');if(sd)sd.addEventListener('toggle',()=>{if(sd.open)renderSwapsAdmin()});
- setInterval(()=>{if(document.visibilityState==='visible'&&authUser&&authProfile?.ativo&&myOperatorId()){loadMySwaps();loadMyAvisos()}},30000);
+ setInterval(()=>{if(document.visibilityState==='visible'&&authUser&&authProfile?.ativo&&myOperatorId()){loadMySwaps();loadMyAvisos();loadMyVacRequests()}},30000);
  on('avisosReadAll','click',markAvisosRead);on('avisosAdminRefresh','click',renderAvisosAdmin);
  on('avisosNotifyBtn','click',async()=>{try{await Notification.requestPermission()}catch(e){}loadMyAvisos()});
  const avd=$('avisosAdminDetails');if(avd)avd.addEventListener('toggle',()=>{if(avd.open)renderAvisosAdmin()});
 }
 function renderExtras(){
  if(!extrasWired)setupExtras();
- renderRisk();renderBalance();renderSwapForm();
- if(!swapsLoadedOnce&&authUser&&authProfile?.ativo){swapsLoadedOnce=true;loadMySwaps();loadMyAvisos();if(hasAccessRole('admin'))renderSwapsAdmin()}
+ renderRisk();renderBalance();renderVacList();renderSwapForm();
+ if(!swapsLoadedOnce&&authUser&&authProfile?.ativo){swapsLoadedOnce=true;loadMySwaps();loadMyAvisos();loadMyVacRequests();if(hasAccessRole('admin'))renderSwapsAdmin()}
 }
 
 // Sugere o operador cujo e-mail cadastrado é igual ao e-mail da conta.
@@ -1938,6 +1952,91 @@ function renderBalance(){
  const top=b.rows[0],low=b.rows[b.rows.length-1];
  const resumo=b.spread<=Math.max(2,b.mean*0.1)?`<div class="alert-item ok">Distribuição equilibrada: a diferença entre quem tem mais e quem tem menos é de ${b.spread} plantão(ões).</div>`:`<div class="alert-item">Diferença de <b>${b.spread}</b> plantões entre ${escapeHtml(top.o.name)} (${top.shifts}) e ${escapeHtml(low.o.name)} (${low.shifts}). A média do grupo é ${fmt1(b.mean)}. O gerador já dá prioridade a quem tem menos plantões; a diferença também pode vir de férias e afastamentos.</div>`;
  box.innerHTML=renderRuleChecks(y)+resumo+`<div class="tablewrap"><table><thead><tr><th>Operador</th><th>Plantões</th><th>Sábados</th><th>Feriados</th><th>Horas</th><th>Saldo de horas</th><th>Férias (dias)</th><th>Situação</th></tr></thead><tbody>`+b.rows.map(r=>`<tr><td><b>${escapeHtml(r.o.name)}</b></td><td style="min-width:130px">${r.shifts}<div class="eq-bar ${r.status}"><span style="width:${Math.round(r.shifts/b.max*100)}%"></span></div></td><td>${r.sat}</td><td>${r.hol}</td><td>${r.hours} h</td><td>${ps.value==='year'||r.bank?`${r.bank>0?'+':''}${fmt1(r.bank)} h`:'—'}</td><td>${r.vac}</td><td>${chip(r)}</td></tr>`).join('')+`</tbody></table></div><p class="small" style="margin-top:8px">Conta os plantões já escalados (inclusive os travados). Saldo de horas = horas escaladas + crédito de férias − horas esperadas, somado nos meses do período. Acima/abaixo: mais de 10% (ou 2 plantões) da média do grupo.</p>`;
+}
+// ---------- Botão "Cadastrar férias" em Meu Plantão ----------
+let vacReqCache=[];
+function vacTargetOp(){return hasAccessRole('admin')?($('individualOperator')?.value||myOperatorId()):myOperatorId()}
+function vacDayCount(s,e){return Math.round((date(e)-date(s))/864e5)+1}
+function openVacationModal(){
+ const admin=hasAccessRole('admin'),op=vacTargetOp();
+ if(!op){alert('Sua conta ainda não está vinculada a um operador. Peça à administração para fazer o vínculo.');return}
+ $('vacTitle').textContent=admin?'Cadastrar férias':'Pedir férias';
+ $('vacSubtitle').textContent=admin?`Operador: ${nameOf(op)} · vale imediatamente na escala`:`${nameOf(op)} · o pedido segue para aprovação da administração`;
+ $('vacSave').textContent=admin?'Cadastrar férias':'Enviar pedido';
+ $('ferStart').value='';$('ferEnd').value='';$('vacNote').value='';$('vacPreview').textContent='';$('vacStatus').textContent='';
+ const min=admin?'':iso(new Date());$('ferStart').min=min;$('ferEnd').min=min;
+ $('vacationModal').classList.add('open');
+}
+function closeVacationModal(){$('vacationModal').classList.remove('open')}
+function vacPreviewUpdate(){
+ const s=$('ferStart').value,e=$('ferEnd').value,box=$('vacPreview'),op=vacTargetOp();
+ if(s&&(!e||e<s)){$('ferEnd').value=s}
+ const end=$('ferEnd').value;
+ if(!s||!end||s>end||!op){box.textContent='';return}
+ const days=vacDayCount(s,end),own=[];
+ for(let d=new Date(s+'T12:00:00'),n=0;iso(d)<=end&&n<400;d.setDate(d.getDate()+1),n++){const k=iso(d),sh=shiftOn(k);if(sh&&sh.ops.includes(op))own.push(k)}
+ let html=`<b>${days} dia(s) corridos</b> · ${fmt(s)} a ${fmt(end)}.`;
+ if(own.length)html+=`<br>${own.length} plantão(ões) seu(s) caem nesse período: ${shortDates(own)}. Eles serão refeitos pela escala depois que as férias valerem.`;
+ if((state.vacations||[]).some(v=>v.op===op&&v.start<=end&&v.end>=s))html+='<br>⚠ Já existem férias cadastradas que se sobrepõem a esse período.';
+ if(hasAccessRole('admin')){const imp=impactFor({tipo:'ferias',data_inicio:s,data_fim:end,perfis:{operador_id:op}},[]);html+=imp.html}
+ box.innerHTML=html;
+}
+async function saveVacation(){
+ const admin=hasAccessRole('admin'),op=vacTargetOp(),s=$('ferStart').value,e=$('ferEnd').value,note=$('vacNote').value.trim(),st=$('vacStatus'),btn=$('vacSave');
+ st.textContent='';
+ if(!op){st.textContent='Conta sem operador vinculado.';return}
+ if(!s||!e){st.textContent='Informe o primeiro e o último dia das férias.';return}
+ if(s>e){st.textContent='O último dia não pode ser antes do primeiro.';return}
+ if(vacDayCount(s,e)>120){st.textContent='Período muito longo (máximo de 120 dias). Divida em mais de um pedido.';return}
+ if(!admin&&e<iso(new Date())){st.textContent='Esse período já passou. Peça à administração para registrar.';return}
+ if((state.vacations||[]).some(v=>v.op===op&&v.start<=e&&v.end>=s)){st.textContent='Já existem férias cadastradas que se sobrepõem a esse período.';return}
+ if(!admin&&vacReqCache.some(r=>r.status==='pendente'&&r.data_inicio<=e&&r.data_fim>=s)){st.textContent='Você já tem um pedido de férias aguardando aprovação nesse período.';return}
+ btn.disabled=true;
+ try{
+  if(admin){
+   adminRegister('vacation',op,{start:s,end:e});
+   closeVacationModal();renderVacList();
+   alert('Férias cadastradas. O operador fica indisponível nesse período e a escala dos meses futuros foi recalculada.');
+  }else{
+   if(!authUser||!supabaseClient)throw new Error('Entre na sua conta para enviar o pedido.');
+   if(String(authProfile?.operador_id||'')!==String(op))throw new Error('O pedido deve ser feito no seu próprio perfil.');
+   const {error}=await supabaseClient.rpc('solicitacoes_criar',{p_tipo:'ferias',p_data_inicio:s,p_data_fim:e,p_observacoes:note||`Férias de ${fmt(s)} a ${fmt(e)}`,p_detalhes:{}});
+   if(error)throw error;
+   closeVacationModal();
+   alert('Pedido de férias enviado para aprovação da administração.');
+   await loadMyVacRequests();
+  }
+ }catch(err){st.textContent='Não foi possível concluir: '+(err.message||err)}
+ finally{btn.disabled=false}
+}
+async function loadMyVacRequests(){
+ vacReqCache=[];
+ if(supabaseClient&&authUser&&authProfile?.ativo){
+  const {data,error}=await supabaseClient.from('solicitacoes_ausencia').select('id,tipo,data_inicio,data_fim,status,motivo_rejeicao').eq('user_id',authUser.id).eq('tipo','ferias').order('criado_em',{ascending:false}).limit(20);
+  if(!error)vacReqCache=data||[];
+ }
+ renderVacList();
+}
+function renderVacList(){
+ const box=$('vacList');if(!box)return;
+ const op=vacTargetOp();
+ if(!op){box.textContent='Sua conta ainda não está vinculada a um operador.';return}
+ const mine=op===myOperatorId(),year=new Date().getFullYear()+'-01-01';
+ const line=(a,b,extra)=>`<div class="event-line"><div style="flex:1"><b>${fmt(a)} a ${fmt(b)}</b> <span class="small">(${vacDayCount(a,b)} dias)</span>${extra||''}</div></div>`;
+ const approved=(state.vacations||[]).filter(v=>v.op===op&&v.end>=year).sort((a,b)=>a.start.localeCompare(b.start));
+ const pending=mine?vacReqCache.filter(r=>r.status==='pendente'):[],rejected=mine?vacReqCache.filter(r=>r.status==='rejeitada').slice(0,3):[];
+ let h='';
+ if(pending.length)h+='<h3>Aguardando aprovação</h3>'+pending.map(r=>line(r.data_inicio,r.data_fim,' <span class="pill gold">pendente</span>')).join('');
+ if(approved.length)h+='<h3 style="margin-top:12px">Férias na escala</h3>'+approved.map(v=>line(v.start,v.end,'')).join('');
+ if(rejected.length)h+='<h3 style="margin-top:12px">Pedidos rejeitados</h3>'+rejected.map(r=>line(r.data_inicio,r.data_fim,` <span class="pill red">rejeitado</span>${r.motivo_rejeicao?`<div class="small">${escapeHtml(r.motivo_rejeicao)}</div>`:''}`)).join('');
+ box.innerHTML=h||'Nenhuma férias cadastrada este ano.';
+}
+function setupVacation(){
+ const on=(id,ev,fn)=>{const el=$(id);if(el)el.addEventListener(ev,fn)};
+ document.querySelectorAll('.vac-open').forEach(b=>b.addEventListener('click',openVacationModal));
+ on('vacClose','click',closeVacationModal);on('vacCancel','click',closeVacationModal);on('vacSave','click',saveVacation);
+ on('ferStart','change',vacPreviewUpdate);on('ferEnd','change',vacPreviewUpdate);
+ on('individualOperator','change',renderVacList);
 }
 /* ===== FIM DOS NOVOS RECURSOS ===== */
 
