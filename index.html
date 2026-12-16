@@ -240,6 +240,7 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 <details class="more-personal"><summary>Agenda do grupo · calendário da equipe</summary><div class="details-content"><div class="card"><h2>Calendário da equipe</h2><p class="small">Consulte a escala e os compromissos de todos os operadores.</p><div class="grid"><div><label>Operador</label><select id="adminOperatorFilter"><option value="all">Todos os operadores</option></select></div><div><label>Mês</label><select id="adminMonth"></select></div><div><label>Ano</label><select id="adminYear"></select></div></div><div class="calendar" id="adminCalendar" style="margin-top:12px"></div><div id="adminAgenda" style="margin-top:12px"></div></div></div></details>
 <details class="more-personal"><summary>Gestão geral · geração e backup da escala</summary><div class="details-content"><div class="card admin-tools"><div class="row between"><div><h2>Gestão Geral</h2><p class="small">Área de administração: visão consolidada e geração da escala.</p></div><span class="pill gold">ADMINISTRAÇÃO</span></div><p class="small" style="margin:8px 0 0">Planeja o ano inteiro. Meses anteriores são preservados; o mês vigente exige sua aprovação e meses futuros podem ser atualizados automaticamente.</p><div class="grid" style="margin-top:12px"><div><label for="monthlyGenerateMonth">Mês para geração mensal</label><select id="monthlyGenerateMonth"></select></div><div><label for="monthlyGenerateYear">Ano</label><select id="monthlyGenerateYear"></select></div></div><p class="small" style="margin:7px 0 0">Recalcula somente o mês escolhido. No mês vigente, pede aprovação antes de aplicar.</p><div class="actions" style="margin-top:12px"><button class="secondary" id="export">Exportar backup</button></div></div></div></details>
 <details class="more-personal" id="swapsAdminDetails"><summary>🔁 Trocas de plantão · aprovação <span id="swapsAdminCount" class="small"></span></summary><div class="details-content"><div class="card"><div class="row between"><h2>Trocas de plantão</h2><button type="button" class="secondary" id="swapsAdminRefresh">Atualizar</button></div><p class="small">Pedidos já aceitos pelo colega aguardam sua decisão. Ao aprovar, o sistema confere as regras e troca os operadores na escala; os plantões trocados ficam travados contra recálculo automático.</p><div id="swapsAdminList">Abra para carregar.</div></div></div></details>
+<details class="more-personal" id="extraAdminDetails"><summary>➕ Plantões extras · aprovação <span id="extraAdminCount" class="small"></span></summary><div class="details-content"><div class="card"><div class="row between"><h2>Plantões extras</h2><button type="button" class="secondary" id="extraAdminRefresh">Atualizar</button></div><p class="small">Pedidos de operadores para entrar num plantão que já existe. Ao aprovar, o operador é incluído e o plantão fica travado contra recálculo automático.</p><div id="extraAdminList">Abra para carregar.</div></div></div></details>
 <details class="more-personal" id="avisosAdminDetails"><summary>📣 Avisos enviados · quem já leu</summary><div class="details-content"><div class="card"><div class="row between"><h2>Avisos de mudança na escala</h2><button type="button" class="secondary" id="avisosAdminRefresh">Atualizar</button></div><p class="small">Quando a escala muda, os operadores afetados são avisados automaticamente. Para quem ainda não leu, use o botão do WhatsApp.</p><div id="avisosAdminList">Abra para carregar.</div></div></div></details>
 <details class="more-personal" id="auditDetails"><summary>📝 Registro de alterações · quem mudou o quê</summary><div class="details-content"><div class="card"><div class="row between"><h2>Registro de alterações</h2><div class="row"><select id="auditFilter" style="width:auto"><option value="">Tudo</option><option value="escala">Escala</option><option value="disponibilidade">Disponibilidade</option><option value="troca">Trocas</option><option value="ausencia">Ausências</option><option value="cadastro">Cadastros</option><option value="acesso">Acessos</option></select><button type="button" class="secondary" id="auditRefresh">Atualizar</button></div></div><p class="small">Mostra as últimas 100 alterações. Os registros não podem ser editados nem apagados.</p><div id="auditList" class="small">Abra para carregar.</div></div></div></details>
 <details class="more-personal"><summary>Histórico de atualizações</summary><div class="details-content"><div class="card"><h2>Histórico de atualizações da escala</h2><div id="scheduleHistoryList"><p class="small">Nenhuma atualização registrada.</p></div></div></div></details>
@@ -308,8 +309,16 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 <div class="card" id="vacationCard"><div class="row between"><div><h2>🏖️ Minhas férias</h2><p class="small">Cadastre o período das suas férias. Elas bloqueiam seus plantões na escala assim que forem aprovadas.</p></div><button type="button" class="good vac-open">Cadastrar férias</button></div><div id="vacList" class="small" style="margin-top:8px">Carregando...</div></div>
 <div id="myDutyDashboard" class="card personal-dashboard" style="margin-top:12px"><div class="personal-hero" id="myDutyHero"></div><div class="grid duty-counts" style="margin-top:12px"><div class="personal-tile duty-month"><strong id="individualMonthCount">0</strong><span id="individualMonthLabel">Plantões do mês</span></div><div class="personal-tile duty-year"><strong id="individualCount">0</strong><span id="individualYearLabel">Plantões do ano</span></div><div class="personal-tile"><strong id="individualVacation">0</strong><span>Dias de férias no ano</span></div></div><div class="grid" style="margin-top:12px"><div class="personal-tile"><h3>Próximos compromissos</h3><div id="myDutyEvents" class="small">Selecione um operador.</div></div><div class="personal-tile"><h3>Minha escala</h3><div id="myDutyShifts" class="small"></div></div></div></div>
 <div class="card" id="avisosCard" style="display:none"><div class="row between"><div><h2>🔔 Avisos da escala <span id="avisosBadge" class="pill red" style="display:none"></span></h2><p class="small">Você é avisado aqui quando um plantão seu for incluído, removido ou trocado.</p></div><div class="actions"><button type="button" class="secondary" id="avisosNotifyBtn" style="display:none">Ativar avisos no aparelho</button><button type="button" class="secondary" id="avisosReadAll" style="display:none">Marcar como lidos</button></div></div><div id="avisosList" class="small">Carregando...</div></div>
+<div class="card" id="extraCard"><h2>➕ Plantão extra e saída de plantão</h2><p class="small">Você pode pedir para entrar num dia que já tem escala, sem indicar outro operador. Para sair de um plantão, valem as regras abaixo.</p>
+<h3>Entrar como plantão extra</h3><div class="grid"><div><label for="extraShift">Dia com escala em que você não está</label><select id="extraShift"></select></div></div>
+<label for="extraReason" style="margin-top:8px">Motivo (opcional)</label><textarea id="extraReason" rows="2" maxlength="300"></textarea>
+<button type="button" class="good" id="extraSubmit" style="margin-top:10px">Pedir plantão extra</button><div id="extraStatus" class="small" style="margin-top:8px"></div>
+<div id="extraList" class="small" style="margin-top:8px"></div>
+<h3 style="margin-top:16px">Sair de um plantão</h3><div class="grid"><div><label for="leaveShift">Meu plantão</label><select id="leaveShift"></select></div></div>
+<p id="leaveInfo" class="small" style="margin-top:8px"></p>
+<div class="actions"><button type="button" class="danger" id="leaveSubmit">Sair do plantão</button><button type="button" class="secondary" id="leaveGoSwap" style="display:none">Pedir troca</button></div><div id="leaveStatus" class="small" style="margin-top:8px"></div></div>
 <div class="card" id="swapCard"><div class="row between"><div><h2>🔁 Troca de plantão</h2><p class="small">Peça a um colega para cobrir ou trocar um plantão futuro. Ele precisa aceitar e a administração aprova. A troca só vale depois da aprovação.</p></div><button type="button" class="secondary" id="swapRefresh">Atualizar</button></div>
-<p id="swapNoLink" class="small" style="display:none">Sua conta ainda não está vinculada a um operador da escala.</p>
+<p id="swapNoLink" class="small" style="display:none">Este recurso é para contas com o perfil Operador, vinculadas a um operador da escala.</p>
 <div id="swapFormWrap"><div class="grid"><div><label for="swapMyShift">Meu plantão</label><select id="swapMyShift"></select></div><div><label for="swapColleague">Colega</label><select id="swapColleague"></select></div><div><label for="swapKind">Tipo</label><select id="swapKind"><option value="cobertura">Cobertura: o colega assume meu plantão</option><option value="troca">Troca: eu assumo um plantão do colega</option></select></div></div>
 <div id="swapReturnWrap" style="display:none"><label for="swapReturnShift">Plantão do colega que vou assumir</label><select id="swapReturnShift"></select></div>
 <label for="swapReason">Motivo (opcional)</label><textarea id="swapReason" rows="2" maxlength="500"></textarea>
@@ -820,7 +829,7 @@ function workingDays(y,m){let n=0;for(let d=1;d<=new Date(y,m+1,0).getDate();d++
 function monthlyWorkload(id,y,m,source=state.shifts){const monthKey=`${y}-${String(m+1).padStart(2,'0')}`,days=workingDays(y,m),vacSet=vacationDays(id,y,m),vac=[...vacSet].filter(key=>{const d=date(key);return d.getDay()!==0&&d.getDay()!==6&&!holidays[key]}).length,expected=days*8,vacationCredit=vac*8,shiftHours=Number(state.config.hours)||16,shifts=source.filter(s=>s.ops.includes(id)&&s.date.startsWith(monthKey)).length,scheduled=shifts*shiftHours;return {expected,scheduled,vacationCredit,difference:scheduled+vacationCredit-expected,shifts,shiftHours}}
 function hasMonthlyOvertimeLimit(id,monthKey,source=state.shifts,addingHours=0){const [y,m]=monthKey.split('-').map(Number),w=monthlyWorkload(id,y,m,source);return w.difference+addingHours>40}
 function generate(mode='annual', monthOverride=null, silent=false){
- const y=Number(mode==='monthly'&&monthOverride?monthOverride.year:state.config.year),ops=state.ops;
+ const y=Number(mode==='monthly'&&monthOverride?monthOverride.year:state.config.year),ops=scaleOps();
  if(ops.length<3){if(!silent)alert("Cadastre pelo menos três operadores.");return false}
  const now=new Date(),today=iso(now),currentMonth=today.slice(0,7);
  let rangeStart,rangeEnd;
@@ -956,7 +965,7 @@ function renderMetrics(){let y=Number(state.config.year),total=state.shifts.leng
 function renderUpcoming(){let now=iso(new Date()),list=state.shifts.filter(s=>s.date>=now).slice(0,8);$("upcoming").innerHTML=list.length?list.map(s=>`<tr><td>${fmt(s.date)}</td><td>${dayName(s.date)}</td><td>${scheduleNamesHtml(s.ops)}</td><td>${s.start}–${endTime(s.start,Number(state.config.hours))}</td><td><button class="secondary" onclick="editShift('${s.id}')">Editar</button></td></tr>`).join(""):`<tr><td colspan="5">Nenhum plantão futuro cadastrado.</td></tr>`}
 function names(ids){return ids.map(id=>state.ops.find(o=>o.id===id)?.name||"Operador removido").join(", ")}
 function scheduleNamesHtml(ids){
- const me=String(authProfile?.operador_id||'');
+ const me=myOperatorId();
  const items=(ids||[]).map(id=>{const op=state.ops.find(o=>String(o.id)===String(id));const label=op?.name||'Operador removido';const mine=me&&String(id)===me;return `<li class="schedule-operator-name${mine?' is-profile-operator':''}">${escapeHtml(label)}</li>`}).join('');
  return `<ul class="schedule-operator-list">${items}</ul>`;
 }
@@ -1047,6 +1056,8 @@ async function saveOperatorAccessForOperator(button){
  if(!profileId){alert("Selecione a conta que será vinculada a este operador.");return;}
  if(!selected.length){alert("Marque pelo menos um perfil: Administrador, Operador ou Supervisor. O ambiente Usuário permanece disponível para toda conta ativa.");return;}
  if(!supabaseClient||!authProfile?.ativo||!hasAccessRole("admin")){alert("Somente um administrador pode alterar vínculos e perfis.");return;}
+ const leavesScale=!selected.includes("operador");
+ if(leavesScale&&!confirm("Sem o perfil Operador, esta pessoa NÃO entra na escala: não recebe novos plantões nem usa Meu Plantão, trocas e disponibilidade. Ela fica só com as funções de administração/supervisão. Continuar?"))return;
  button.disabled=true;button.textContent="Salvando...";
  try{
   const {data:owner,error:ownerError}=await supabaseClient.from("perfis").select("id,operador_id").eq("id",profileId).maybeSingle();
@@ -1055,7 +1066,8 @@ async function saveOperatorAccessForOperator(button){
   const {error}=await supabaseClient.rpc("admin_set_profile_access",{p_profile_id:profileId,p_operator_id:operatorId,p_roles:selected,p_active:true});
   if(error)throw error;
   if(authUser?.id===profileId){authProfile=await loadMyProfile(authUser);if(!allowedWorkspaceModes().includes(activeWorkspaceMode))activeWorkspaceMode="user";updateWorkspaceControls();}
-  audit("acesso","Vínculo e perfis alterados",{operador:operatorId,perfis:selected});alert("Vínculo e perfis atualizados com sucesso.");
+  {const op=state.ops.find(x=>x.id===operatorId);if(op){if(leavesScale)op.outOfScale=true;else delete op.outOfScale;save()}}
+  audit("acesso","Vínculo e perfis alterados",{operador:operatorId,perfis:selected});alert(leavesScale?"Perfis atualizados. Esta pessoa saiu da escala; os plantões já marcados continuam até a próxima geração.":"Vínculo e perfis atualizados com sucesso.");
   await renderOps();
   await renderChiefs();
  }catch(e){alert("Não foi possível salvar. Detalhe: "+e.message);button.disabled=false;button.textContent="Salvar vínculo e perfis";}
@@ -1187,11 +1199,10 @@ function personalEventsFor(id,year=new Date().getFullYear()){let ev=[];const add
  (state.vacations||[]).filter(x=>x.op===id).forEach(x=>add(x.start,x.end,'Férias','vacation',''));
  (state.reminders||[]).filter(x=>x.op===id).forEach(x=>add(x.date,x.date,(x.category==='IFR'?'💰 IFR · '+(x.durationHours||6)+'h':x.category+' · '+x.title),x.category==='IFR'?'ifr':x.category==='Audiência'?'hearing':x.category==='Urgência'?'urgent':'other',`${x.time||'09:00'}${x.description?' · '+x.description:''}`));
  return ev.sort((a,b)=>a.start.localeCompare(b.start));}
-function renderPersonalCalendar(){let id=$('individualOperator')?.value;if(!id||!$('personalMonthGrid'))return;let y=personalCalendarDate.getFullYear(),m=personalCalendarDate.getMonth();$('personalMonthLabel').textContent=personalCalendarDate.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});let events=personalEventsFor(id,y),first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();let html=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<div class="dow">${x}</div>`).join('');for(let i=0;i<offset;i++)html+='<div class="day muted"></div>';for(let d=1;d<=days;d++){let dateKey=iso(new Date(y,m,d)),items=events.filter(e=>e.start<=dateKey&&e.end>=dateKey),sh=shiftOn(dateKey),ownShift=!!(sh&&sh.ops.includes(id));let today=dateKey===iso(new Date()),vacationDay=items.some(e=>e.kind==='vacation');let otherEvents=items.filter(e=>e.kind!=='vacation'&&e.kind!=='shift');html+=`<button type="button" class="day ${today?'holiday':''} ${vacationDay?'personal-vacation-day':''} ${!ownShift?'personal-nonduty-day':''}" style="text-align:left;color:var(--ink);min-width:0" onclick="openPersonalEvent('${dateKey}')"><div class="dayhead"><span>${d}</span><span class="small">${vacationDay?'🏖️':ownShift?'🟡':sh?'⇄':'＋'}</span></div>${vacationDay?'<span class="personal-vacation-label">FÉRIAS</span>':''}${sh?`<div class="assignment personal-shift-assignment" style="background:${eventColor('shift')};color:${eventTextColor('shift')}"><b>🚔 Escala do dia</b>${scheduleNamesHtml(sh.ops||[])}</div>`:''}${otherEvents.slice(0,2).map(e=>`<span class="assignment" style="background:${eventColor(e.kind)};color:${eventTextColor(e.kind)}">${escapeHtml(e.title)}</span>`).join('')}${otherEvents.length>2?`<small>+${otherEvents.length-2} eventos</small>`:''}</button>`;}$('personalMonthGrid').innerHTML=html;
+function renderPersonalCalendar(){let id=$('individualOperator')?.value;if(!id||!$('personalMonthGrid'))return;let y=personalCalendarDate.getFullYear(),m=personalCalendarDate.getMonth();$('personalMonthLabel').textContent=personalCalendarDate.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});let events=personalEventsFor(id,y),first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();let html=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<div class="dow">${x}</div>`).join('');for(let i=0;i<offset;i++)html+='<div class="day muted"></div>';for(let d=1;d<=days;d++){let dateKey=iso(new Date(y,m,d)),items=events.filter(e=>e.start<=dateKey&&e.end>=dateKey);let today=dateKey===iso(new Date()),vacationDay=items.some(e=>e.kind==='vacation');html+=`<button type="button" class="day ${today?'holiday':''} ${vacationDay?'personal-vacation-day':''}" style="text-align:left;color:var(--ink);min-width:0" onclick="openPersonalEvent('${dateKey}')"><div class="dayhead"><span>${d}</span><span class="small">${vacationDay?'🏖️':'＋'}</span></div>${vacationDay?'<span class="personal-vacation-label">FÉRIAS</span>':''}${items.filter(e=>e.kind!=='vacation').slice(0,3).map(e=>e.kind==='shift'?`<div class="assignment personal-shift-assignment" style="background:${eventColor(e.kind)};color:${eventTextColor(e.kind)}"><b>Plantão</b>${scheduleNamesHtml((shiftOn(dateKey)||{}).ops||[])}</div>`:`<span class="assignment" style="background:${eventColor(e.kind)};color:${eventTextColor(e.kind)}">${escapeHtml(e.title)}</span>`).join('')}${items.filter(e=>e.kind!=='vacation').length>3?`<small>+${items.filter(e=>e.kind!=='vacation').length-3} eventos</small>`:''}</button>`;}$('personalMonthGrid').innerHTML=html;
  let upcoming=events.filter(e=>e.end>=iso(new Date())).slice(0,30);$('personalAgendaList').innerHTML=upcoming.map(e=>`<div class="event-line"><span class="event-dot" style="background:${eventTextColor(e.kind)}"></span><div><b>${fmt(e.start)}${e.end!==e.start?' a '+fmt(e.end):''} · ${escapeHtml(e.title)}</b><div class="small">${escapeHtml(e.detail)}</div></div></div>`).join('')||'<p class="small">Nenhum evento futuro.</p>';$('personalMonthGrid').style.display=personalCalendarMode==='calendar'?'grid':'none';$('personalAgendaList').style.display=personalCalendarMode==='agenda'?'block':'none';$('personalCalendarMode').textContent=personalCalendarMode==='calendar'?'Ver agenda':'Ver calendário';}
 function eventColor(k){return ({shift:'#f6d65b',available:'#dff5e8',preferred:'#fff0c2',unavailable:'#ffe1e1',mission:'#dcecff',vacation:'#dcfce7',ifr:'#eee3ff',hearing:'#fff0c2',urgent:'#ffdede',other:'#e8edf3'})[k]||'#e8edf3'}function eventTextColor(k){return ({shift:'#705400',available:'#176443',preferred:'#765500',unavailable:'#a52b2b',mission:'#174d86',vacation:'#166534',ifr:'#6334a0',hearing:'#765500',urgent:'#a52b2b',other:'#425466'})[k]||'#425466'}
-function startPersonalSwapFromCalendar(dateKey,colleagueId){const me=$('individualOperator')?.value;if(!me||!myOperatorId()||String(myOperatorId())!==String(me)){alert('Entre com a conta vinculada ao operador para solicitar uma troca.');return}const sh=shiftOn(dateKey);if(!sh||!sh.ops.includes(colleagueId)){alert('Esse operador não está escalado nessa data.');return}renderSwapForm();$('swapKind').value='troca';$('swapKind').dispatchEvent(new Event('change'));$('swapColleague').value=colleagueId;renderSwapReturnOptions();if([...$('swapReturnShift').options].some(o=>o.value===dateKey))$('swapReturnShift').value=dateKey;closePersonalEvent();$('swapCard').scrollIntoView({behavior:'smooth',block:'center'});$('swapStatus').textContent='Colega e plantão selecionados pela agenda. Agora escolha seu plantão e envie a solicitação.';}
-function openPersonalEvent(d){personalEventSelectedDate=d;let op=$('individualOperator').value,sh=shiftOn(d),items=personalEventsFor(op,Number(d.slice(0,4))).filter(e=>e.start<=d&&e.end>=d);$('personalEventDateLabel').textContent=fmt(d);$('personalEventHeading').textContent='Resumo do dia';$('personalDaySummary').innerHTML=`<h3>👥 Equipe de plantão</h3>${sh?`<div class="small">Início: <b>${escapeHtml(sh.start||'—')}</b> · Equipe escalada:</div><div>${scheduleNamesHtml(sh.ops)}</div>${sh.ops.filter(x=>x!==op).map(x=>{let colleague=state.ops.find(o=>o.id===x);return colleague&&d>iso(new Date())?`<button type="button" class="secondary personal-swap-pick" style="margin:5px 5px 0 0" onclick="startPersonalSwapFromCalendar('${d}','${escapeHtml(x)}')">🔁 Selecionar ${escapeHtml(colleague.name)} para troca</button>`:''}).join('')}`:'<p class="small">Não há equipe escalada nesta data.</p>'}<h3 style="margin-top:14px">📋 Eventos e compromissos</h3>${items.filter(e=>e.kind!=='shift').map(e=>`<div class="day-event"><b>${escapeHtml(e.title)}</b><div class="small">${escapeHtml(e.detail||'')}</div></div>`).join('')||'<p class="small">Nenhum IFR, missão ou compromisso registrado para este operador.</p>'}`;$('personalEventStart').value=d;$('personalEventEnd').value=d;$('personalEventTitle').value='';$('personalEventDescription').value='';$('personalEventForm').style.display='none';$('personalQuickActions').style.display='block';$('personalEventModal').classList.add('open');}
+function openPersonalEvent(d){personalEventSelectedDate=d;let op=$('individualOperator').value,sh=shiftOn(d),items=personalEventsFor(op,Number(d.slice(0,4))).filter(e=>e.start<=d&&e.end>=d);$('personalEventDateLabel').textContent=fmt(d);$('personalEventHeading').textContent='Resumo do dia';$('personalDaySummary').innerHTML=`<h3>👥 Equipe de plantão</h3>${sh?`<div class="small">Início: <b>${escapeHtml(sh.start||'—')}</b> · Equipe escalada:</div><div>${scheduleNamesHtml(sh.ops)}</div>`:'<p class="small">Não há equipe escalada nesta data.</p>'}<h3 style="margin-top:14px">📋 Eventos e compromissos</h3>${items.filter(e=>e.kind!=='shift').map(e=>`<div class="day-event"><b>${escapeHtml(e.title)}</b><div class="small">${escapeHtml(e.detail||'')}</div></div>`).join('')||'<p class="small">Nenhum IFR, missão ou compromisso registrado para este operador.</p>'}`;$('personalEventStart').value=d;$('personalEventEnd').value=d;$('personalEventTitle').value='';$('personalEventDescription').value='';$('personalEventForm').style.display='none';$('personalQuickActions').style.display='block';$('personalEventModal').classList.add('open');}
 function startPersonalEvent(type){$('personalEventForm').style.display='block';$('personalQuickActions').style.display='none';$('personalEventHeading').textContent='Adicionar à agenda';$('personalEventType').value=type;$('personalEventType').dispatchEvent(new Event('change'));$('personalEventStart').value=personalEventSelectedDate;$('personalEventEnd').value=personalEventSelectedDate;}
 function closePersonalEvent(){$('personalEventModal').classList.remove('open')}
 async function savePersonalEvent(){let op=$('individualOperator').value,type=$('personalEventType').value,start=$('personalEventStart').value||personalEventSelectedDate,end=$('personalEventEnd').value||start,title=$('personalEventTitle').value.trim(),time=$('personalEventTime').value||'09:00',desc=$('personalEventDescription').value.trim();if(!op||!start||!end||start>end)return alert('Confira o operador e o período.');state.availability[op]=state.availability[op]||{};if(['available','preferred','unavailable'].includes(type)){let d=new Date(start+'T12:00:00'),last=new Date(end+'T12:00:00');for(;d<=last;d.setDate(d.getDate()+1)){let key=iso(d);if(type==='unavailable')state.availability[op][key]='unavailable';else state.availability[op][key]=type;} }
@@ -1480,7 +1491,7 @@ let extrasWired=false,swapsLoadedOnce=false,mySwapsCache=[],swapsAdminCache=[];
 const SWAP_STATUS={aguardando_colega:'Aguardando o colega',aguardando_admin:'Aguardando a administração',aprovada:'Aprovada',rejeitada:'Rejeitada pela administração',recusada:'Recusada pelo colega',cancelada:'Cancelada'};
 const AUDIT_COLORS={escala:'#e2b93b',disponibilidade:'#5bb98a',troca:'#8f6bd6',ausencia:'#4f9be0',cadastro:'#d98a4e',acesso:'#d95f5f'};
 function nameOf(id){return state.ops.find(o=>o.id===id)?.name||'Operador removido'}
-function myOperatorId(){return authProfile?.operador_id?String(authProfile.operador_id):''}
+function myOperatorId(){return authProfile?.operador_id&&isOperatorRole()?String(authProfile.operador_id):''}
 function waLink(opId,text){const o=state.ops.find(x=>x.id===opId);if(!o)return '';const p=operatorPhones(o)[0];if(!p)return '';return 'https://wa.me/'+(p.length<=11?'55'+p:p)+'?text='+encodeURIComponent(text)}
 
 // ---------- 5) Registro de alterações (auditoria) ----------
@@ -1537,9 +1548,9 @@ function computeRisk(y,m){
    if(bad.length)out.conflicts.push({date:s,shift:sh,bad});
   }
   if(wd===0||wd===6||holidayFor(s))continue;
-  const absent=state.ops.map(o=>({id:o.id,why:absenceReason(o.id,s)})).filter(x=>x.why.length);
+  const pool=scaleOps(),absent=pool.map(o=>({id:o.id,why:absenceReason(o.id,s)})).filter(x=>x.why.length);
   if(!absent.length)continue;
-  const free=state.ops.length-absent.length,item={date:s,free,total:state.ops.length,absent,scheduled:!!sh};
+  const free=pool.length-absent.length,item={date:s,free,total:pool.length,absent,scheduled:!!sh};
   if(free<3)out.noTeam.push(item);else if(free===3)out.critical.push(item);else if(free===4)out.attention.push(item);
  }
  return out;
@@ -1614,8 +1625,8 @@ function renderSwapForm(){
  mySel.innerHTML=mine.length?mine.map(s=>`<option value="${s.date}">${fmt(s.date)} · ${escapeHtml(dayName(s.date))} · ${escapeHtml(s.start||'')}</option>`).join(''):'<option value="">Você não tem plantões futuros</option>';
  if(mine.some(s=>s.date===prevMy))mySel.value=prevMy;
  const colSel=$('swapColleague'),prevCol=colSel.value;
- colSel.innerHTML='<option value="">Escolha o colega</option>'+state.ops.filter(o=>o.id!==me).map(o=>`<option value="${escapeHtml(o.id)}">${escapeHtml(o.name)}</option>`).join('');
- if(state.ops.some(o=>o.id===prevCol&&o.id!==me))colSel.value=prevCol;
+ colSel.innerHTML='<option value="">Escolha o colega</option>'+scaleOps().filter(o=>o.id!==me).map(o=>`<option value="${escapeHtml(o.id)}">${escapeHtml(o.name)}</option>`).join('');
+ if(scaleOps().some(o=>o.id===prevCol&&o.id!==me))colSel.value=prevCol;
  renderSwapReturnOptions();
 }
 function renderSwapReturnOptions(){
@@ -1709,7 +1720,7 @@ async function onSwapsAdminClick(e){
  const id=b.dataset.id,r=swapsAdminCache.find(x=>x.id===id);if(!r)return;
  const approve=b.dataset.act==='approve';
  let reason='';
- if(approve){const v=simulateSwap(r);if(!v.ok){alert('Não é possível aprovar:\n'+v.errors.join('\n'));return}}
+ if(approve){await checkSharedState();const v=simulateSwap(r);if(!v.ok){alert('Não é possível aprovar:\n'+v.errors.join('\n'));return}}
  else reason=prompt('Motivo da rejeição (opcional):')||'';
  b.disabled=true;
  try{
@@ -1724,7 +1735,7 @@ async function onSwapsAdminClick(e){
 // ---------- ligação com a tela ----------
 function setupExtras(){
  extrasWired=true;
- setupVacation();
+ setupVacation();setupExtraShift();
  const on=(id,ev,fn)=>{const el=$(id);if(el)el.addEventListener(ev,fn)};
  on('riskMonth','change',renderRisk);on('riskYear','change',renderRisk);on('eqYear','change',renderBalance);on('eqPeriod','change',renderBalance);
  on('swapColleague','change',renderSwapReturnOptions);on('swapKind','change',renderSwapReturnOptions);
@@ -1733,15 +1744,15 @@ function setupExtras(){
  on('auditRefresh','click',loadAudit);on('auditFilter','change',loadAudit);
  const ad=$('auditDetails');if(ad)ad.addEventListener('toggle',()=>{if(ad.open)loadAudit()});
  const sd=$('swapsAdminDetails');if(sd)sd.addEventListener('toggle',()=>{if(sd.open)renderSwapsAdmin()});
- setInterval(()=>{if(document.visibilityState==='visible'&&authUser&&authProfile?.ativo&&myOperatorId()){loadMySwaps();loadMyAvisos();loadMyVacRequests()}},30000);
+ setInterval(()=>{if(document.visibilityState==='visible'&&authUser&&authProfile?.ativo&&myOperatorId()){loadMySwaps();loadMyAvisos();loadMyVacRequests();loadMyExtras()}},30000);
  on('avisosReadAll','click',markAvisosRead);on('avisosAdminRefresh','click',renderAvisosAdmin);
  on('avisosNotifyBtn','click',async()=>{try{await Notification.requestPermission()}catch(e){}loadMyAvisos()});
  const avd=$('avisosAdminDetails');if(avd)avd.addEventListener('toggle',()=>{if(avd.open)renderAvisosAdmin()});
 }
 function renderExtras(){
  if(!extrasWired)setupExtras();
- renderRisk();renderBalance();renderVacList();renderSwapForm();
- if(!swapsLoadedOnce&&authUser&&authProfile?.ativo){swapsLoadedOnce=true;loadMySwaps();loadMyAvisos();loadMyVacRequests();if(hasAccessRole('admin'))renderSwapsAdmin()}
+ renderRisk();renderBalance();renderVacList();renderExtraForm();renderSwapForm();
+ if(!swapsLoadedOnce&&authUser&&authProfile?.ativo){swapsLoadedOnce=true;loadMySwaps();loadMyAvisos();loadMyVacRequests();loadMyExtras();if(hasAccessRole('admin')){renderSwapsAdmin();renderExtraAdmin()}}
 }
 
 // Sugere o operador cujo e-mail cadastrado é igual ao e-mail da conta.
@@ -1904,7 +1915,7 @@ function impactFor(r,pendingList){
   if(!op||!state.ops.some(o=>o.id===op))return {level:'none',html:'<div class="small" style="margin-top:6px">Prévia indisponível: usuário sem vínculo com operador.</div>'};
   const today=iso(new Date()),current=today.slice(0,7),dates=pendingPeriodDates(r).filter(d=>d>=today);
   if(!dates.length)return {level:'none',html:'<div class="small" style="margin-top:6px">Prévia indisponível: o período já passou.</div>'};
-  const free=s=>state.ops.length-state.ops.filter(o=>absenceReason(o.id,s).length).length;
+  const free=s=>scaleOps().length-scaleOps().filter(o=>absenceReason(o.id,s).length).length;
   const weekday=s=>{const w=date(s).getDay();return w!==0&&w!==6&&!holidayFor(s)};
   const before={},after={},afterAll={},scheduled=dates.filter(s=>{const sh=shiftOn(s);return sh&&sh.ops.includes(op)});
   dates.forEach(s=>before[s]=free(s));
@@ -1944,7 +1955,7 @@ function opLoad(id,y,period){
  return {shifts:mine.length,sat:mine.filter(s=>date(s.date).getDay()===6).length,hol:mine.filter(s=>holidayFor(s.date)).length,hours:mine.length*(Number(state.config.hours)||16),vac,bank};
 }
 function computeBalance(y,period){
- const rows=state.ops.map(o=>({o,...opLoad(o.id,y,period)}));
+ const rows=scaleOps().map(o=>({o,...opLoad(o.id,y,period)}));
  const n=rows.length||1,mean=rows.reduce((a,r)=>a+r.shifts,0)/n,thr=Math.max(2,mean*0.1);
  rows.forEach(r=>{r.diff=r.shifts-mean;r.status=r.diff>=thr?'acima':r.diff<=-thr?'abaixo':'media'});
  rows.sort((a,b)=>b.shifts-a.shifts||a.o.name.localeCompare(b.o.name));
@@ -2063,6 +2074,158 @@ function setupVacation(){
  on('vacClose','click',closeVacationModal);on('vacCancel','click',closeVacationModal);on('vacSave','click',saveVacation);
  on('operatorAddVacationParcel','click',addOperatorVacationParcel);
  on('individualOperator','change',renderVacList);
+}
+// ---------- Quem participa da escala ----------
+// Só entra na escala (recebe plantões e usa Meu Plantão, trocas, disponibilidade) quem tem o perfil "Operador".
+// Administrador e supervisor sem esse perfil têm apenas as funções de administração/supervisão.
+function isOperatorRole(){
+ const r=authProfile?.perfis_acesso;
+ if(Array.isArray(r)&&r.length)return r.includes('operador');
+ return (authProfile?.perfil||'operador')==='operador';
+}
+function scaleOps(){return state.ops.filter(o=>!o.outOfScale)}
+
+// ---------- Plantão extra e saída de plantão ----------
+let extraCache=[],extraAdminCache=[];
+const EXTRA_STATUS={pendente:'Aguardando a administração',aprovada:'Aprovado e incluído na escala',rejeitada:'Rejeitado',cancelada:'Cancelado'};
+function simulateExtra(r){
+ const errors=[],op=r.operador_id,d=r.data,today=iso(new Date()),hours=Number(state.config.hours)||16;
+ const sh=state.shifts.find(s=>s.date===d);
+ if(d<=today)errors.push('Só é possível entrar em plantões futuros.');
+ if(!sh)errors.push(`Não há plantão escalado em ${fmt(d)}.`);
+ else if(sh.ops.includes(op))errors.push(`${nameOf(op)} já está escalado em ${fmt(d)}.`);
+ if(errors.length)return {ok:false,errors};
+ if(isUnavailableForShift(op,d,sh.start,hours))errors.push(`${nameOf(op)} está em férias, missão, IFR ou descanso em ${fmt(d)}.`);
+ const proposed=state.shifts.map(s=>({...s,ops:[...s.ops]}));
+ proposed.find(s=>s.date===d).ops.push(op);
+ const wk=weekKey(d),after=proposed.filter(s=>weekKey(s.date)===wk&&s.ops.includes(op)).length;
+ if(after>2)errors.push(`${nameOf(op)} ficaria com ${after} plantões na semana de ${fmt(wk)} (limite: 2).`);
+ const [y,m]=d.slice(0,7).split('-').map(Number),a=monthlyWorkload(op,y,m-1,proposed).difference,b=monthlyWorkload(op,y,m-1,state.shifts).difference;
+ if(a>40&&a>b)errors.push(`${nameOf(op)} ultrapassaria 40 horas extras em ${String(m).padStart(2,'0')}/${y}.`);
+ return {ok:!errors.length,errors};
+}
+function applyExtra(r){
+ const sh=state.shifts.find(s=>s.date===r.data);
+ if(!sh)throw new Error('Plantão não encontrado.');
+ if(!sh.ops.includes(r.operador_id))sh.ops.push(r.operador_id);
+ sh.locked=true;
+ save();
+}
+function extraErr(e){const m=e?.message||String(e);if(/duplicate key|plantoes_extra_unica/i.test(m))return 'Já existe um pedido em andamento para esse plantão.';if(/function .* does not exist|schema cache|relation .* does not exist/i.test(m))return 'Recurso ainda não ativado no banco (falta executar o arquivo SQL 6).';return m}
+function renderExtraForm(){
+ const card=$('extraCard');if(!card)return;
+ const me=myOperatorId();
+ card.style.display=me?'':'none';
+ if(!me)return;
+ const today=iso(new Date()),horizon=iso(new Date(Date.now()+150*864e5));
+ // entrar como extra: dias com escala em que eu não estou e que cumprem as regras
+ const eSel=$('extraShift'),prevE=eSel.value;
+ const options=state.shifts.filter(s=>s.date>today&&s.date<=horizon&&!s.ops.includes(me)&&simulateExtra({operador_id:me,data:s.date}).ok&&!extraCache.some(x=>x.status==='pendente'&&x.data===s.date)).sort((a,b)=>a.date.localeCompare(b.date));
+ eSel.innerHTML=options.length?options.map(s=>`<option value="${s.date}">${fmt(s.date)} · ${escapeHtml(dayName(s.date))} · ${s.ops.length} operadores</option>`).join(''):'<option value="">Nenhum plantão disponível para plantão extra</option>';
+ if(options.some(s=>s.date===prevE))eSel.value=prevE;
+ $('extraSubmit').disabled=!options.length;
+ // sair do plantão
+ const lSel=$('leaveShift'),prevL=lSel.value;
+ const mine=state.shifts.filter(s=>s.date>today&&s.ops.includes(me)).sort((a,b)=>a.date.localeCompare(b.date));
+ lSel.innerHTML=mine.length?mine.map(s=>`<option value="${s.date}">${fmt(s.date)} · ${escapeHtml(dayName(s.date))} · ${s.ops.length} operadores</option>`).join(''):'<option value="">Você não tem plantões futuros</option>';
+ if(mine.some(s=>s.date===prevL))lSel.value=prevL;
+ renderLeaveInfo();
+ renderMyExtras();
+}
+function renderLeaveInfo(){
+ const d=$('leaveShift')?.value,box=$('leaveInfo'),btn=$('leaveSubmit'),go=$('leaveGoSwap');if(!box)return;
+ const sh=d?state.shifts.find(s=>s.date===d):null;
+ if(!sh){box.textContent='';btn.disabled=true;go.style.display='none';return}
+ const n=sh.ops.length;
+ if(n>=4){box.innerHTML=`Este plantão tem <b>${n} operadores</b>. Você pode sair <b>sem troca e sem aprovação</b>: ficam ${n-1}, e o mínimo é 3.`;btn.disabled=false;go.style.display='none'}
+ else{box.innerHTML=`Este plantão tem <b>só ${n} operadores</b>. Para sair é preciso <b>pedir uma troca</b>, para manter a equipe mínima de 3.`;btn.disabled=true;go.style.display='inline-block'}
+}
+async function submitExtra(){
+ const me=myOperatorId(),d=$('extraShift').value,st=$('extraStatus'),motivo=$('extraReason').value.trim();
+ st.textContent='';
+ if(!me){st.textContent='Sua conta não participa da escala.';return}
+ if(!d){st.textContent='Escolha o dia do plantão.';return}
+ const v=simulateExtra({operador_id:me,data:d});
+ if(!v.ok){st.innerHTML='<b>Não é possível pedir este plantão extra:</b><br>'+v.errors.map(escapeHtml).join('<br>');return}
+ const btn=$('extraSubmit');btn.disabled=true;
+ try{
+  const {error}=await supabaseClient.rpc('extra_solicitar',{p_data:d,p_motivo:motivo||null});
+  if(error)throw error;
+  $('extraReason').value='';st.textContent='Pedido enviado. A administração vai analisar.';
+  await loadMyExtras();
+ }catch(e){st.textContent='Não foi possível enviar: '+extraErr(e)}
+ finally{btn.disabled=false;renderExtraForm()}
+}
+async function leaveShift(){
+ const d=$('leaveShift').value,st=$('leaveStatus');st.textContent='';
+ const sh=state.shifts.find(s=>s.date===d);
+ if(!sh){st.textContent='Escolha o plantão.';return}
+ if(sh.ops.length<4){renderLeaveInfo();return}
+ if(!confirm(`Sair do plantão de ${fmt(d)}?\n\nFicam ${sh.ops.length-1} operadores. Para voltar a este dia, será preciso pedir plantão extra.`))return;
+ const btn=$('leaveSubmit');btn.disabled=true;
+ try{
+  const {error}=await supabaseClient.rpc('plantao_sair',{p_data:d});
+  if(error)throw error;
+  st.textContent=`Você saiu do plantão de ${fmt(d)}.`;
+  await checkSharedState();loadMySwaps();
+ }catch(e){st.textContent='Não foi possível sair: '+extraErr(e)}
+ finally{renderExtraForm()}
+}
+async function loadMyExtras(){
+ if(!supabaseClient||!authUser||!myOperatorId()){extraCache=[];return}
+ const {data,error}=await supabaseClient.from('plantoes_extra').select('id,data,status,motivo,motivo_decisao,criado_em').order('criado_em',{ascending:false}).limit(20);
+ extraCache=error?[]:(data||[]);
+ if(error&&!/relation|schema cache|does not exist/i.test(error.message))console.warn('Plantões extras:',error.message);
+ renderExtraForm();
+}
+function renderMyExtras(){
+ const box=$('extraList');if(!box)return;
+ box.innerHTML=extraCache.length?extraCache.map(r=>`<div class="event-line"><div style="flex:1"><b>${fmt(r.data)} · ${escapeHtml(dayName(r.data))}</b> <span class="pill ${r.status==='pendente'?'gold':r.status==='aprovada'?'ok':r.status==='rejeitada'?'red':''}">${escapeHtml(EXTRA_STATUS[r.status]||r.status)}</span>${r.motivo_decisao?`<div class="small">Resposta da administração: ${escapeHtml(r.motivo_decisao)}</div>`:''}${r.status==='pendente'?`<div class="actions" style="margin-top:6px"><button type="button" class="secondary" data-xcancel="${escapeHtml(r.id)}">Cancelar pedido</button></div>`:''}</div></div>`).join(''):'Nenhum pedido de plantão extra.';
+}
+async function onExtraListClick(e){
+ const b=e.target.closest('button[data-xcancel]');if(!b)return;
+ if(!confirm('Cancelar este pedido de plantão extra?'))return;
+ b.disabled=true;
+ try{const {error}=await supabaseClient.rpc('extra_cancelar',{p_id:b.dataset.xcancel});if(error)throw error;await loadMyExtras()}
+ catch(err){alert('Não foi possível cancelar: '+extraErr(err));b.disabled=false}
+}
+async function renderExtraAdmin(){
+ const box=$('extraAdminList');if(!box)return;
+ if(!supabaseClient||!authProfile?.ativo||!hasAccessRole('admin')){box.textContent='Disponível apenas para administradores.';return}
+ box.textContent='Carregando...';
+ const {data,error}=await supabaseClient.from('plantoes_extra').select('*').order('criado_em',{ascending:false}).limit(40);
+ if(error){box.textContent=/relation|schema cache|does not exist/i.test(error.message)?'Recurso ainda não ativado no banco (falta executar o arquivo SQL 6).':'Não foi possível carregar: '+error.message;return}
+ extraAdminCache=data||[];
+ const pending=extraAdminCache.filter(r=>r.status==='pendente'),others=extraAdminCache.filter(r=>r.status!=='pendente').slice(0,10);
+ const cnt=$('extraAdminCount');if(cnt)cnt.textContent=pending.length?`· ${pending.length} aguardando`:'';
+ let h=pending.length?pending.map(r=>{
+  const v=simulateExtra(r),sh=state.shifts.find(s=>s.date===r.data);
+  return `<div class="alert-item ${v.ok?'':'critical'}"><b>${escapeHtml(nameOf(r.operador_id))}</b> quer entrar como extra em <b>${fmt(r.data)} · ${escapeHtml(dayName(r.data))}</b>${sh?` (hoje ${sh.ops.length} operadores: ${escapeHtml(names(sh.ops))})`:''}${r.motivo?`<div class="small">Motivo: ${escapeHtml(r.motivo)}</div>`:''}<div class="small" style="margin-top:4px">${v.ok?'✔ Regras conferidas (férias, missão, IFR, limite de 2 por semana e 40h extras).':'✖ '+v.errors.map(escapeHtml).join('<br>✖ ')}</div><div class="actions" style="margin-top:8px"><button type="button" class="good" data-xact="approve" data-id="${escapeHtml(r.id)}" ${v.ok?'':'disabled'}>Aprovar e incluir</button><button type="button" class="danger" data-xact="reject" data-id="${escapeHtml(r.id)}">Rejeitar</button></div></div>`;
+ }).join(''):'<div class="alert-item ok">Nenhum plantão extra aguardando aprovação.</div>';
+ if(others.length)h+='<h3 style="margin-top:14px">Últimos pedidos</h3>'+others.map(r=>`<div class="event-line"><div><b>${escapeHtml(nameOf(r.operador_id))}</b> · ${fmt(r.data)} <span class="pill">${escapeHtml(EXTRA_STATUS[r.status]||r.status)}</span></div></div>`).join('');
+ box.innerHTML=h;
+}
+async function onExtraAdminClick(e){
+ const b=e.target.closest('button[data-xact]');if(!b)return;
+ const id=b.dataset.id,r=extraAdminCache.find(x=>x.id===id);if(!r)return;
+ const approve=b.dataset.xact==='approve';let reason='';
+ b.disabled=true;
+ try{
+  if(approve){await checkSharedState();const v=simulateExtra(r);if(!v.ok){alert('Não é possível aprovar:\n'+v.errors.join('\n'));b.disabled=false;renderExtraAdmin();return}}
+  else reason=prompt('Motivo da rejeição (opcional):')||'';
+  const {error}=await supabaseClient.rpc('extra_decidir',{p_id:id,p_aprovar:approve,p_motivo:reason||null});
+  if(error)throw error;
+  if(approve){applyExtra(r);alert('Plantão extra aprovado e incluído na escala. O plantão fica travado contra recálculo automático.')}
+  else alert('Pedido rejeitado.');
+  await renderExtraAdmin();
+ }catch(err){alert('Não foi possível concluir: '+extraErr(err));b.disabled=false}
+}
+function setupExtraShift(){
+ const on=(id,ev,fn)=>{const el=$(id);if(el)el.addEventListener(ev,fn)};
+ on('extraSubmit','click',submitExtra);on('leaveShift','change',renderLeaveInfo);on('leaveSubmit','click',leaveShift);
+ on('extraList','click',onExtraListClick);on('extraAdminList','click',onExtraAdminClick);on('extraAdminRefresh','click',renderExtraAdmin);
+ on('leaveGoSwap','click',()=>{const d=$('leaveShift').value,sel=$('swapMyShift');if(sel&&d&&[...sel.options].some(o=>o.value===d))sel.value=d;$('swapCard')?.scrollIntoView({behavior:'smooth',block:'start'})});
+ const xd=$('extraAdminDetails');if(xd)xd.addEventListener('toggle',()=>{if(xd.open)renderExtraAdmin()});
 }
 /* ===== FIM DOS NOVOS RECURSOS ===== */
 
@@ -2353,6 +2516,16 @@ html[data-tema="escuro"] .pill.info{color:#8fc0f5;border-color:#5b8fcb}
 <script>
 (function(){var b=document.getElementById("themeToggle");if(!b)return;function efetivo(){var t=document.documentElement.getAttribute("data-tema");if(t)return t;return window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro"}b.addEventListener("click",function(){var n=efetivo()==="escuro"?"claro":"escuro";document.documentElement.setAttribute("data-tema",n);try{localStorage.setItem("prf-tema",n)}catch(e){}var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",n==="escuro"?"#061a33":"#0a2d57")})})();
 </script>
+<style id="tema-prf-v2b">
+:root{--me:#087b43}
+html[data-tema="escuro"]{--me:#4ade80}
+@media(prefers-color-scheme:dark){html:not([data-tema="claro"]){--me:#4ade80}}
+.schedule-operator-name.is-profile-operator{color:var(--me)}
+#operatorHome .schedule-operator-list{color:var(--ink)}
+#operatorHome .schedule-operator-name.is-profile-operator{color:var(--me)}
+.personal-dashboard .schedule-operator-list{color:#fff}
+.personal-dashboard .schedule-operator-name.is-profile-operator,.personal-dashboard .schedule-profile-name{color:#86efac!important}
+#calendar .schedule-calendar-team .schedule-operator-name.is-profile-operator,#adminCalendar .schedule-calendar-team .schedule-operator-name.is-profile-operator,#personalMonthGrid .personal-shift-assignment .schedule-operator-name.is-profile-operator{color:#86efac!important}
+#leaveSubmit:disabled{opacity:.45;cursor:not-allowed}
+</style>
 </body></html>
-
-<style>/* Agenda pessoal: dias sem plantão aparecem suavizados, mas continuam clicáveis. */.personal-nonduty-day{background:#f4f6f8!important;color:#8a94a3!important;border-color:#e5e9ef!important;opacity:.78}.personal-nonduty-day .dayhead{color:#8a94a3}.personal-nonduty-day .assignment{opacity:1}.personal-shift-assignment{display:block;text-align:left;white-space:normal;margin-top:4px;padding:4px 5px;border-radius:6px;font-size:10px;line-height:1.25}.personal-shift-assignment b{display:block;margin-bottom:2px}.personal-swap-pick{font-size:12px;padding:6px 8px}</style>
