@@ -119,7 +119,12 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 #operatorHome .schedule-operator-list{color:#e6edf5;margin-top:5px}
 #operatorHome .schedule-operator-name.is-profile-operator{color:#4ade80}
 .schedule-profile-name{color:#4ade80!important;font-weight:850}
-@media(max-width:650px){.schedule-calendar-team .schedule-operator-name{font-size:8px}.schedule-calendar-team .schedule-operator-list{padding-left:12px}}
+/* Calendário principal: nomes em tópicos, um por linha, com destaque do perfil logado */
+#calendar .schedule-calendar-team{display:block!important;white-space:normal!important;padding:5px 6px!important;overflow:visible}
+#calendar .schedule-calendar-team .schedule-operator-list{display:block!important;list-style:disc!important;margin:2px 0 2px!important;padding-left:15px!important;text-align:left}
+#calendar .schedule-calendar-team .schedule-operator-name{display:list-item!important;white-space:normal!important;line-height:1.2!important;font-size:10px!important;overflow-wrap:anywhere}
+#calendar .schedule-calendar-team .schedule-operator-name.is-profile-operator{color:#087b43!important;font-weight:900!important;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+@media(max-width:650px){#calendar .schedule-calendar-team .schedule-operator-name{font-size:9px!important;line-height:1.18!important}#calendar .schedule-calendar-team .schedule-operator-list{padding-left:13px!important}}
 </style>
 <style id="auth-gate-styles">
 #authGate{position:fixed;inset:0;z-index:200000;background:linear-gradient(145deg,#071522,#102b40 60%,#071522);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
