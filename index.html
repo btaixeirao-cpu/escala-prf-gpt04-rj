@@ -160,6 +160,59 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 @media(max-width:520px){#authCard{padding:19px}.approval-row{grid-template-columns:1fr 100px}.approval-row button{grid-column:1/-1}}
 </style>
 
+<style id="escalante-clean-ui">
+/* REDESIGN 2026 — interface clara, hierarquia visual e foco em uso móvel */
+:root{
+ --navy:#102b46;--blue:#1c5d87;--gold:#e6b923;--red:#c94141;--bg:#f4f7fb;
+ --ink:#17283a;--muted:#64758a;--line:#e1e8f0;--green:#16845b;
+ --surface:#fff;--surface-soft:#f7f9fc;--shadow:0 5px 18px rgba(16,43,70,.06)
+}
+html{background:var(--bg)!important;scroll-behavior:smooth}
+body{background:var(--bg)!important;color:var(--ink)!important;padding-bottom:28px!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;font-size:14px!important}
+header{background:linear-gradient(115deg,#102b46,#194d70)!important;border:0!important;border-bottom:1px solid #d7e2ec!important;padding:18px max(18px,calc((100% - 1250px)/2))!important;box-shadow:0 4px 16px #102b4612!important}
+header:after{display:none!important}.brand{gap:12px}.shield{width:44px!important;height:52px!important;filter:none!important}
+header h1{font-size:clamp(18px,2.5vw,23px)!important;letter-spacing:.2px!important}header p{color:#d8e5ef!important;font-size:12px}
+main{max-width:1250px!important;margin:18px auto!important;padding:0 18px!important}
+.tabs{position:sticky;top:8px;z-index:30;display:flex!important;gap:5px!important;overflow-x:auto!important;padding:6px!important;margin:0 0 18px!important;background:#fff!important;border:1px solid var(--line)!important;border-radius:13px!important;box-shadow:var(--shadow)!important;scrollbar-width:thin}
+.tab{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:42px!important;padding:9px 13px!important;border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;color:#53677c!important;font-size:13px!important;font-weight:700!important;box-shadow:none!important;transition:background .15s,color .15s!important}
+.tab:hover{background:#f0f5f9!important;color:var(--navy)!important}.tab.active{background:#eaf2f8!important;color:var(--navy)!important;border-color:#d4e3ef!important;box-shadow:inset 0 -2px 0 var(--blue)!important}.tab.active .nav-ico{color:var(--blue)!important}.tab .nav-ico{font-size:16px!important;color:#7890a5!important}
+.panel{animation:cleanPanelIn .16s ease-out!important}.panel:not(.active){display:none!important}@keyframes cleanPanelIn{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:none}}
+.card,.op-card{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:14px!important;padding:18px!important;margin-bottom:14px!important;box-shadow:var(--shadow)!important}
+.card h2,.card h3,.op-card h2,.op-card h3{color:var(--navy)!important;font-weight:750!important;letter-spacing:0!important}
+h2{font-size:18px!important;margin:0 0 12px!important}h3{font-size:15px!important;margin:0 0 9px!important}
+p{line-height:1.5}.small,.op-muted{color:var(--muted)!important;font-size:12px!important}
+label{color:#42566b!important;font-size:12px!important;font-weight:700!important;margin:9px 0 5px!important}
+input,select,textarea{background:#fff!important;color:var(--ink)!important;border:1px solid #d3dde7!important;border-radius:9px!important;min-height:40px!important;padding:9px 11px!important;box-shadow:none!important;font:inherit!important}
+input:focus,select:focus,textarea:focus{outline:3px solid #dcecf8!important;border-color:#6d9fbe!important}
+button{background:var(--blue)!important;color:#fff!important;border:1px solid var(--blue)!important;border-radius:9px!important;min-height:38px!important;padding:9px 13px!important;font-size:13px!important;font-weight:700!important;box-shadow:none!important;transition:filter .15s,transform .15s!important}
+button:hover{filter:brightness(1.07)!important}button:active{transform:translateY(1px)!important}
+button.secondary{background:#eef3f7!important;color:#28445d!important;border-color:#dce5ed!important}button.good{background:#16845b!important;border-color:#16845b!important;color:white!important}button.danger{background:#fff1f1!important;color:#b42323!important;border-color:#f0caca!important}
+.actions{gap:7px!important}.actions button{min-height:34px!important;padding:7px 10px!important;font-size:12px!important}
+.grid{gap:12px!important}.row{gap:9px!important}.metric{background:#f7f9fc!important;border:1px solid var(--line)!important;border-radius:11px!important;padding:14px!important}.metric strong{color:var(--navy)!important;font-size:23px!important}.metric span{color:var(--muted)!important}
+.personal-dashboard{background:linear-gradient(120deg,#12334f,#1b567b)!important;color:white!important;border:0!important;box-shadow:0 10px 24px #12334f20!important}.personal-dashboard h2,.personal-dashboard h3{color:white!important}.personal-dashboard .small{color:#d6e4ef!important}.personal-tile{background:#f5f8fb!important;border:1px solid #e4ebf2!important;border-radius:11px!important;padding:13px!important}.personal-tile strong{color:var(--navy)!important;font-size:25px!important}.personal-tile span{color:var(--muted)!important}.personal-dashboard .personal-tile{background:#ffffff12!important;border-color:#ffffff25!important}.personal-dashboard .personal-tile strong{color:#ffe082!important}.personal-dashboard .personal-tile span{color:#e0eaf2!important}
+.pill{background:#edf2f7!important;color:#52677c!important;border:1px solid #e0e7ee!important;border-radius:20px!important;padding:4px 8px!important;font-size:11px!important}.pill.red{background:#fff0f0!important;color:#a82e2e!important;border-color:#f3d0d0!important}.pill.gold{background:#fff7df!important;color:#775b0b!important;border-color:#f0e1ad!important}
+.notice,.alert-item{border-radius:11px!important;box-shadow:none!important}.notice{background:#fff8e6!important;border-color:#f1dfa9!important;color:#6e5511!important}.success{background:#edf9f2!important;border-color:#c7e9d4!important;color:#176443!important}
+.tablewrap{border:1px solid var(--line)!important;border-radius:10px!important;background:#fff!important}table{font-size:13px!important}th{background:#f5f8fb!important;color:#53677b!important;font-weight:750!important}td,th{border-bottom:1px solid #e8edf2!important;padding:10px 9px!important}
+.calendar{gap:7px!important}.dow{color:#718297!important;font-size:12px!important;padding:7px 3px!important}.day{background:#fff!important;border:1px solid #e0e7ee!important;border-radius:10px!important;min-height:104px!important;padding:8px!important;box-shadow:0 1px 3px #102b4608!important}.day.weekend{background:#fff9e9!important;border-color:#f0e3b9!important}.day.holiday{background:#fff0f0!important;border-color:#f0caca!important}.day.muted{opacity:.4!important}.dayhead{color:#263c51!important;font-size:13px!important}.assignment{background:#eaf2f8!important;color:#244963!important;border:1px solid #d8e5ef!important;border-radius:6px!important;font-size:10px!important;padding:4px 5px!important}
+#calendar .schedule-calendar-team .schedule-operator-name.is-profile-operator{color:#087b43!important}.calendar-vacation-chip{background:#fff0f0!important;color:#a52d2d!important;border-color:#f2caca!important}
+.modal-backdrop{background:#14253699!important;backdrop-filter:blur(3px)!important}.modal{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 22px 60px #102b4630!important;padding:20px!important}.modal h2{color:var(--navy)!important}.modal-head{padding-bottom:10px!important;border-bottom:1px solid var(--line)!important;margin-bottom:12px!important}
+#operatorHome{max-width:1250px!important;margin:16px auto!important;padding:0 18px!important}#operatorHome .op-card{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:var(--shadow)!important}#operatorHome .op-card h2,#operatorHome .op-card h3{color:var(--navy)!important}
+#roleModeBar,#authUserBar{background:#eaf1f6!important;color:#29445c!important;border-color:#d9e3ec!important}#roleModeBar .role-mode-caption{color:#526b80!important}#roleModeBar button{background:#fff!important;color:#29445c!important;border-color:#cfdae4!important}#roleModeBar button.active{background:#f5d34b!important;color:#182638!important;border-color:#e5c13c!important}
+#adminApproval{background:#fff!important;border-color:var(--line)!important;color:var(--ink)!important;border-radius:12px!important;box-shadow:var(--shadow)!important}#leaveRequestsAdmin{background:#fff!important;border-color:var(--line)!important;color:var(--ink)!important}
+#authGate{background:linear-gradient(145deg,#102b46,#1c5d87)!important}#authCard{border:1px solid #e3eaf1!important;border-radius:18px!important;box-shadow:0 24px 70px #07132155!important}
+footer{color:#8795a5!important}
+@media(max-width:700px){
+ body{padding-bottom:18px!important}header{padding:14px 16px!important}.shield{width:38px!important;height:46px!important}main{padding:0 11px!important;margin:12px auto!important}
+ .tabs{top:4px;margin:0 -1px 13px!important;border-radius:11px!important;gap:3px!important;padding:5px!important}.tab{min-height:40px!important;padding:8px 10px!important;font-size:12px!important}.tab .nav-ico{font-size:15px!important}
+ .card,.op-card{padding:14px!important;border-radius:12px!important}.grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))!important;gap:9px!important}
+ .calendar{gap:3px!important}.day{min-height:78px!important;padding:5px 4px!important;border-radius:7px!important}.dow{font-size:10px!important;padding:5px 1px!important}.dayhead{font-size:11px!important}.assignment{font-size:8px!important;line-height:1.2!important;padding:2px 3px!important}
+ .schedule-heading{align-items:flex-start!important}.schedule-heading>.row:last-child{width:100%;justify-content:space-between}.schedule-heading select{flex:1;min-width:0!important}.personal-hero{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .actions button{flex:1 1 auto}.modal{padding:15px!important;max-height:94vh!important}
+}
+@media(min-width:701px){.tabs{justify-content:flex-start}.panel>.card:first-child{margin-top:0!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+</style>
 </head>
 <body>
 
@@ -422,10 +475,12 @@ function accessRoles(profile=authProfile){
 function hasAccessRole(role,profile=authProfile){return accessRoles(profile).includes(role)}
 function allowedWorkspaceModes(profile=authProfile){
  if(!profile||!profile.ativo)return [];
- const roles=accessRoles(profile),modes=["user"];
- if(roles.includes("admin"))modes.push("admin","supervisor");
- else if(roles.includes("supervisao"))modes.push("supervisor");
- return modes;
+ const roles=accessRoles(profile);
+ // Supervisor não recebe acesso ao ambiente de operador. Somente administrador
+ // pode alternar entre os ambientes; supervisor comum fica restrito à supervisão.
+ if(roles.includes("admin"))return ["user","admin","supervisor"];
+ if(roles.includes("supervisao"))return ["supervisor"];
+ return roles.includes("operador")?["user"]:["user"];
 }
 function workspaceLabel(mode){return ({user:"Usuário",admin:"Administrador",supervisor:"Supervisor"})[mode]||"Usuário";}
 function updateWorkspaceControls(){
@@ -523,7 +578,11 @@ async function setWorkspaceMode(mode){
    const visible=["individual","disponibilidade"].includes(tab.dataset.tab);
    tab.style.display=visible?"flex":"none";
   });
-  document.querySelectorAll(".panel").forEach(panel=>panel.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(panel=>{
+   const visible=["individual","disponibilidade"].includes(panel.id);
+   panel.hidden=!visible;
+   panel.classList.remove("active");
+  });
   document.querySelectorAll(".tab").forEach(tab=>tab.classList.remove("active"));
   const personalTab=document.querySelector('.tab[data-tab="individual"]');
   const personalPanel=$("individual");
@@ -547,12 +606,28 @@ async function setWorkspaceMode(mode){
  $("authUserLabel").textContent=`${authProfile?.nome||authUser?.email||"Usuário"} · ${workspaceLabel(mode)}`;
  const tabs=[...document.querySelectorAll(".tab[data-tab]")];
  if(mode==="supervisor"){
-  tabs.forEach(b=>b.style.display=b.dataset.tab==="supervisao"?"flex":"none");
-  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="supervisao"));
+  // Modo de leitura restrito: somente a aba Supervisão permanece navegável.
+  if(root)root.style.display="none";
+  $("adminApproval").style.display="none";
+  $("leaveRequestsAdmin").style.display="none";
+  tabs.forEach(b=>{
+   const visible=b.dataset.tab==="supervisao";
+   b.style.display=visible?"flex":"none";
+   b.disabled=!visible;
+   b.setAttribute("aria-hidden",visible?"false":"true");
+  });
+  document.querySelectorAll(".panel").forEach(p=>{
+   const visible=p.id==="supervisao";
+   p.classList.toggle("active",visible);
+   p.hidden=!visible;
+  });
   const sup=tabs.find(b=>b.dataset.tab==="supervisao");tabs.forEach(b=>b.classList.toggle("active",b===sup));
+  if(sup)sup.setAttribute("aria-current","page");
+  tabs.filter(b=>b.dataset.tab!=="supervisao").forEach(b=>b.removeAttribute("aria-current"));
+  renderSupervisor();
  }else{
-  tabs.forEach(b=>b.style.display="");
-  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  tabs.forEach(b=>{b.style.display="";b.disabled=false;b.removeAttribute("aria-hidden");b.removeAttribute("aria-current")});
+  document.querySelectorAll(".panel").forEach(p=>{p.hidden=false;p.classList.remove("active")});
   const first=$("gestao");if(first)first.classList.add("active");
   tabs.forEach(b=>b.classList.toggle("active",b.dataset.tab==="gestao"));
  }
@@ -811,7 +886,7 @@ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"
 function date(s){return new Date(s+"T12:00:00")}
 function fmt(s){return date(s).toLocaleDateString("pt-BR")}
 function dayName(s){return date(s).toLocaleDateString("pt-BR",{weekday:"long"})}
-function endTime(start,h){let [a,b]=start.split(":").map(Number),m=a*60+b+h*60;return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0")+" ("+(Math.floor(m/1440)?"dia seguinte":"mesmo dia")+")"}
+function endTime(start,h){const [a,b]=(start||"07:00").split(":").map(Number),totalMin=Math.round((a||0)*60+(b||0)+(Number(h)||0)*60),mins=((totalMin%1440)+1440)%1440,daysAhead=Math.floor(totalMin/1440);return String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0")+(daysAhead>0?" ("+(daysAhead===1?"dia seguinte":"+"+daysAhead+"d")+")":" (mesmo dia)")}
 function isVacation(id,s){return state.vacations.some(v=>v.op===id&&s>=v.start&&s<=v.end)}
 function isMissionUnavailable(id,s){return (state.missions||[]).some(m=>m.op===id&&s>=m.start&&s<=m.end)}
 function isUnavailable(id,s){return isVacation(id,s)||isMissionUnavailable(id,s)}
@@ -824,7 +899,36 @@ function shiftOn(s){return state.shifts.find(x=>x.date===s)}
 function weekKey(s){let d=date(s),day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return iso(d)}
 function monthHolidays(y,m){return Object.keys(holidays).filter(s=>s.startsWith(y+"-"+String(m+1).padStart(2,"0"))).length}
 function workingDays(y,m){let n=0;for(let d=1;d<=new Date(y,m+1,0).getDate();d++){let x=new Date(y,m,d),s=iso(x);if(x.getDay()!=0&&x.getDay()!=6&&!holidays[s])n++}return n}
-function monthlyWorkload(id,y,m,source=state.shifts){const monthKey=`${y}-${String(m+1).padStart(2,'0')}`,days=workingDays(y,m),vacSet=vacationDays(id,y,m),vac=[...vacSet].filter(key=>{const d=date(key);return d.getDay()!==0&&d.getDay()!==6&&!holidays[key]}).length,expected=days*8,vacationCredit=vac*8,shiftHours=(Number(state.config.hours)||16)+(Number(state.config.credit)||1.5),shifts=source.filter(s=>s.ops.includes(id)&&s.date.startsWith(monthKey)).length,scheduled=shifts*shiftHours;return {expected,scheduled,vacationCredit,difference:scheduled+vacationCredit-expected,shifts,shiftHours}}
+function getMonthlyTargetHours(opId,y,m){
+ const key=quotaKey(opId,y,m);
+ const hasManual=Object.prototype.hasOwnProperty.call(state.monthlyTargets||{},key)&&Number.isFinite(Number(state.monthlyTargets[key]));
+ const automatic=automaticMonthlyTarget(y,m,opId);
+ const target=hasManual?Number(state.monthlyTargets[key]):automatic;
+ return {key,hasManual,automatic,target};
+}
+function monthlyQuotaMetrics(opId,y,m,source=state.shifts){
+ const monthKey=`${y}-${String(m+1).padStart(2,'0')}`;
+ const daysInMonth=new Date(y,m+1,0).getDate();
+ const vacSet=vacationDays(opId,y,m);
+ let businessDays=0,vacationWorkDays=0;
+ for(let d=1;d<=daysInMonth;d++){
+  const dt=new Date(y,m,d),key=iso(dt);
+  if(dt.getDay()!==0&&dt.getDay()!==6&&!holidays[key]){
+   businessDays++;
+   if(vacSet.has(key))vacationWorkDays++;
+  }
+ }
+ const {key,hasManual,automatic,target}=getMonthlyTargetHours(opId,y,m);
+ const perShift=(Number(state.config.hours)||16)+(Number(state.config.credit)||1.5);
+ const shifts=source.filter(s=>(s.ops||[]).includes(opId)&&s.date.startsWith(monthKey)).length;
+ const scheduled=shifts*perShift;
+ const required=target>0?Math.ceil(target/perShift):0;
+ const remaining=Math.max(0,required-shifts);
+ const difference=scheduled-target;
+ const overtimeBalance=scheduled+(vacationWorkDays*8)-(businessDays*8);
+ return {key,monthKey,businessDays,vacationWorkDays,hasManual,automatic,target,perShift,shifts,scheduled,required,remaining,difference,overtimeBalance};
+}
+function monthlyWorkload(id,y,m,source=state.shifts){const q=monthlyQuotaMetrics(id,y,m,source);return {expected:q.target,automaticExpected:q.automatic,scheduled:q.scheduled,vacationCredit:q.vacationWorkDays*8,difference:q.difference,overtimeBalance:q.overtimeBalance,shifts:q.shifts,shiftHours:q.perShift,hasManual:q.hasManual}}
 function hasMonthlyOvertimeLimit(id,monthKey,source=state.shifts,addingHours=0){const [y,m]=monthKey.split('-').map(Number),w=monthlyWorkload(id,y,m,source);return w.difference+addingHours>40}
 function generate(mode='annual', monthOverride=null, silent=false){
  const y=Number(mode==='monthly'&&monthOverride?monthOverride.year:state.config.year),ops=scaleOps();
@@ -1085,64 +1189,48 @@ function automaticMonthlyTarget(y,m,op){const base=workingDays(y,m)*8;if(!op)ret
 function renderMonthlyQuota(){
  const op=$('individualOperator')?.value;if(!op)return;
  const month=Number($('quotaMonth')?.value??personalCalendarDate.getMonth()),year=Number($('quotaYear')?.value??personalCalendarDate.getFullYear());
- const key=quotaKey(op,year,month),saved=state.monthlyTargets?.[key],automatic=automaticMonthlyTarget(year,month,op),target=Number.isFinite(Number(saved))?Number(saved):automatic;
- const shifts=state.shifts.filter(x=>x.ops.includes(op)&&x.date.startsWith(`${year}-${String(month+1).padStart(2,'0')}`)).length;
- const perShift=(Number(state.config.hours)||16)+(Number(state.config.credit)||1.5),scheduled=shifts*perShift,required=target>0?Math.ceil(target/perShift):0,remaining=Math.max(0,required-shifts),difference=scheduled-target;
+ const q=monthlyQuotaMetrics(op,year,month);
+ const target=q.target,shifts=q.shifts,perShift=q.perShift,scheduled=q.scheduled,required=q.required,remaining=q.remaining,difference=q.difference;
  $('quotaTarget').value=target; $('quotaScheduled').textContent=`${scheduled.toFixed(1)}h`; $('quotaShifts').textContent=String(shifts); $('quotaRequired').textContent=String(required); $('quotaRemaining').textContent=String(remaining);
  const status=$('quotaStatus'),msg=$('quotaMessage');
- if(difference>=0){status.textContent=difference===0?'Meta alcançada':'Meta ultrapassada';status.className='pill '+(difference===0?'ok':'gold');msg.textContent=difference===0?'✅ Carga horária mensal alcançada.':`✅ Meta alcançada e ultrapassada em ${difference.toFixed(1)} horas.`;msg.style.color=difference===0?'#16834a':'#a66a00';}
- else{status.textContent='Meta pendente';status.className='pill red';msg.textContent=`⚠️ Ainda necessita escolher ${remaining} plantão${remaining===1?'':'ões'} para bater a meta da carga horária do mês. Faltam ${(target-scheduled).toFixed(1)} horas.`;msg.style.color='#b42318';}
+ const originTag=q.hasManual?' · Ajuste ADM':' · Automática';
+ if(difference>=0){status.textContent=(difference===0?'Meta alcançada':'Meta ultrapassada')+originTag;status.className='pill '+(difference===0?'ok':'gold');msg.textContent=difference===0?`✅ Carga horária mensal alcançada (${target.toFixed(1)}h).`:`✅ Meta alcançada e ultrapassada em ${difference.toFixed(1)} horas (meta: ${target.toFixed(1)}h).`;msg.style.color=difference===0?'#16834a':'#a66a00';}
+ else{status.textContent='Meta pendente'+originTag;status.className='pill red';msg.textContent=`⚠️ Faltam ${(target-scheduled).toFixed(1)} horas (${remaining} plantão${remaining===1?'':'ões'} de ${perShift.toFixed(1)}h) para bater a meta de ${target.toFixed(1)}h.`;msg.style.color='#b42318';}
  $('userQuotaMonth').textContent=new Date(year,month,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
- $('userQuotaTarget').textContent=`${target.toFixed(1)}h`;
+ $('userQuotaTarget').textContent=`${target.toFixed(1)}h${q.hasManual?' (ADM)':' (Auto)'}`;
  $('userQuotaScheduled').textContent=`${scheduled.toFixed(1)}h`;
  $('userQuotaShifts').textContent=String(shifts);
  $('userQuotaRequired').textContent=String(required);
  $('userQuotaRemaining').textContent=String(remaining);
  $('userQuotaStatus').textContent=status.textContent;
  $('userQuotaMessage').textContent=msg.textContent;
- $('monthlyQuotaCard').style.display=''; 
- const manual=Object.prototype.hasOwnProperty.call(state.monthlyTargets||{},key);
+ $('monthlyQuotaCard').style.display='';
  const canEdit=hasAccessRole('admin');
  $('monthlyQuotaAdminCard').style.display=canEdit?'':'none'; $('quotaTarget').readOnly=!canEdit;
  $('quotaTarget').title=canEdit?'Ajuste permitido para administrador':'Somente o administrador pode alterar a carga horária mensal';
  $('quotaSave').style.display=canEdit?'':'none';
  $('quotaAuto').style.display=canEdit?'':'none';
- $('quotaAuto').textContent=manual?'Restaurar carga automática':'Carga automática ativa';
+ $('quotaAuto').textContent=q.hasManual?'Restaurar carga automática':'Carga automática ativa';
 }
 function saveMonthlyQuota(){if(!hasAccessRole('admin'))return alert('Somente o administrador pode alterar a carga horária mensal.');const op=$('individualOperator')?.value;if(!op)return;const m=Number($('quotaMonth').value),y=Number($('quotaYear').value),value=Number($('quotaTarget').value);if(!Number.isFinite(value)||value<0||value>400)return alert('Informe uma meta válida entre 0 e 400 horas.');state.monthlyTargets=state.monthlyTargets||{};state.monthlyTargets[quotaKey(op,y,m)]=value;save();renderMonthlyQuota();}
 function resetMonthlyQuota(){if(!hasAccessRole('admin'))return alert('Somente o administrador pode alterar a carga horária mensal.');const op=$('individualOperator')?.value;if(!op)return;const m=Number($('quotaMonth').value),y=Number($('quotaYear').value);delete (state.monthlyTargets||{})[quotaKey(op,y,m)];save();renderMonthlyQuota();}
 function renderBank(){
  const month=Number($('bankMonthSelect')?.value??new Date().getMonth());
  const year=Number($('bankYearSelect')?.value??new Date().getFullYear());
- const shiftHours=(Number(state.config.hours)||16)+(Number(state.config.credit)||1.5);
  const monthKey=`${year}-${String(month+1).padStart(2,'0')}`;
- const daysInMonth=new Date(year,month+1,0).getDate();
  const rows=state.ops.map(o=>{
-  let businessDays=0,vacationDaysCount=0;
-  const vacationSet=vacationDays(o.id,year,month);
-  for(let day=1;day<=daysInMonth;day++){
-   const d=new Date(year,month,day),key=iso(d);
-   if(d.getDay()!==0&&d.getDay()!==6&&!holidays[key]){
-    businessDays++;
-    if(vacationSet.has(key))vacationDaysCount++;
-   }
-  }
-  // A meta automática é individual: 8h por dia útil, descontando os dias úteis de férias.
-  // Um ajuste manual feito pelo administrador substitui integralmente a meta automática.
-  const key=quotaKey(o.id,year,month);
-  const saved=state.monthlyTargets?.[key];
-  const expectedHours=Object.prototype.hasOwnProperty.call(state.monthlyTargets||{},key)&&Number.isFinite(Number(saved))?Number(saved):automaticMonthlyTarget(year,month,o.id);
-  const shifts=state.shifts.filter(s=>s.ops.includes(o.id)&&s.date.startsWith(monthKey)).length;
-  const scheduledHours=shifts*shiftHours;
-  const difference=scheduledHours-expectedHours;
+  const q=monthlyQuotaMetrics(o.id,year,month);
+  const expectedHours=q.target;
+  const difference=q.difference;
   const diffLabel=`${difference>0?'+':''}${difference.toFixed(1)} h`;
   const diffStyle=difference<0?'color:#e05252':difference>0?'color:#28a66a':'color:inherit';
-  const overtimeAlert=difference>40?`<div class="small" style="color:#e05252;font-weight:700">⚠ Limite de 40h extras excedido. Novos plantões bloqueados para este operador neste mês.</div>`:'';
-  return `<tr><td><b>${escapeHtml(o.name)}</b>${overtimeAlert}</td><td>${businessDays}</td><td>${expectedHours.toFixed(1)} h</td><td>${shifts}</td><td>${scheduledHours.toFixed(1)} h</td><td>${vacationDaysCount}${vacationDaysCount?' dias úteis':''}</td><td><b style="${diffStyle}">${diffLabel}</b></td></tr>`;
+  const modeBadge=q.hasManual?'<span class="pill gold" style="margin-left:6px">ADM</span>':'<span class="pill" style="margin-left:6px">Auto</span>';
+  const overtimeAlert=q.overtimeBalance>40?`<div class="small" style="color:#e05252;font-weight:700">⚠ Limite de 40h extras excedido (${q.overtimeBalance.toFixed(1)}h). Novos plantões bloqueados neste mês.</div>`:'';
+  return `<tr><td><b>${escapeHtml(o.name)}</b>${modeBadge}${overtimeAlert}</td><td>${q.businessDays}</td><td>${expectedHours.toFixed(1)} h</td><td>${q.shifts}</td><td>${q.scheduled.toFixed(1)} h</td><td>${q.vacationWorkDays}${q.vacationWorkDays?' dias úteis':''}</td><td><b style="${diffStyle}">${diffLabel}</b></td></tr>`;
  }).join('');
  $('bankTable').innerHTML=rows||'<tr><td colspan="7">Nenhum operador cadastrado.</td></tr>';
  const totalDays=workingDays(year,month),totalShifts=state.shifts.filter(s=>s.date.startsWith(monthKey)).length;
- $('bankMonthSummary').textContent=`${new Date(year,month,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}: ${totalDays} dias úteis no calendário · ${totalShifts} plantões previstos para o grupo · a carga individual desconta 8h por dia útil de férias; ajustes manuais do administrador prevalecem.`;
+ $('bankMonthSummary').textContent=`${new Date(year,month,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}: ${totalDays} dias úteis no calendário · ${totalShifts} plantões previstos para o grupo · meta individual = 8h/dia útil menos férias úteis, podendo ser ajustada manualmente pelo administrador.`;
 }
 function populateNewSelects(){
  const fill=(id,keep=true)=>{let el=$(id);if(!el)return;let old=el.value;el.innerHTML=state.ops.map(o=>`<option value="${o.id}">${o.name}</option>`).join('');if(keep&&state.ops.some(o=>o.id===old))el.value=old};
@@ -1356,6 +1444,8 @@ function setup(){
  document.querySelectorAll(".tab[data-tab]").forEach(b=>{
    b.addEventListener("click",()=>{
      if(activeWorkspaceMode==="user" && !["individual","disponibilidade"].includes(b.dataset.tab))return;
+     if(activeWorkspaceMode==="supervisor" && b.dataset.tab!=="supervisao")return;
+     if(activeWorkspaceMode==="admin" && !hasAccessRole("admin"))return;
      const target=$(b.dataset.tab);
      if(!target){console.warn("Painel não encontrado:",b.dataset.tab);return;}
      document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));
@@ -1511,7 +1601,7 @@ async function startSharedApp(){
    // Plano de segurança: consulta o banco a cada 5 segundos caso o navegador
    // ou a conexão não entregue um evento Realtime.
    if(syncPollTimer) clearInterval(syncPollTimer);
-   syncPollTimer=setInterval(checkSharedState,15000);
+   syncPollTimer=setInterval(()=>{if(document.visibilityState==='visible')checkSharedState();},25000);
  }catch(err){
    console.error("Erro ao iniciar sincronização:",{etapa:syncStep,erro:err});
    const detail=[err?.code,err?.message,err?.details,err?.hint].filter(Boolean).join(" · ");
@@ -2279,13 +2369,13 @@ startAuth();
 </style>
 <button id="oraculo-fab" type="button" aria-label="Abrir Inspetor Oráculo" aria-controls="oraculo-panel" aria-expanded="false" title="Falar com Inspetor Oráculo">🎙️</button>
 <section id="oraculo-panel" role="dialog" aria-label="Inspetor Oráculo" aria-modal="false">
-<header id="oraculo-header"><div class="avatar">🛡️</div><div class="heading"><strong>INSPETOR ORÁCULO</strong><small>Assistente virtual da Escala PRF</small></div><button id="oraculo-close" type="button" aria-label="Fechar">×</button></header>
+<header id="oraculo-header"><div class="avatar">🛡️</div><div class="heading"><strong>INSPETOR ORÁCULO</strong><small>Assistente virtual da Escala PRF</small></div><button id="oraculo-voice-toggle" type="button" aria-label="Alternar leitura em voz alta" title="Leitura em voz alta (desligada por padrão no modo tático)" style="border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer;margin-right:4px">🔇 Voz</button><button id="oraculo-close" type="button" aria-label="Fechar">×</button></header>
 <div id="oraculo-content"><div id="oraculo-message" aria-live="polite">Olá! Sou o Inspetor Oráculo. Toque no microfone e faça sua pergunta ou solicite uma ação na escala.</div><div id="oraculo-transcript" aria-live="polite"></div><button id="oraculo-mic" type="button" aria-label="Começar comando de voz">🎙️</button><div id="oraculo-status">Toque no microfone para falar</div><div id="oraculo-note">O reconhecimento de voz exige navegador compatível, HTTPS e permissão do microfone. A conexão com a IA e a execução segura de comandos dependem da configuração do servidor.</div></div></section>
 <script id="oraculo-script">
 (()=>{const fab=document.getElementById('oraculo-fab'),panel=document.getElementById('oraculo-panel'),close=document.getElementById('oraculo-close'),mic=document.getElementById('oraculo-mic'),msg=document.getElementById('oraculo-message'),transcript=document.getElementById('oraculo-transcript'),status=document.getElementById('oraculo-status');if(!fab||!panel||!mic)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let busy=false,recognition=null;
-function toggle(open){panel.classList.toggle('oraculo-open',open);fab.setAttribute('aria-expanded',String(open));if(!open&&recognition)recognition.stop()}function speak(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';speechSynthesis.speak(u)}
+function toggle(open){panel.classList.toggle('oraculo-open',open);fab.setAttribute('aria-expanded',String(open));if(!open&&recognition)recognition.stop()}let oraculoVoiceEnabled=false;function speak(t){if(!oraculoVoiceEnabled||!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';speechSynthesis.speak(u)}
 async function ask(text){transcript.textContent='Você: '+text;msg.textContent='Entendi. Encaminhando sua solicitação...';status.textContent='Aguardando resposta do servidor...';busy=true;mic.disabled=true;try{const r=await fetch('/api/oraculo',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});if(!r.ok)throw Error('Servidor indisponível');const d=await r.json();if(!d||typeof d.reply!=='string')throw Error('Resposta inválida');msg.textContent=d.reply;status.textContent='Resposta recebida';speak(d.reply)}catch(e){msg.textContent='Sua fala foi reconhecida, mas o Inspetor Oráculo ainda não está conectado ao servidor de inteligência artificial. É necessário configurar o endpoint seguro /api/oraculo.';status.textContent='Integração com a IA pendente'}finally{busy=false;mic.disabled=false}}
-fab.addEventListener('click',()=>toggle(!panel.classList.contains('oraculo-open')));close.addEventListener('click',()=>toggle(false));mic.addEventListener('click',()=>{if(busy)return;if(!SR){msg.textContent='Este navegador não oferece reconhecimento de voz compatível. Tente uma versão atualizada do Chrome.';status.textContent='Reconhecimento de voz indisponível';return}try{recognition=new SR();recognition.lang='pt-BR';recognition.continuous=false;recognition.interimResults=false;recognition.onstart=()=>{mic.classList.add('listening');status.textContent='Estou ouvindo... fale agora';transcript.textContent=''};recognition.onresult=e=>{const t=e.results?.[0]?.[0]?.transcript?.trim();if(t)ask(t);else status.textContent='Não consegui identificar sua fala. Tente novamente.'};recognition.onerror=e=>{status.textContent=e.error==='not-allowed'?'Permita o acesso ao microfone nas configurações do navegador.':'Não consegui ouvir. Tente novamente.'};recognition.onend=()=>mic.classList.remove('listening');recognition.start()}catch(e){mic.classList.remove('listening');status.textContent='Não foi possível iniciar o microfone.'}})
+const voiceBtn=document.getElementById('oraculo-voice-toggle');if(voiceBtn)voiceBtn.addEventListener('click',()=>{oraculoVoiceEnabled=!oraculoVoiceEnabled;voiceBtn.textContent=oraculoVoiceEnabled?'🔊 Voz':'🔇 Voz';if(!oraculoVoiceEnabled&&'speechSynthesis'in window)speechSynthesis.cancel();});fab.addEventListener('click',()=>toggle(!panel.classList.contains('oraculo-open')));close.addEventListener('click',()=>toggle(false));mic.addEventListener('click',()=>{if(busy)return;if(!SR){msg.textContent='Este navegador não oferece reconhecimento de voz compatível. Tente uma versão atualizada do Chrome.';status.textContent='Reconhecimento de voz indisponível';return}try{recognition=new SR();recognition.lang='pt-BR';recognition.continuous=false;recognition.interimResults=false;recognition.onstart=()=>{mic.classList.add('listening');status.textContent='Estou ouvindo... fale agora';transcript.textContent=''};recognition.onresult=e=>{const t=e.results?.[0]?.[0]?.transcript?.trim();if(t)ask(t);else status.textContent='Não consegui identificar sua fala. Tente novamente.'};recognition.onerror=e=>{status.textContent=e.error==='not-allowed'?'Permita o acesso ao microfone nas configurações do navegador.':'Não consegui ouvir. Tente novamente.'};recognition.onend=()=>mic.classList.remove('listening');recognition.start()}catch(e){mic.classList.remove('listening');status.textContent='Não foi possível iniciar o microfone.'}})
 })();
 
 
