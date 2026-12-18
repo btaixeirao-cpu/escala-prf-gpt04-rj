@@ -107,6 +107,7 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 #operatorHome .op-status{padding:10px;border-radius:9px;background:#123e31;color:#b9f2d7}
 
 
+.vacation-own-list{display:block!important;visibility:visible!important}.vacation-own-list:empty{display:block!important}.vacation-own-list .event-line{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:7px;border:1px solid var(--line,#d0d5dd);border-radius:10px;background:var(--surface,#fff)}.vacation-own-list .event-line button{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:8px 12px;font-weight:800}
 .vacation-parcels{display:grid;gap:10px;margin-top:10px}.vacation-parcel{padding:10px;border:1px solid var(--line,#d0d5dd);border-radius:10px;margin:0}.vacation-parcel .grid{margin:0}.vacation-parcel .remove-vac-parcel{align-self:end}
 
 /* Escala: equipe em tópicos, um operador por linha; usuário do perfil em verde */
@@ -491,7 +492,7 @@ html[data-tema="escuro"]{
  <div id="personalMonthGrid" class="calendar"></div><div id="personalAgendaList" style="display:none;margin-top:12px"></div>
 
 </div>
-<div class="card" id="vacationCard"><div class="row between"><div><h2>🏖️ Minhas férias</h2></div><button type="button" class="good" id="openVacationFromList">Cadastrar férias</button></div><div id="vacList" hidden style="display:none"></div></div>
+<div class="card" id="vacationCard"><div class="row between"><div><h2>🏖️ Minhas férias</h2></div><button type="button" class="good" id="openVacationFromList">Cadastrar férias</button></div><div id="vacList" class="vacation-own-list" aria-live="polite" style="display:block;margin-top:12px"></div></div>
 <div id="myDutyDashboard" class="card personal-dashboard" style="margin-top:12px"><div class="personal-hero" id="myDutyHero"></div><div class="grid duty-counts" style="margin-top:12px"><div class="personal-tile duty-month"><strong id="individualMonthCount">0</strong><span id="individualMonthLabel">Plantões do mês</span></div><div class="personal-tile duty-year"><strong id="individualCount">0</strong><span id="individualYearLabel">Plantões do ano</span></div><div class="personal-tile"><strong id="individualVacation">0</strong><span>Dias de férias no ano</span></div></div><div class="grid" style="margin-top:12px"><div class="personal-tile"><h3>Próximos compromissos</h3><div id="myDutyEvents" class="small">Selecione um operador.</div></div><div class="personal-tile"><h3>Minha escala</h3><div id="myDutyShifts" class="small"></div></div></div></div>
 
 <div class="card" id="avisosCard" style="display:none"><div class="row between"><div><h2>🔔 Avisos da escala <span id="avisosBadge" class="pill red" style="display:none"></span></h2><p class="small">Você é avisado aqui quando um plantão seu for incluído, removido ou trocado.</p></div><div class="actions"><button type="button" class="secondary" id="avisosNotifyBtn" style="display:none">Ativar avisos no aparelho</button><button type="button" class="secondary" id="avisosReadAll" style="display:none">Marcar como lidos</button></div></div><div id="avisosList" class="small">Carregando...</div></div>
