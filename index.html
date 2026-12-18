@@ -482,7 +482,7 @@ html[data-tema="escuro"]{
 <div class="row" style="margin-top:12px"><button class="secondary" id="clearAvailability">Limpar marcações deste mês</button><span class="small">Toque em um dia para alternar entre sem marcação, disponível, preferência e indisponível. A limpeza afeta somente o operador e o mês selecionados.</span></div></div>
 </section>
 <section id="individual" class="panel active">
-<div class="card"><h2>Meu Plantão</h2><p class="small">Visão individual da escala e dos compromissos.</p><div class="grid"><div><label>Selecionar operador</label><select id="individualOperator"></select></div></div><div class="actions" style="margin-top:12px"><button type="button" class="good vac-open">🏖️ Cadastrar férias</button></div><span id="individualNext" hidden></span></div>
+<div class="card"><h2>Meu Plantão</h2><p class="small">Visão individual da escala e dos compromissos.</p><div class="grid"><div><label>Selecionar operador</label><select id="individualOperator"></select></div></div><span id="individualNext" hidden></span></div>
 <div class="card" id="monthlyQuotaCard" style="margin-top:12px"><div class="row between"><div><h2>⏱️ Carga horária do mês</h2><p class="small">Acompanhe a carga prevista e quantos plantões são necessários para atingir a meta mensal.</p></div><span class="pill" id="userQuotaStatus">Calculando…</span></div><div class="grid" style="margin-top:10px"><div><label>Mês de referência</label><strong id="userQuotaMonth">—</strong></div><div><label>Carga horária prevista (com desconto de férias)</label><strong id="userQuotaTarget">—</strong></div><div><label>Horas já escaladas</label><strong id="userQuotaScheduled">—</strong></div><div><label>Plantões escalados</label><strong id="userQuotaShifts">—</strong></div><div><label>Plantões necessários</label><strong id="userQuotaRequired">—</strong></div><div><label>Plantões que faltam</label><strong id="userQuotaRemaining">—</strong></div></div><div id="userQuotaMessage" class="small" style="margin-top:12px;font-weight:700"></div><p class="small" style="margin-top:8px">Cada plantão contabiliza 16h de serviço + 1h30 de crédito = <b>17h30</b>.</p></div>
 <div class="card" id="personalCalendarCard">
  <div class="row between"><div><h2>Minha agenda</h2><p class="small">Escala, disponibilidade e compromissos em um só lugar. Toque em um dia para registrar.</p></div><div class="actions"><button type="button" class="secondary" id="personalCalendarMode">Ver agenda</button></div></div>
@@ -491,7 +491,7 @@ html[data-tema="escuro"]{
  <div id="personalMonthGrid" class="calendar"></div><div id="personalAgendaList" style="display:none;margin-top:12px"></div>
 
 </div>
-<div class="card" id="vacationCard"><div class="row between"><div><h2>🏖️ Minhas férias</h2></div><button type="button" class="good vac-open">Cadastrar férias</button></div><div id="vacList" hidden style="display:none"></div></div>
+<div class="card" id="vacationCard"><div class="row between"><div><h2>🏖️ Minhas férias</h2></div><button type="button" class="good" id="openVacationFromList">Cadastrar férias</button></div><div id="vacList" hidden style="display:none"></div></div>
 <div id="myDutyDashboard" class="card personal-dashboard" style="margin-top:12px"><div class="personal-hero" id="myDutyHero"></div><div class="grid duty-counts" style="margin-top:12px"><div class="personal-tile duty-month"><strong id="individualMonthCount">0</strong><span id="individualMonthLabel">Plantões do mês</span></div><div class="personal-tile duty-year"><strong id="individualCount">0</strong><span id="individualYearLabel">Plantões do ano</span></div><div class="personal-tile"><strong id="individualVacation">0</strong><span>Dias de férias no ano</span></div></div><div class="grid" style="margin-top:12px"><div class="personal-tile"><h3>Próximos compromissos</h3><div id="myDutyEvents" class="small">Selecione um operador.</div></div><div class="personal-tile"><h3>Minha escala</h3><div id="myDutyShifts" class="small"></div></div></div></div>
 
 <div class="card" id="avisosCard" style="display:none"><div class="row between"><div><h2>🔔 Avisos da escala <span id="avisosBadge" class="pill red" style="display:none"></span></h2><p class="small">Você é avisado aqui quando um plantão seu for incluído, removido ou trocado.</p></div><div class="actions"><button type="button" class="secondary" id="avisosNotifyBtn" style="display:none">Ativar avisos no aparelho</button><button type="button" class="secondary" id="avisosReadAll" style="display:none">Marcar como lidos</button></div></div><div id="avisosList" class="small">Carregando...</div></div>
@@ -2357,26 +2357,30 @@ function resetOperatorVacationParcels(){const host=$("operatorVacationParcels");
 function openVacationModal(){
  const admin=hasAccessRole('admin')&&activeWorkspaceMode==='admin';
  const op=vacTargetOp();
- if(!op){alert('Sua conta ainda não está vinculada a um operador. Peça à administração para fazer o vínculo.');return}
+ if(!op){alert('Sua conta ainda não está vinculada a um operador. Peça à administração para fazer o vínculo.');return false}
  const modal=$('vacationModal');
- if(!modal)return;
- $('vacTitle').textContent=admin?'Cadastrar férias':'Cadastrar férias';
+ if(!modal){alert('Não foi possível abrir o cadastro: janela de férias não encontrada. Atualize a página e tente novamente.');return false}
+ $('vacTitle').textContent='Cadastrar férias';
  $('vacSubtitle').textContent=admin?`Operador: ${nameOf(op)} · cadastro direto na escala`:`${nameOf(op)} · as férias serão registradas diretamente na escala`;
  $('vacSave').textContent='Cadastrar férias';
  resetOperatorVacationParcels();
  const vp=$('operatorVacationParcels');
- if(vp)vp.dispatchEvent(new Event('input',{bubbles:true}));
  $('vacNote').value='';$('vacPreview').textContent='';$('vacStatus').textContent='';
- $('operatorVacationParcels').querySelectorAll('.vacation-parcel').forEach(wireOperatorVacationRow);
  const min=admin?'':iso(new Date());
- $('operatorVacationParcels').querySelectorAll('.operator-vac-start').forEach(x=>{x.min=min;if(!x.value)x.value=iso(new Date())});
- vp?.dispatchEvent(new Event('input',{bubbles:true}));
+ vp.querySelectorAll('.operator-vac-start').forEach(x=>{x.min=min;if(!x.value)x.value=iso(new Date())});
+ vp.querySelectorAll('.vacation-parcel').forEach(wireOperatorVacationRow);
+ vp.dispatchEvent(new Event('input',{bubbles:true}));
  modal.hidden=false;
- modal.style.display='flex';
- modal.style.zIndex='210000';
+ modal.removeAttribute('hidden');
+ modal.style.setProperty('display','flex','important');
+ modal.style.setProperty('visibility','visible','important');
+ modal.style.setProperty('opacity','1','important');
+ modal.style.zIndex='2147483000';
  modal.classList.add('open');
+ document.body.style.overflow='hidden';
+ return true;
 }
-function closeVacationModal(){const m=$('vacationModal');if(!m)return;m.classList.remove('open');m.style.display='none';}
+function closeVacationModal(){const m=$('vacationModal');if(!m)return;m.classList.remove('open');m.style.display='none';document.body.style.overflow='';}
 function vacPreviewUpdate(){
  const ranges=operatorVacationRows(),box=$('vacPreview'),op=vacTargetOp();
  if(!op){box.textContent='';return}
@@ -2446,9 +2450,8 @@ function renderVacList(){
  box.innerHTML=h||'Nenhuma férias cadastrada este ano.';
 }
 function setupVacation(){
- const on=(id,ev,fn)=>{const el=$(id);if(el)el.addEventListener(ev,fn)};
- document.querySelectorAll('.vac-open').forEach(b=>{b.onclick=e=>{e.preventDefault();e.stopPropagation();openVacationModal()}});
- if(!document.body.dataset.vacDelegated){document.body.dataset.vacDelegated='1';document.addEventListener('click',e=>{const btn=e.target.closest('.vac-open');if(!btn)return;e.preventDefault();e.stopPropagation();openVacationModal()},true)}
+ const on=(id,ev,fn)=>{const el=$(id);if(el&&!el.dataset.vacBound){el.addEventListener(ev,fn);el.dataset.vacBound='1'}};
+ on('openVacationFromList','click',e=>{e.preventDefault();openVacationModal()});
  on('vacClose','click',closeVacationModal);on('vacCancel','click',closeVacationModal);on('vacSave','click',saveVacation);
  on('operatorAddVacationParcel','click',addOperatorVacationParcel);
  on('individualOperator','change',renderVacList);
