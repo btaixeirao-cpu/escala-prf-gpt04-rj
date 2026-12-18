@@ -109,6 +109,11 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 
 .vacation-parcels{display:grid;gap:10px;margin-top:10px}.vacation-parcel{padding:10px;border:1px solid var(--line,#d0d5dd);border-radius:10px;margin:0}.vacation-parcel .grid{margin:0}.vacation-parcel .remove-vac-parcel{align-self:end}
 
+/* Ação clara para incluir a próxima parcela de férias */
+.vacation-next-parcel{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:7px 14px;font-weight:800;border:1px dashed var(--accent,#b58b18);}
+.vacation-next-parcel .vacation-plus{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent,#d5a91e);color:#17212b;font-size:23px;line-height:1;font-weight:900;}
+
+
 /* Escala: equipe em tópicos, um operador por linha; usuário do perfil em verde */
 .schedule-operator-list{list-style:disc;margin:4px 0 2px;padding-left:19px;display:grid;gap:2px;text-align:left}
 .schedule-operator-name{display:list-item;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
@@ -131,6 +136,16 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 
 .calendar-status-chip{display:block;white-space:normal;overflow-wrap:anywhere;border-radius:5px;padding:3px 4px;margin-top:3px;font-size:9px;font-weight:850;line-height:1.15;border:1px solid transparent}.calendar-status-chip.mission-chip{background:#dbeafe;color:#1d4ed8;border-color:#93c5fd}.calendar-status-chip.ifr-chip{background:#f3e8ff;color:#7e22ce;border-color:#d8b4fe}@media(max-width:650px){.calendar-status-chip{font-size:8px;padding:2px 3px}}
 .calendar-extra-join{display:block;margin-top:4px;padding:4px 3px;border-radius:5px;background:#dcfce7;color:#166534;font-size:9px;font-weight:900;text-align:center;cursor:pointer;border:1px solid #86efac}.calendar-extra-join:hover{background:#bbf7d0}
+
+/* Contraste reforçado no formulário de férias: modal claro com tipografia escura. */
+#vacationModal .modal{background:#fff!important;color:#172536!important}
+#vacationModal .modal h2{color:#102a43!important}
+#vacationModal .modal-head .small,#vacationModal .small,#vacationModal label{color:#405268!important;opacity:1!important}
+#vacationModal input,#vacationModal textarea,#vacationModal select{background:#fff!important;color:#172536!important;border-color:#aebdca!important;-webkit-text-fill-color:#172536!important}
+#vacationModal input::placeholder,#vacationModal textarea::placeholder{color:#66788a!important;opacity:1!important}
+#vacationModal input:disabled,#vacationModal input[readonly]{color:#405268!important;-webkit-text-fill-color:#405268!important;opacity:1!important}
+#vacationModal #vacPreview{color:#334b60!important}
+#vacationModal #vacStatus{color:#a52222!important}
 </style>
 <style id="auth-gate-styles">
 #authGate{position:fixed;inset:0;z-index:200000;background:linear-gradient(145deg,#071522,#102b40 60%,#071522);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
@@ -213,6 +228,117 @@ footer{color:#8795a5!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 </style>
+<style>
+/* Escalante 2.0 — Central de Supervisão */
+.supervisor-period-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:-5px}.supervisor-period-tabs button{border:1px solid var(--line);background:var(--surface,#fff);color:var(--text);border-radius:10px;padding:10px 15px;font-weight:800;min-height:42px}.supervisor-period-tabs button.active{background:var(--gold,#f2c94c);border-color:var(--gold,#f2c94c);color:#18212b;box-shadow:0 3px 10px #0002}.supervisor-period-tabs button:focus-visible{outline:3px solid #4b9cff;outline-offset:2px}
+
+.supervisor-dashboard{display:flex;flex-direction:column;gap:16px}
+.supervisor-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.supervisor-heading h2{margin:4px 0 5px}.eyebrow{font-size:10px;font-weight:850;letter-spacing:1.4px;color:#d1a91e}
+.supervisor-filters{display:grid;grid-template-columns:110px minmax(150px,190px);gap:9px;min-width:min(100%,310px)}
+.supervisor-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.supervisor-columns{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:14px}
+.supervisor-subpanel{min-width:0;padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--surface, #fff)}
+.supervisor-subpanel h3{margin:0 0 12px;font-size:15px}
+.supervisor-report-tools{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.supervisor-report-tools label{grid-column:1/-1}.supervisor-report-tools textarea{min-width:0;width:100%;font-size:11px}
+.supervisor-dashboard .tablewrap{max-width:100%;overflow-x:auto}.supervisor-dashboard table{min-width:570px}
+@media(max-width:760px){.supervisor-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.supervisor-columns{grid-template-columns:1fr}.supervisor-filters{width:100%;grid-template-columns:1fr 1fr}.supervisor-report-tools{grid-template-columns:1fr}.supervisor-report-tools label{grid-column:auto}.supervisor-report-tools button{width:100%}}
+@media(max-width:420px){.supervisor-metrics .metric{padding:10px!important}.supervisor-metrics .metric strong{font-size:20px!important}.supervisor-heading h2{font-size:19px}}
+</style>
+
+<style id="escalante-redesign-profissional">
+/* Redesign profissional: hierarquia visual, consistência e conforto de navegação */
+:root{
+  --surface:#ffffff;
+  --surface-2:#f5f8fc;
+  --line:#dce5ef;
+  --line-strong:#c4d1df;
+  --shadow:0 8px 24px rgba(15,42,70,.07);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;
+  letter-spacing:.005em;
+}
+header{
+  position:relative;
+  padding:20px max(18px,calc((100% - 1280px)/2))!important;
+  background:linear-gradient(120deg,#0b2745 0%,#124d78 100%)!important;
+  box-shadow:0 4px 18px rgba(7,28,49,.16)!important;
+}
+header .brand{gap:15px;min-height:64px}
+header .brand h1{font-size:clamp(19px,2.2vw,26px);letter-spacing:.035em}
+header .brand p{opacity:.88}
+main{width:min(100% - 32px,1280px);margin:20px auto 36px!important}
+.tabs{
+  position:sticky;top:8px;z-index:80;
+  display:flex;flex-wrap:wrap;gap:7px!important;
+  padding:8px!important;margin:0 0 20px!important;
+  border:1px solid var(--line)!important;border-radius:15px!important;
+  background:var(--surface)!important;box-shadow:var(--shadow)!important;
+  backdrop-filter:blur(12px);
+}
+.tab{
+  min-height:44px;padding:9px 14px!important;
+  border-radius:10px!important;font-family:inherit!important;
+  font-size:13px!important;font-weight:700!important;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.tab:hover{transform:translateY(-1px)}
+.tab.active{background:var(--gold)!important;color:#28210b!important;border-color:var(--gold)!important}
+.panel{scroll-margin-top:90px}
+.card,.panel>.card,.management-intro,.bank-hours-card,.absence-management-card,.availability-management-card{
+  border-radius:16px!important;border-color:var(--line)!important;
+  box-shadow:var(--shadow)!important;
+}
+h1,h2,h3,h4{letter-spacing:-.015em}
+h2{font-size:clamp(21px,2.2vw,27px)!important}
+h3{font-size:17px!important}
+button,input,select,textarea{font-family:inherit}
+button{min-height:40px;border-radius:10px!important;font-weight:700!important;transition:filter .16s ease,transform .16s ease}
+button:active{transform:translateY(1px)}
+input,select,textarea{border-radius:10px!important;min-height:44px!important}
+table{border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:12px}
+th{font-weight:750}
+:focus-visible{outline:3px solid var(--focus)!important;outline-offset:2px!important}
+.theme-toggle{
+  right:22px!important;width:42px!important;height:42px!important;
+  border-radius:12px!important;background:rgba(255,255,255,.13)!important;
+}
+@media(max-width:650px){
+  body{padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))!important}
+  main{width:calc(100% - 20px)!important;margin:12px auto 24px!important}
+  header{padding:14px 14px!important}
+  header .brand{gap:10px;padding-right:54px}
+  header .shield{width:42px!important;height:52px!important}
+  header .brand h1{font-size:17px!important}
+  header .brand p{font-size:11px!important}
+  .tabs{
+    position:fixed!important;top:auto!important;bottom:calc(7px + env(safe-area-inset-bottom,0px))!important;
+    left:8px!important;right:8px!important;width:auto!important;
+    margin:0!important;padding:6px!important;border-radius:16px!important;
+    display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;
+    gap:3px!important;overflow-x:auto!important;box-shadow:0 8px 28px rgba(0,0,0,.18)!important;
+  }
+  .tab{flex:1 0 auto;min-width:0!important;min-height:54px!important;padding:5px 7px!important;font-size:10px!important;white-space:normal!important}
+  .tab .nav-ico{display:block;font-size:17px;line-height:1.2;margin-bottom:2px}
+  .panel{scroll-margin-top:12px}
+  .card,.panel>.card{border-radius:14px!important}
+  .theme-toggle{right:12px!important;top:12px!important;transform:none!important;width:38px!important;height:38px!important}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+html[data-tema="escuro"]{
+  --surface:#112033;--surface-2:#0d1a2a;--line:#263b51;--line-strong:#405872;
+  --shadow:0 8px 24px rgba(0,0,0,.18);
+}
+@media(prefers-color-scheme:dark){
+  html:not([data-tema="claro"]){
+    --surface:#112033;--surface-2:#0d1a2a;--line:#263b51;--line-strong:#405872;
+    --shadow:0 8px 24px rgba(0,0,0,.18);
+  }
+}
+</style>
+
 </head>
 <body>
 
@@ -265,20 +391,20 @@ footer{color:#8795a5!important}
 
 
 <section id="operatorHome" aria-label="Painel individual do operador">
- <div class="op-card">
-  <div class="row between"><div><h2 id="operatorWelcome">Minha área</h2><p class="op-muted">Painel individual · GPT 04 RJ</p></div><button type="button" class="secondary" id="operatorSignout">Sair da conta</button></div>
-  <div class="op-grid" style="margin-top:12px"><div class="op-stat"><strong id="operatorNextShift">—</strong><span>Próximo plantão</span></div><div class="op-stat"><strong id="operatorMonthShifts">0</strong><span>Plantões neste mês</span></div><div class="op-stat"><strong id="operatorVacationDays">0</strong><span>Dias de férias cadastrados</span></div></div>
+ <div class="op-card op-welcome-card">
+  <div class="op-welcome-head"><div><span class="op-eyebrow">ÁREA DO OPERADOR · GPT 04 RJ</span><h2 id="operatorWelcome">Minha área</h2><p class="op-muted">Aqui você acompanha seus plantões e envia solicitações à administração.</p></div><button type="button" class="secondary" id="operatorSignout">Sair da conta</button></div>
+  <div class="op-grid op-summary-grid" style="margin-top:16px"><div class="op-stat op-next-stat"><span>PRÓXIMO PLANTÃO</span><strong id="operatorNextShift">—</strong></div><div class="op-stat"><span>PLANTÕES NESTE MÊS</span><strong id="operatorMonthShifts">0</strong></div><div class="op-stat"><span>DIAS DE FÉRIAS</span><strong id="operatorVacationDays">0</strong></div></div>
  </div>
- <div class="op-card"><h3>Minha escala</h3><div id="operatorShiftList" class="op-muted">Carregando...</div></div>
- <div class="op-card"><h3>Minhas férias na escala</h3><div id="operatorVacationList" class="op-muted">Carregando...</div></div>
- <div class="op-card"><h3>Solicitar férias ou afastamento</h3><p class="op-muted">A solicitação será encaminhada à administração. O período só será considerado na escala após aprovação.</p>
+ <div class="op-card"><div class="op-section-heading"><div><span class="op-eyebrow">AGENDA</span><h3>Minha escala</h3></div><span class="op-section-note">Próximos compromissos</span></div><div id="operatorShiftList" class="op-muted">Carregando...</div></div>
+ <div class="op-card"><div class="op-section-heading"><div><span class="op-eyebrow">PLANEJAMENTO</span><h3>Minhas férias na escala</h3></div></div><div id="operatorVacationList" class="op-muted">Carregando...</div></div>
+ <div class="op-card"><div class="op-section-heading"><div><span class="op-eyebrow">PEDIDOS</span><h3>Solicitar férias ou afastamento</h3></div></div><p class="op-muted">Preencha o período desejado. A solicitação será encaminhada à administração e só será aplicada à escala após aprovação.</p>
   <div class="op-grid"><div><label for="operatorLeaveType">Tipo</label><select id="operatorLeaveType"><option value="ferias">Férias</option><option value="afastamento">Afastamento</option><option value="indisponibilidade">Indisponibilidade</option></select></div><div><label for="operatorLeaveStart">Data inicial</label><input type="date" id="operatorLeaveStart"></div><div><label for="operatorLeaveEnd">Data final</label><input type="date" id="operatorLeaveEnd"></div></div>
   <label for="operatorLeaveNotes">Observações (opcional)</label><textarea id="operatorLeaveNotes" rows="2" maxlength="1000"></textarea><button type="button" class="good" id="operatorLeaveSubmit" style="margin-top:10px">Enviar solicitação</button><div id="operatorLeaveStatus" class="op-muted" style="margin-top:10px"></div>
  </div>
- <div class="op-card"><h3>Solicitar missão</h3><p class="op-muted">O pedido será enviado à administração e só entrará no calendário após aprovação.</p><div class="op-grid"><div><label for="operatorMissionTitle">Nome da missão</label><input id="operatorMissionTitle" maxlength="160" placeholder="Ex.: Operação especial"></div><div><label for="operatorMissionStart">Data inicial</label><input type="date" id="operatorMissionStart"></div><div><label for="operatorMissionEnd">Data final</label><input type="date" id="operatorMissionEnd"></div></div><label for="operatorMissionDescription">Descrição</label><textarea id="operatorMissionDescription" rows="2" maxlength="1000"></textarea><button type="button" class="good" id="operatorMissionSubmit">Enviar missão</button><div id="operatorMissionStatus" class="op-muted"></div></div>
- <div class="op-card"><h3>Solicitar IFR</h3><p class="op-muted">O pedido será analisado antes de bloquear a escala e aplicar o descanso regulamentar.</p><div class="op-grid"><div><label for="operatorIfrDate">Data</label><input type="date" id="operatorIfrDate"></div><div><label for="operatorIfrTime">Horário inicial</label><input type="time" id="operatorIfrTime" value="07:00"></div><div><label for="operatorIfrDuration">Duração</label><select id="operatorIfrDuration"><option value="6">6 horas</option><option value="12">12 horas</option></select></div></div><label for="operatorIfrDescription">Observações</label><textarea id="operatorIfrDescription" rows="2" maxlength="1000"></textarea><button type="button" class="good" id="operatorIfrSubmit">Enviar IFR</button><div id="operatorIfrStatus" class="op-muted"></div></div>
- <div class="op-card"><h3>Minhas solicitações</h3><div id="operatorRequests" class="op-muted">Carregando...</div></div>
- <div class="op-card"><div class="row between"><h3>Notificações</h3><button type="button" class="secondary" id="operatorNotificationsRefresh">Atualizar</button></div><div id="operatorNotifications" class="op-muted">Carregando...</div></div>
+ <div class="op-card"><div class="op-section-heading"><div><span class="op-eyebrow">PEDIDOS</span><h3>Solicitar missão</h3></div></div><p class="op-muted">O pedido será enviado à administração e só entrará no calendário após aprovação.</p><div class="op-grid"><div><label for="operatorMissionTitle">Nome da missão</label><input id="operatorMissionTitle" maxlength="160" placeholder="Ex.: Operação especial"></div><div><label for="operatorMissionStart">Data inicial</label><input type="date" id="operatorMissionStart"></div><div><label for="operatorMissionEnd">Data final</label><input type="date" id="operatorMissionEnd"></div></div><label for="operatorMissionDescription">Descrição</label><textarea id="operatorMissionDescription" rows="2" maxlength="1000"></textarea><button type="button" class="good" id="operatorMissionSubmit">Enviar missão</button><div id="operatorMissionStatus" class="op-muted"></div></div>
+ <div class="op-card"><div class="op-section-heading"><div><span class="op-eyebrow">PEDIDOS</span><h3>Solicitar IFR</h3></div></div><p class="op-muted">O pedido será analisado antes de bloquear a escala e aplicar o descanso regulamentar.</p><div class="op-grid"><div><label for="operatorIfrDate">Data</label><input type="date" id="operatorIfrDate"></div><div><label for="operatorIfrTime">Horário inicial</label><input type="time" id="operatorIfrTime" value="07:00"></div><div><label for="operatorIfrDuration">Duração</label><select id="operatorIfrDuration"><option value="6">6 horas</option><option value="12">12 horas</option></select></div></div><label for="operatorIfrDescription">Observações</label><textarea id="operatorIfrDescription" rows="2" maxlength="1000"></textarea><button type="button" class="good" id="operatorIfrSubmit">Enviar IFR</button><div id="operatorIfrStatus" class="op-muted"></div></div>
+ <div class="op-card"><div class="op-section-heading"><div><span class="op-eyebrow">ACOMPANHAMENTO</span><h3>Minhas solicitações</h3></div></div><div id="operatorRequests" class="op-muted">Carregando...</div></div>
+ <div class="op-card"><div class="row between"><div><span class="op-eyebrow">AVISOS</span><h3>Notificações</h3></div><button type="button" class="secondary" id="operatorNotificationsRefresh">Atualizar</button></div><div id="operatorNotifications" class="op-muted">Carregando...</div></div>
  <p class="op-muted">Esta área exibe os dados vinculados à sua conta. Em caso de divergência na escala ou nas férias, contate a administração.</p>
 </section>
 
@@ -288,6 +414,10 @@ footer{color:#8795a5!important}
 <button class="tab active destaque-nav" data-tab="individual"><span class="nav-ico">⌂</span><span>Meu Plantão</span></button><button class="tab destaque-nav" data-tab="disponibilidade"><span class="nav-ico">◷</span><span>Disponibilidade</span></button><button class="tab" data-tab="gestao"><span class="nav-ico">▤</span><span>Gestão e Escala</span></button><button class="tab" data-tab="operadores"><span class="nav-ico">♙</span><span>Operadores</span></button><button class="tab" data-tab="config"><span class="nav-ico">⚙</span><span>Configurações</span></button><button class="tab" data-tab="supervisao"><span class="nav-ico">◈</span><span>Supervisão</span></button>
 </div>
 <section id="gestao" class="panel">
+<div class="management-intro">
+  <div class="management-intro-copy"><span class="management-eyebrow">CENTRAL ADMINISTRATIVA</span><h2>Gestão e escala</h2><p>Organize os plantões, acompanhe pendências e mantenha os registros da equipe em um só lugar.</p></div>
+  <div class="management-priorities" aria-label="Etapas da gestão"><div class="management-priority"><span class="management-step">01</span><div><strong>Planejar</strong><small>Meta mensal e calendário</small></div></div><div class="management-priority"><span class="management-step">02</span><div><strong>Conferir</strong><small>Riscos e equilíbrio da equipe</small></div></div><div class="management-priority"><span class="management-step">03</span><div><strong>Administrar</strong><small>Pedidos, avisos e histórico</small></div></div></div>
+</div>
 <div class="card" id="monthlyQuotaAdminCard" style="margin-top:12px"><div class="row between"><div><h2>⚙️ Ajustar carga horária mensal</h2><p class="small">Defina ou restaure a meta mensal dos operadores. O cálculo automático desconta feriados nacionais e dias úteis de férias aprovadas. Esta área é exclusiva do administrador.</p></div><span class="pill" id="quotaStatus">Calculando…</span></div><div class="grid" style="margin-top:10px"><div><label for="quotaMonth">Mês</label><select id="quotaMonth"></select></div><div><label for="quotaYear">Ano</label><select id="quotaYear"></select></div><div><label for="quotaTarget">Meta mensal (horas)</label><input id="quotaTarget" type="number" min="0" max="400" step="0.5"></div></div><div class="actions" style="margin-top:8px"><button type="button" class="secondary" id="quotaAuto">Usar carga automática</button><button type="button" class="good" id="quotaSave">Salvar ajuste</button></div><div class="grid duty-counts" style="margin-top:12px"><div class="personal-tile"><strong id="quotaScheduled">0h</strong><span>Horas na escala</span></div><div class="personal-tile"><strong id="quotaShifts">0</strong><span>Plantões escalados</span></div><div class="personal-tile"><strong id="quotaRequired">0</strong><span>Plantões necessários</span></div><div class="personal-tile"><strong id="quotaRemaining">0</strong><span>Plantões que faltam</span></div></div><div id="quotaMessage" class="small" style="margin-top:12px;font-weight:700"></div><p class="small" style="margin-top:8px">Cada plantão contabiliza 16h de serviço + 1h30 de crédito = <b>17h30</b>. A meta e o saldo são recalculados quando a escala muda.</p></div>
 <div class="card schedule-primary"><div class="row between schedule-heading"><div class="row schedule-title-actions"><h2>📅 Escala do grupo</h2><button id="generate" class="generate-icon" type="button" title="Gerar escala anual" aria-label="Gerar escala anual">⚙</button><button id="generateMonth" class="generate-month-quick secondary" type="button" title="Gerar escala mensal">▦ Gerar mensal</button></div><div class="row"><button class="secondary" id="prevMonth">‹</button><select id="monthSelect" style="width:auto"></select><select id="yearSelect" style="width:auto"></select><button class="secondary" id="nextMonth">›</button></div></div><div class="row between" style="margin:10px 0 12px;gap:8px"><div class="row small"><span class="pill gold">Final de semana</span><span class="pill red">Feriado nacional</span><span class="pill">Plantão agendado</span></div><div class="actions"><button type="button" class="secondary" id="downloadSchedule">⬇ Baixar escala</button><button type="button" class="good" id="uploadSchedule">⬆ Enviar escala</button><input id="scheduleFile" type="file" accept=".csv,text/csv,.txt,text/plain" hidden></div></div><p class="small" style="margin:-4px 0 10px">Baixe a escala para compartilhar ou importe uma tabela externa no padrão: Data · Operadores · Inicio.</p><div class="calendar" id="calendar"></div><details class="schedule-note"><summary>Como usar a escala</summary><p class="small">Toque em qualquer dia para adicionar, editar ou remover um plantão. O gerador automático usa apenas segunda a sexta; fins de semana podem ser cadastrados manualmente. Os feriados nacionais cadastrados aparecem em vermelho.</p></details></div>
 <details class="more-personal"><summary>⚠ Dias em risco · antecipe faltas de equipe <span id="riskBadge" class="pill red" style="display:none"></span></summary><div class="details-content"><div class="card"><h2>Dias em risco</h2><p class="small">Mostra os dias úteis em que faltam operadores. Com menos de 3 disponíveis, o dia é ignorado pela escala. Também lista plantões já marcados com alguém indisponível (férias, missão, IFR ou indisponibilidade).</p><div class="grid"><div><label for="riskMonth">Mês</label><select id="riskMonth"></select></div><div><label for="riskYear">Ano</label><select id="riskYear"></select></div></div><div id="riskPanel" style="margin-top:12px"></div></div></div></details>
@@ -300,9 +430,23 @@ footer{color:#8795a5!important}
 <details class="more-personal" id="auditDetails"><summary>📝 Registro de alterações · quem mudou o quê</summary><div class="details-content"><div class="card"><div class="row between"><h2>Registro de alterações</h2><div class="row"><select id="auditFilter" style="width:auto"><option value="">Tudo</option><option value="escala">Escala</option><option value="disponibilidade">Disponibilidade</option><option value="troca">Trocas</option><option value="ausencia">Ausências</option><option value="cadastro">Cadastros</option><option value="acesso">Acessos</option></select><button type="button" class="secondary" id="auditRefresh">Atualizar</button></div></div><p class="small">Mostra as últimas 100 alterações. Os registros não podem ser editados nem apagados.</p><div id="auditList" class="small">Abra para carregar.</div></div></div></details>
 <details class="more-personal"><summary>Histórico de atualizações</summary><div class="details-content"><div class="card"><h2>Histórico de atualizações da escala</h2><div id="scheduleHistoryList"><p class="small">Nenhuma atualização registrada.</p></div></div></div></details>
 <details class="more-personal"><summary>Plantões do mês · lista detalhada</summary><div class="details-content"><div class="card"><h2>Plantões do mês</h2><div class="tablewrap"><table><thead><tr><th>Data</th><th>Equipe</th><th>Início</th><th>Término</th><th></th></tr></thead><tbody id="monthShifts"></tbody></table></div></div></div></details>
-<details class="more-personal"><summary>Carga horária mensal · saldo dos operadores</summary><div class="details-content"><div class="card"><h2>Controle de carga horária mensal</h2><p class="small">Compare a carga horária prevista no mês com as horas de plantão atribuídas a cada operador. A carga prevista considera 8 horas por dia útil, descontando feriados nacionais e férias cadastradas. Cada plantão conta conforme a duração configurada na escala.</p><div class="grid" style="margin:12px 0"><div><label for="bankMonthSelect">Mês</label><select id="bankMonthSelect"></select></div><div><label for="bankYearSelect">Ano</label><select id="bankYearSelect"></select></div></div><div class="tablewrap"><table><thead><tr><th>Operador</th><th>Dias úteis</th><th>Carga prevista</th><th>Plantões</th><th>Horas na escala</th><th>Férias (dias úteis)</th><th>Diferença</th></tr></thead><tbody id="bankTable"></tbody></table></div><p class="small" id="bankMonthSummary" style="margin-top:10px"></p></div></div></details>
+<details class="more-personal" id="bankHoursDetails"><summary>⏱️ Carga horária mensal · banco de horas</summary><div class="details-content"><div class="card bank-hours-card"><div class="bank-hours-heading"><div><span class="bank-eyebrow">CONTROLE DE JORNADA</span><h2>Carga horária e saldo por operador</h2><p class="small">Acompanhe a meta individual, os plantões contabilizados e a diferença do mês. A meta automática considera dias úteis, feriados nacionais e férias em dias úteis; ajustes manuais são exclusivos do administrador.</p></div><span class="bank-hours-icon" aria-hidden="true">⏱️</span></div><div class="grid bank-filters" style="margin:12px 0"><div><label for="bankMonthSelect">Mês de referência</label><select id="bankMonthSelect"></select></div><div><label for="bankYearSelect">Ano</label><select id="bankYearSelect"></select></div></div><div id="bankSummaryCards" class="bank-summary-cards" aria-live="polite"></div><div class="row between bank-table-heading"><h3>Detalhamento individual</h3><button type="button" class="secondary" id="exportBankCsv">Exportar CSV</button></div><div class="tablewrap"><table><thead><tr><th>Operador</th><th>Dias úteis</th><th>Meta do mês</th><th>Plantões</th><th>Horas contabilizadas</th><th>Férias úteis</th><th>Saldo</th><th>Situação</th></tr></thead><tbody id="bankTable"></tbody></table></div><p class="small" id="bankMonthSummary" style="margin-top:10px"></p><p class="small bank-method-note">Regra de cálculo: cada plantão contabiliza a duração configurada mais o crédito configurado. Saldo = horas contabilizadas − meta mensal. Férias reduzem a meta automática; não são lançadas novamente como crédito no saldo.</p></div></div></details>
 </section>
 <section id="supervisao" class="panel">
+<div class="card supervisor-dashboard">
+  <div class="supervisor-heading">
+    <div><span class="eyebrow">ACOMPANHAMENTO OPERACIONAL</span><h2>Central de Supervisão</h2><p class="small">Indicadores, alertas e distribuição dos plantões. Esta área é de consulta e acompanhamento.</p></div>
+    <div class="supervisor-filters"><div><label for="supervisorYear">Ano</label><select id="supervisorYear" aria-label="Filtrar supervisão por ano"></select></div><div><label for="supervisorMonth">Mês</label><select id="supervisorMonth" aria-label="Filtrar supervisão por mês"><option value="all">Ano inteiro</option></select></div></div>
+  </div>
+  <div class="supervisor-period-tabs" role="tablist" aria-label="Período da central de supervisão"><button type="button" id="supervisorMonthTab" class="active" role="tab" aria-selected="true">📅 Visão do mês</button><button type="button" id="supervisorYearTab" role="tab" aria-selected="false">▦ Visão do ano</button></div>
+  <div id="supervisorMetrics" class="supervisor-metrics" aria-live="polite"><div class="metric"><strong>—</strong><span>Carregando indicadores</span></div></div>
+  <div class="supervisor-columns">
+    <div class="supervisor-subpanel"><h3><span aria-hidden="true">⚑</span> Alertas e conformidade</h3><div id="supervisorAlerts" aria-live="polite">Carregando alertas...</div></div>
+    <div class="supervisor-subpanel"><h3>Distribuição por operador</h3><div class="tablewrap"><table><thead><tr><th>Operador</th><th>Plantões</th><th>Horas</th><th>Sábados</th><th>Férias</th><th>Saldo</th></tr></thead><tbody id="supervisorOperators"><tr><td colspan="6">Carregando...</td></tr></tbody></table></div></div>
+  </div>
+  <div class="supervisor-subpanel" style="margin-top:14px"><h3>Rodízio de sábados</h3><p class="small">Acompanhamento da distribuição dos sábados por mês e operador.</p><div class="tablewrap"><table><thead><tr><th>Mês</th><th>Plantão</th><th>Equipe</th><th>Participação acumulada</th></tr></thead><tbody id="supervisorSaturdays"><tr><td colspan="4">Carregando...</td></tr></tbody></table></div></div>
+  <div class="supervisor-report-tools"><label for="supervisorReport">Resumo de supervisão</label><textarea id="supervisorReport" rows="7" readonly aria-label="Relatório de supervisão para exportação"></textarea><button id="exportSupervisor" type="button" class="secondary">Exportar resumo CSV</button></div>
+</div>
 <div class="card">
   <h2>Supervisores cadastrados</h2>
   <p class="small">Lista automática de usuários ativos com perfil Supervisor e vínculo a um operador. Nome e WhatsApp vêm do cadastro do operador.</p>
@@ -340,17 +484,17 @@ footer{color:#8795a5!important}
 </div>
 </section>
 <section id="operadores" class="panel">
-<div class="card"><div class="row between" style="margin-bottom:12px"><div><h2 style="margin:0">Operadores cadastrados</h2><p class="small" style="margin:4px 0 0">Gerencie os integrantes da equipe.</p></div><button class="add-operator-icon" id="showAddOperator" type="button" aria-label="Cadastrar novo operador" title="Cadastrar novo operador"><span aria-hidden="true">＋</span><span class="add-operator-label">Novo operador</span></button></div><div id="newOperatorForm" class="new-operator-form" style="display:none"><div class="small" style="margin-bottom:8px">Preencha os dados para incluir um novo integrante.</div><div class="grid"><div><label>Nome completo</label><input id="newName" placeholder="Nome completo do policial"></div><div><label>Matrícula funcional</label><input id="newMatricula" placeholder="Matrícula PRF"></div><div><label>E-mail funcional da PRF</label><input id="newEmail" type="email" placeholder="nome@prf.gov.br"></div><div><label>CPF</label><input id="newCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"></div><div><label>Telefone / WhatsApp com DDD</label><input id="newPhone" placeholder="Ex.: 21999999999"></div><div><label>Data de nascimento</label><input id="newBirthDate" type="date" aria-label="Data de nascimento do operador"></div></div><div class="actions" style="margin-top:12px"><button id="addOperator" type="button">Salvar operador</button><button class="secondary" id="cancelAddOperator" type="button">Cancelar</button></div></div><div id="operatorList" style="margin-top:12px"></div></div>
+<div class="card"><div class="row between" style="margin-bottom:12px"><div><h2 style="margin:0">Operadores cadastrados</h2><p class="small" style="margin:4px 0 0">Gerencie os integrantes da equipe.</p></div><button class="add-operator-icon" id="showAddOperator" type="button" aria-label="Cadastrar novo operador" title="Cadastrar novo operador"><span aria-hidden="true">＋</span><span class="add-operator-label">Novo operador</span></button></div><div id="newOperatorForm" class="new-operator-form" style="display:none"><div class="small" style="margin-bottom:8px">Preencha os dados para incluir um novo integrante.</div><div class="grid"><div><label>Nome completo</label><input id="newName" placeholder="Nome completo do policial"></div><div><label>Matrícula funcional</label><input id="newMatricula" placeholder="Matrícula PRF"></div><div><label>E-mail funcional da PRF</label><input id="newEmail" type="email" placeholder="nome@prf.gov.br"></div><div><label>CPF</label><input id="newCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"></div><div><label>Telefone / WhatsApp com DDD</label><input id="newPhone" placeholder="Ex.: 21999999999"></div><div><label>Data de nascimento</label><input id="newBirthDate" type="date" aria-label="Data de nascimento do operador"></div></div><div class="actions" style="margin-top:12px"><button id="addOperator" type="button">Salvar operador</button><button class="secondary" id="cancelAddOperator" type="button">Cancelar</button></div></div><div class="operator-directory-tools"><div><strong id="operatorDirectoryCount">Equipe cadastrada</strong><span class="small">Localize rapidamente pelo nome, matrícula ou e-mail.</span></div><input id="operatorSearch" type="search" placeholder="Buscar operador…" aria-label="Buscar operador por nome, matrícula ou e-mail"></div><div id="operatorList" class="operator-directory" style="margin-top:12px"></div></div>
 <div class="card"><h2>Convocação – Missão / IFR</h2><p class="small">Selecione os operadores que participarão da atividade. O relatório reunirá os dados funcionais cadastrados.</p><div class="grid"><div><label>Tipo</label><select id="callType"><option>Missão</option><option>IFR</option></select></div><div><label>Data</label><input id="callDate" type="date"></div><div><label>Local / destino</label><input id="callLocation" placeholder="Local da missão ou IFR"></div></div><label>Observações (opcional)</label><textarea id="callNotes" rows="2" placeholder="Orientações ou informações adicionais"></textarea><div class="small" style="margin:12px 0 6px">Operadores convocados</div><div id="callOperators" class="operator-checks"></div><div class="actions" style="margin-top:12px"><button id="makeCallReport">Gerar relatório</button><button class="secondary" id="shareCallWhats" disabled>Enviar relatório pelo WhatsApp</button></div><label for="callReport" style="margin-top:12px">Relatório gerado</label><textarea id="callReport" rows="12" placeholder="O relatório aparecerá aqui."></textarea></div>
-<div class="card"><h2>Cadastro de férias / indisponibilidade</h2><div class="grid"><div><label>Operador</label><select id="vacOperator"></select></div></div><div id="adminVacationParcels" class="vacation-parcels"><div class="vacation-parcel grid" data-parcel="0"><div><label>Início da parcela 1</label><input type="date" class="admin-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="admin-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="admin-vac-end" readonly></div></div></div><div class="actions" style="margin-top:10px"><button type="button" class="secondary" id="adminAddVacationParcel">＋ Adicionar parcela</button><button id="addVacation" type="button">Cadastrar férias</button></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Operador</th><th>Período</th><th></th></tr></thead><tbody id="vacationList"></tbody></table></div></div>
+<div class="card absence-management-card"><div class="absence-heading"><div><span class="absence-eyebrow">GESTÃO DE EQUIPE</span><h2>Férias e períodos de ausência</h2><p class="small">Registre férias e acompanhe os períodos que retiram operadores da disponibilidade. Confira os impactos antes de fechar a escala.</p></div><span class="absence-icon" aria-hidden="true">🏖️</span></div><div id="absenceOverview" class="absence-overview" aria-live="polite"></div><div class="grid"><div><label for="vacOperator">Operador</label><select id="vacOperator"></select></div></div><div id="adminVacationParcels" class="vacation-parcels"><div class="vacation-parcel grid" data-parcel="0"><div><label>Início da parcela 1</label><input type="date" class="admin-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="admin-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="admin-vac-end" readonly></div></div></div><div class="actions" style="margin-top:10px"><button type="button" class="secondary" id="adminAddVacationParcel">＋ Adicionar parcela</button><button id="addVacation" type="button">Cadastrar férias</button></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Operador</th><th>Período</th><th></th></tr></thead><tbody id="vacationList"></tbody></table></div></div>
 </section>
 
 <section id="disponibilidade" class="panel">
-<div class="card"><div class="row between"><div><h2>Calendário de disponibilidade</h2><p class="small">Cada operador pode registrar preferências e restrições. O motor inteligente usa essas informações na geração da escala.</p></div><span class="pill">Atualizado neste navegador</span></div>
+<div class="card availability-management-card"><div class="availability-heading"><div><span class="absence-eyebrow">PLANEJAMENTO INDIVIDUAL</span><h2>Calendário de disponibilidade</h2><p class="small">Marque os dias em que pode trabalhar, prefere trabalhar ou não está disponível. Essas marcações orientam a montagem da escala.</p></div><span class="availability-icon" aria-hidden="true">📅</span></div><div id="availabilityOverview" class="availability-overview" aria-live="polite"></div>
 <div class="grid"><div><label>Operador</label><select id="availOperator"></select></div><div><label>Mês</label><select id="availMonth"></select></div><div><label>Ano</label><select id="availYear"></select></div></div>
 <div class="row" style="margin:12px 0"><span class="pill" style="background:#e7f7ed;color:#176443">● Disponível</span><span class="pill gold">● Preferência</span><span class="pill red">● Indisponível</span><span class="pill">Sem marcação</span></div>
 <div class="calendar" id="availabilityCalendar"></div>
-<div class="row" style="margin-top:12px"><button class="secondary" id="clearAvailability">Limpar marcações deste mês</button><span class="small">Toque em um dia para alternar: sem marcação → disponível → preferência → indisponível.</span></div></div>
+<div class="row" style="margin-top:12px"><button class="secondary" id="clearAvailability">Limpar marcações deste mês</button><span class="small">Toque em um dia para alternar entre sem marcação, disponível, preferência e indisponível. A limpeza afeta somente o operador e o mês selecionados.</span></div></div>
 </section>
 <section id="individual" class="panel active">
 <div class="card"><h2>Meu Plantão</h2><p class="small">Visão individual da escala e dos compromissos.</p><div class="grid"><div><label>Selecionar operador</label><select id="individualOperator"></select></div></div><div class="actions" style="margin-top:12px"><button type="button" class="good vac-open">🏖️ Cadastrar férias</button></div><span id="individualNext" hidden></span></div>
@@ -401,7 +545,7 @@ footer{color:#8795a5!important}
 <div id="personalEventFields"><label>Título</label><input id="personalEventTitle" placeholder="Nome do evento"><div class="grid"><div><label>Data inicial</label><input type="date" id="personalEventStart"></div><div><label>Data final</label><input type="date" id="personalEventEnd"></div><div><label>Horário</label><input type="time" id="personalEventTime" value="09:00"></div></div><div id="personalIfrFields" style="display:none"><label>Duração do IFR</label><select id="personalIfrDuration"><option value="6">6 horas</option><option value="12">12 horas</option></select><p class="small">O sistema acrescenta automaticamente 12 horas de descanso após o IFR.</p></div><label>Descrição</label><textarea id="personalEventDescription" rows="2" placeholder="Detalhes (opcional)"></textarea></div>
 <div class="actions" style="margin-top:14px"><button type="button" class="secondary" id="personalEventCancel">Voltar</button><button type="button" class="good" id="personalEventSave">Salvar na agenda</button></div></div></div></div>
 <div class="modal-backdrop" id="vacationModal" role="dialog" aria-modal="true" aria-labelledby="vacTitle"><div class="modal"><div class="modal-head"><div><h2 id="vacTitle">Cadastrar férias</h2><div class="small" id="vacSubtitle"></div></div><button class="secondary" type="button" id="vacClose">Fechar</button></div>
-<div id="operatorVacationParcels" class="vacation-parcels" style="margin-top:12px"><div class="vacation-parcel grid" data-parcel="0"><div><label>Início da parcela 1</label><input type="date" class="operator-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="operator-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="operator-vac-end" readonly></div></div></div><button type="button" class="secondary" id="operatorAddVacationParcel" style="margin-top:10px">＋ Adicionar parcela</button>
+<div id="operatorVacationParcels" class="vacation-parcels" style="margin-top:12px"><div class="vacation-parcel grid" data-parcel="0"><div><label>Início da parcela 1</label><input type="date" class="operator-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="operator-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="operator-vac-end" readonly></div></div></div><button type="button" class="secondary vacation-next-parcel" id="operatorAddVacationParcel" style="margin-top:10px" aria-label="Adicionar próxima parcela de férias"><span class="vacation-plus" aria-hidden="true">+</span><span>Próxima parcela de férias</span></button>
 <label for="vacNote" style="margin-top:10px">Observação (opcional)</label><textarea id="vacNote" rows="2" maxlength="300" placeholder="Ex.: férias de janeiro, 1ª parcela"></textarea>
 <div id="vacPreview" class="small" style="margin-top:10px"></div><div id="vacStatus" class="small" style="margin-top:8px;color:#b42318"></div>
 <div class="actions" style="margin-top:14px"><button type="button" class="secondary" id="vacCancel">Cancelar</button><button type="button" class="good" id="vacSave">Enviar pedido</button></div></div></div>
@@ -732,13 +876,26 @@ async function renderLeaveRequestsAdmin(){
  box.querySelectorAll(".leave-reject").forEach(b=>b.onclick=async()=>{const reason=prompt("Motivo da rejeição (opcional):")||"";await decideLeaveRequest(b.closest(".approval-row").dataset.id,false,reason);});
 }
 async function decideLeaveRequest(id,approve,reason=""){
- const {data:req}=await supabaseClient.from("solicitacoes_ausencia").select("tipo,data_inicio,data_fim").eq("id",id).maybeSingle();
+ const {data:req,error:readError}=await supabaseClient.from("solicitacoes_ausencia")
+  .select("tipo,data_inicio,data_fim,perfis(operador_id,nome,email)").eq("id",id).maybeSingle();
+ if(readError){alert("Não foi possível identificar o pedido: "+readError.message);return;}
+ if(!req){alert("Solicitação não encontrada. Atualize a lista e tente novamente.");return;}
+ const opId=req.perfis?.operador_id?String(req.perfis.operador_id):"";
+ if(approve&&(req.tipo==="ferias"||req.tipo==="afastamento")&&!opId){
+  alert("Não é possível aprovar: o usuário não está vinculado a um operador. Faça o vínculo em Operadores e tente novamente.");return;
+ }
  const {error}=await supabaseClient.rpc("solicitacoes_decidir",{p_id:id,p_aprovar:approve,p_motivo:reason||null});
  if(error){alert("Não foi possível concluir a decisão: "+error.message);return;}
- audit("ausencia",approve?"Solicitação aprovada":"Solicitação rejeitada",{tipo:req?.tipo,periodo:req?fmt(req.data_inicio)+" a "+fmt(req.data_fim):""});
- if(approve&&req){
-  // O servidor já atualizou o calendário; traz a versão nova ANTES de recalcular, para não sobrescrevê-la.
+ audit("ausencia",approve?"Solicitação aprovada":"Solicitação rejeitada",{tipo:req.tipo,periodo:fmt(req.data_inicio)+" a "+fmt(req.data_fim),operador:opId||req.perfis?.nome||"não vinculado"});
+ if(approve){
+  // Recarrega o estado compartilhado e garante que férias aprovadas entrem na lista
+  // usada pelo calendário, bloqueio de plantões e cálculo da carga horária.
   await checkSharedState();
+  if((req.tipo==="ferias"||req.tipo==="afastamento")&&opId){
+   state.vacations=state.vacations||[];
+   const already=state.vacations.some(v=>String(v.op)===opId&&v.start===req.data_inicio&&v.end===req.data_fim);
+   if(!already){state.vacations.push({op:opId,start:req.data_inicio,end:req.data_fim});save();}
+  }
   const dates=[];
   for(let d=new Date(req.data_inicio+"T12:00:00"),last=new Date(req.data_fim+"T12:00:00");d<=last;d.setDate(d.getDate()+1))dates.push(iso(d));
   if(req.tipo==="ifr"){const n=new Date(req.data_inicio+"T12:00:00");n.setDate(n.getDate()+1);dates.push(iso(n))}
@@ -925,7 +1082,8 @@ function monthlyQuotaMetrics(opId,y,m,source=state.shifts){
  const required=target>0?Math.ceil(target/perShift):0;
  const remaining=Math.max(0,required-shifts);
  const difference=scheduled-target;
- const overtimeBalance=scheduled+(vacationWorkDays*8)-(businessDays*8);
+ // Saldo oficial acompanha a mesma meta usada no painel individual (inclusive ajuste ADM).
+ const overtimeBalance=difference;
  return {key,monthKey,businessDays,vacationWorkDays,hasManual,automatic,target,perShift,shifts,scheduled,required,remaining,difference,overtimeBalance};
 }
 function monthlyWorkload(id,y,m,source=state.shifts){const q=monthlyQuotaMetrics(id,y,m,source);return {expected:q.target,automaticExpected:q.automatic,scheduled:q.scheduled,vacationCredit:q.vacationWorkDays*8,difference:q.difference,overtimeBalance:q.overtimeBalance,shifts:q.shifts,shiftHours:q.perShift,hasManual:q.hasManual}}
@@ -1018,7 +1176,10 @@ function renderSupervisor(){
  const now=new Date(),cy=now.getFullYear(),oldYear=yearEl.value,oldMonth=monthEl.value;
  if(!yearEl.options.length)yearEl.innerHTML=Array.from({length:15},(_,i)=>`<option value="${cy-2+i}">${cy-2+i}</option>`).join('');
  if(!monthEl.options.length)monthEl.innerHTML='<option value="all">Ano inteiro</option>'+Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2020,i,1).toLocaleDateString("pt-BR",{month:"long"})}</option>`).join('');
- yearEl.value=oldYear||String(cy);monthEl.value=oldMonth||'all';
+ yearEl.value=oldYear||String(cy);monthEl.value=oldMonth!==''?oldMonth:String(now.getMonth());
+ const monthTab=$("supervisorMonthTab"),yearTab=$("supervisorYearTab"),isMonthView=monthEl.value!=='all';
+ if(monthTab){monthTab.classList.toggle('active',isMonthView);monthTab.setAttribute('aria-selected',String(isMonthView));}
+ if(yearTab){yearTab.classList.toggle('active',!isMonthView);yearTab.setAttribute('aria-selected',String(!isMonthView));}
  const y=Number(yearEl.value),m=monthEl.value==='all'?null:Number(monthEl.value),prefix=String(y)+'-'+(m===null?'':String(m+1).padStart(2,'0'));
  const shifts=state.shifts.filter(x=>x.date.startsWith(prefix)).sort((a,b)=>a.date.localeCompare(b.date));
  const weeks={};shifts.forEach(sh=>{const wk=weekKey(sh.date);weeks[wk]=weeks[wk]||[];weeks[wk].push(sh)});
@@ -1121,7 +1282,11 @@ async function renderOps(){
   if(error){console.error("Erro ao carregar contas:",error);alert("Não foi possível carregar os vínculos: "+error.message);return;}
   profiles=data||[];
  }
- box.innerHTML=(state.ops||[]).map(o=>{
+ const query=String($("operatorSearch")?.value||"").trim().toLocaleLowerCase("pt-BR");
+ const allOps=state.ops||[];
+ const visibleOps=allOps.filter(o=>!query||[o.name,o.matricula,o.email].some(v=>String(v||"").toLocaleLowerCase("pt-BR").includes(query)));
+ const count=$("operatorDirectoryCount");if(count)count.textContent=`${allOps.length} operador(es) cadastrado(s) · ${visibleOps.length} exibido(s)`;
+ box.innerHTML=visibleOps.map(o=>{
   const ps=operatorPhones(o);
   // Se o operador ainda não tem vínculo, oferece automaticamente a conta
   // autenticada quando o e-mail funcional coincide com o e-mail do cadastro.
@@ -1148,8 +1313,9 @@ async function renderOps(){
    roleControl=`<div class="operator-access"><div class="small"><b>Vínculos de acesso</b></div><div class="small">${profile?escapeHtml(profile.email||profile.nome||"Conta vinculada"):"Gerenciamento reservado ao administrador."}</div></div>`;
   }
   return `<div class="operator"><div style="flex:1;min-width:180px"><b>${escapeHtml(o.name)}</b><div class="small">Matrícula: ${escapeHtml(o.matricula||'Não cadastrada')} · E-mail: ${escapeHtml(o.email||'Não cadastrado')}<br>CPF: ${escapeHtml(o.cpf||'Não cadastrado')}<br>Nascimento: ${o.birthDate?fmt(o.birthDate):'Não cadastrada'}<br>${ps.length?ps.map((p,i)=>`WhatsApp ${i+1}: ${p}`).join("<br>"):"WhatsApp não cadastrado"}</div></div>${roleControl}<div class="actions"><button class="secondary" onclick="editOperator('${o.id}')">Editar</button><button class="danger" onclick="removeOperator('${o.id}')">Excluir</button></div></div>`;
- }).join("")||'<p class="small">Nenhum operador cadastrado.</p>';
+ }).join("")||(allOps.length?'<p class="small operator-empty">Nenhum operador corresponde à busca. Tente outro nome, matrícula ou e-mail.</p>':'<p class="small operator-empty">Nenhum operador cadastrado. Use “Novo operador” para incluir o primeiro integrante.</p>');
  if(canManage)box.querySelectorAll(".save-operator-access").forEach(button=>button.onclick=()=>saveOperatorAccessForOperator(button));
+ const search=$("operatorSearch");if(search&&!search.dataset.bound){search.dataset.bound="1";search.addEventListener("input",()=>renderOps());}
  renderCallOperators();
 }
 async function saveOperatorAccessForOperator(button){
@@ -1181,7 +1347,11 @@ function closeOperatorEdit(){$('operatorEditModal')?.classList.remove('open')}
 function saveOperatorEdit(){let id=$('editOperatorId').value,o=state.ops.find(x=>x.id===id);if(!o)return closeOperatorEdit();let name=$('editOperatorName').value.trim(),email=$('editOperatorEmail').value.trim(),cpf=$('editOperatorCpf').value.trim();if(!name)return alert('Informe o nome completo.');if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return alert('Confira o formato do e-mail.');let phones=[...new Set($('editOperatorPhone').value.split(/[;,\n]+/).map(x=>x.replace(/\D/g,'')).filter(Boolean))];o.name=name;o.matricula=$('editOperatorMatricula').value.trim();o.email=email;o.cpf=cpf;o.phones=phones;o.phone=phones[0]||'';o.birthDate=$('editOperatorBirthDate').value||'';audit('cadastro','Cadastro de operador editado',{nome:name});save();closeOperatorEdit();renderChiefs();alert('Cadastro do operador atualizado com sucesso.')}
 function removeOperator(id){if(!confirm("Excluir operador? Os plantões e férias associados também serão removidos."))return;audit("cadastro","Operador excluído",{nome:nameOf(id)});state.ops=state.ops.filter(o=>o.id!==id);state.vacations=state.vacations.filter(v=>v.op!==id);state.shifts.forEach(s=>s.ops=s.ops.filter(x=>x!==id));state.shifts=state.shifts.filter(s=>s.ops.length>=3);save()}
 function populateSelects(){let opts=state.ops.map(o=>`<option value="${o.id}">${o.name}</option>`).join("");$("vacOperator").innerHTML=opts}
-function renderVacations(){$("vacationList").innerHTML=state.vacations.map((v,i)=>`<tr><td>${state.ops.find(o=>o.id===v.op)?.name||"—"}</td><td>${fmt(v.start)} a ${fmt(v.end)}</td><td><button class="danger" onclick="removeVacation(${i})">Excluir</button></td></tr>`).join("")||`<tr><td colspan="3">Nenhum período cadastrado.</td></tr>`}
+function renderVacations(){
+ const today=iso(new Date()),active=state.vacations.filter(v=>v.start<=today&&v.end>=today).length,future=state.vacations.filter(v=>v.start>today).length;
+ const overview=$("absenceOverview");if(overview)overview.innerHTML=[["Períodos cadastrados",state.vacations.length],["Em andamento",active],["Próximos",future]].map(([l,n])=>`<div class="absence-stat"><strong>${n}</strong><span>${l}</span></div>`).join("");
+ $("vacationList").innerHTML=state.vacations.map((v,i)=>{const op=state.ops.find(o=>o.id===v.op),status=v.start<=today&&v.end>=today?"Em andamento":v.start>today?"Agendado":"Encerrado";return `<tr><td><strong>${escapeHtml(op?.name||"Operador não identificado")}</strong><span class="absence-status">${status}</span></td><td>${fmt(v.start)} a ${fmt(v.end)}</td><td><button class="danger" onclick="removeVacation(${i})" aria-label="Excluir férias de ${escapeHtml(op?.name||"operador")}">Excluir</button></td></tr>`}).join("")||`<tr><td colspan="3">Nenhum período cadastrado.</td></tr>`;
+}
 function removeVacation(i){const v=state.vacations[i];if(v)audit("ausencia","Férias removidas",{operador:v.op,periodo:fmt(v.start)+" a "+fmt(v.end)});state.vacations.splice(i,1);save();if(v){let dates=[];for(let d=new Date(v.start+'T12:00:00'),last=new Date(v.end+'T12:00:00');d<=last;d.setDate(d.getDate()+1))dates.push(iso(d));autoRecalculateFutureMonths(dates)}}
 function vacationDays(id,y,m){let set=new Set();state.vacations.filter(v=>v.op===id).forEach(v=>{let a=date(v.start),b=date(v.end);for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1))if(d.getFullYear()===y&&d.getMonth()===m)set.add(iso(d))});return set}
 function quotaKey(op,y,m){return `${op}:${y}-${String(m+1).padStart(2,'0')}`;}
@@ -1218,19 +1388,41 @@ function renderBank(){
  const month=Number($('bankMonthSelect')?.value??new Date().getMonth());
  const year=Number($('bankYearSelect')?.value??new Date().getFullYear());
  const monthKey=`${year}-${String(month+1).padStart(2,'0')}`;
- const rows=state.ops.map(o=>{
-  const q=monthlyQuotaMetrics(o.id,year,month);
-  const expectedHours=q.target;
+ const metrics=state.ops.map(o=>({o,q:monthlyQuotaMetrics(o.id,year,month)}));
+ const totalTarget=metrics.reduce((n,x)=>n+x.q.target,0);
+ const totalScheduled=metrics.reduce((n,x)=>n+x.q.scheduled,0);
+ const totalShifts=state.shifts.filter(s=>s.date.startsWith(monthKey)).length;
+ const positive=metrics.filter(x=>x.q.difference>0).length;
+ const pending=metrics.filter(x=>x.q.difference<0).length;
+ const cards=$('bankSummaryCards');
+ if(cards)cards.innerHTML=[
+  ['Meta total da equipe',`${totalTarget.toFixed(1)} h`],
+  ['Horas contabilizadas',`${totalScheduled.toFixed(1)} h`],
+  ['Plantões do grupo',String(totalShifts)],
+  ['Acima / abaixo da meta',`${positive} / ${pending}`]
+ ].map(([label,value])=>`<div class="bank-summary-tile"><strong>${value}</strong><span>${label}</span></div>`).join('');
+ const rows=metrics.map(({o,q})=>{
   const difference=q.difference;
   const diffLabel=`${difference>0?'+':''}${difference.toFixed(1)} h`;
-  const diffStyle=difference<0?'color:#e05252':difference>0?'color:#28a66a':'color:inherit';
-  const modeBadge=q.hasManual?'<span class="pill gold" style="margin-left:6px">ADM</span>':'<span class="pill" style="margin-left:6px">Auto</span>';
-  const overtimeAlert=q.overtimeBalance>40?`<div class="small" style="color:#e05252;font-weight:700">⚠ Limite de 40h extras excedido (${q.overtimeBalance.toFixed(1)}h). Novos plantões bloqueados neste mês.</div>`:'';
-  return `<tr><td><b>${escapeHtml(o.name)}</b>${modeBadge}${overtimeAlert}</td><td>${q.businessDays}</td><td>${expectedHours.toFixed(1)} h</td><td>${q.shifts}</td><td>${q.scheduled.toFixed(1)} h</td><td>${q.vacationWorkDays}${q.vacationWorkDays?' dias úteis':''}</td><td><b style="${diffStyle}">${diffLabel}</b></td></tr>`;
+  const diffStyle=difference<0?'color:#c43d3d':difference>0?'color:#18834a':'color:inherit';
+  const modeBadge=q.hasManual?'<span class="pill gold bank-mode">Ajuste ADM</span>':'<span class="pill bank-mode">Automática</span>';
+  const status=difference<0?`<span class="pill red">Pendente</span>`:difference>0?`<span class="pill gold">Acima da meta</span>`:`<span class="pill ok">Meta atingida</span>`;
+  const overtimeAlert=q.overtimeBalance>40?`<div class="small bank-warning">⚠ Limite de 40h extras excedido.</div>`:'';
+  return `<tr><td><strong>${escapeHtml(o.name)}</strong><div>${modeBadge}</div>${overtimeAlert}</td><td>${q.businessDays}</td><td>${q.target.toFixed(1)} h</td><td>${q.shifts}</td><td>${q.scheduled.toFixed(1)} h</td><td>${q.vacationWorkDays}</td><td><strong style="${diffStyle}">${diffLabel}</strong></td><td>${status}</td></tr>`;
  }).join('');
- $('bankTable').innerHTML=rows||'<tr><td colspan="7">Nenhum operador cadastrado.</td></tr>';
- const totalDays=workingDays(year,month),totalShifts=state.shifts.filter(s=>s.date.startsWith(monthKey)).length;
- $('bankMonthSummary').textContent=`${new Date(year,month,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}: ${totalDays} dias úteis no calendário · ${totalShifts} plantões previstos para o grupo · meta individual = 8h/dia útil menos férias úteis, podendo ser ajustada manualmente pelo administrador.`;
+ $('bankTable').innerHTML=rows||'<tr><td colspan="8">Nenhum operador cadastrado.</td></tr>';
+ $('bankMonthSummary').textContent=`${new Date(year,month,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}: ${workingDays(year,month)} dias úteis no calendário · ${totalShifts} plantões do grupo · contabilização por plantão: ${((Number(state.config.hours)||16)+(Number(state.config.credit)||1.5)).toFixed(1)} horas.`;
+}
+function exportBankCsv(){
+ const month=Number($('bankMonthSelect')?.value??new Date().getMonth());
+ const year=Number($('bankYearSelect')?.value??new Date().getFullYear());
+ const headers=['Operador','Dias úteis','Meta mensal (h)','Plantões','Horas contabilizadas (h)','Férias úteis (dias)','Saldo (h)','Origem da meta'];
+ const rows=state.ops.map(o=>{const q=monthlyQuotaMetrics(o.id,year,month);return [o.name,q.businessDays,q.target.toFixed(1),q.shifts,q.scheduled.toFixed(1),q.vacationWorkDays,q.difference.toFixed(1),q.hasManual?'Ajuste ADM':'Automática'];});
+ const csv=[headers,...rows].map(row=>row.map(value=>`"${String(value??'').replace(/"/g,'""')}"`).join(';')).join('\r\n');
+ const blob=new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=`banco_horas_${year}-${String(month+1).padStart(2,'0')}.csv`;
+ document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
 function populateNewSelects(){
  const fill=(id,keep=true)=>{let el=$(id);if(!el)return;let old=el.value;el.innerHTML=state.ops.map(o=>`<option value="${o.id}">${o.name}</option>`).join('');if(keep&&state.ops.some(o=>o.id===old))el.value=old};
@@ -1260,6 +1452,8 @@ function renderAvailability(){
   let label=missionBlocked?'Missão':v==='available'?'Disponível':v==='preferred'?'Preferência':v==='unavailable'?'Indisponível':'';
   out+=`<div class="day" ${cl} onclick="cycleAvailability('${op}','${s}')"><div class="dayhead"><span>${d}</span></div><small>${label||'Toque para marcar'}</small></div>`;
  }
+ const overview=$("availabilityOverview");
+ if(overview){const counts={available:0,preferred:0,unavailable:0,mission:0};for(let d=1;d<=days;d++){const key=iso(new Date(y,m,d)),mark=marks[key]||"";if(isMissionUnavailable(op,key))counts.mission++;else if(mark&&counts[mark]!==undefined)counts[mark]++;}overview.innerHTML=[["Disponível",counts.available,"available"],["Preferência",counts.preferred,"preferred"],["Indisponível",counts.unavailable+counts.mission,"unavailable"]].map(([label,n,kind])=>`<div class="availability-stat ${kind}"><strong>${n}</strong><span>${label}</span></div>`).join("");}
  $('availabilityCalendar').innerHTML=out;
 }
 function saveAvailabilityOnly(changedDates=[]){
@@ -1469,6 +1663,8 @@ function setup(){
  if($('refreshSupervisor'))$('refreshSupervisor').onclick=renderSupervisor;
  if($('supervisorYear'))$('supervisorYear').onchange=renderSupervisor;
  if($('supervisorMonth'))$('supervisorMonth').onchange=renderSupervisor;
+ if($('supervisorMonthTab'))$('supervisorMonthTab').onclick=()=>{const m=$('supervisorMonth');if(m.value==='all')m.value=String(new Date().getMonth());renderSupervisor()};
+ if($('supervisorYearTab'))$('supervisorYearTab').onclick=()=>{const m=$('supervisorMonth');if(m)m.value='all';renderSupervisor()};
  if($('exportSupervisor'))$('exportSupervisor').onclick=()=>download(new Blob(["\\ufeff"+($('supervisorReport')?.value||'')],{type:'text/csv;charset=utf-8'}),'relatorio_supervisao_prf.csv');
  $('personalPrev').onclick=()=>{personalCalendarDate.setMonth(personalCalendarDate.getMonth()-1);rememberPersonalCalendarDate();if($('quotaMonth')){$('quotaMonth').value=personalCalendarDate.getMonth();$('quotaYear').value=personalCalendarDate.getFullYear()}renderPersonalCalendar();renderMonthlyQuota()};$('personalNext').onclick=()=>{personalCalendarDate.setMonth(personalCalendarDate.getMonth()+1);rememberPersonalCalendarDate();if($('quotaMonth')){$('quotaMonth').value=personalCalendarDate.getMonth();$('quotaYear').value=personalCalendarDate.getFullYear()}renderPersonalCalendar();renderMonthlyQuota()};$('personalToday').onclick=()=>{let today=new Date();personalCalendarDate=new Date(today.getFullYear(),today.getMonth(),1);rememberPersonalCalendarDate();if($('quotaMonth')){$('quotaMonth').value=personalCalendarDate.getMonth();$('quotaYear').value=personalCalendarDate.getFullYear()}renderPersonalCalendar();renderMonthlyQuota()};$('personalCalendarMode').onclick=()=>{personalCalendarMode=personalCalendarMode==='calendar'?'agenda':'calendar';renderPersonalCalendar()};$('personalEventClose').onclick=closePersonalEvent;$('personalEventCancel').onclick=()=>{if($('personalEventForm').style.display!=='none'){ $('personalEventForm').style.display='none';$('personalQuickActions').style.display='block';$('personalEventHeading').textContent='Resumo do dia';}else closePersonalEvent();};$('personalEventSave').onclick=savePersonalEvent;$('personalEventType').onchange=()=>{$('personalEventFields').style.display=['available','preferred','unavailable'].includes($('personalEventType').value)?'none':'block';$('personalIfrFields').style.display=$('personalEventType').value==='ifr'?'block':'none';if(['available','preferred','unavailable'].includes($('personalEventType').value))$('personalEventTitle').value=''};
  $('adminOperatorFilter').onchange=renderAdminCalendar;$('adminMonth').onchange=renderAdminCalendar;$('adminYear').onchange=renderAdminCalendar;
@@ -1490,7 +1686,7 @@ function adminVacationRanges(){return [...$("adminVacationParcels").querySelecto
 $("adminAddVacationParcel").onclick=addAdminVacationParcel;wireAdminVacationRow($("adminVacationParcels").querySelector(".vacation-parcel"));
 $("addVacation").onclick=()=>{const op=$("vacOperator").value,ranges=adminVacationRanges();if(!op||!ranges.length||ranges.some(r=>!r.start||!r.end||r.days<1||r.days>120))return alert("Informe o operador, o início e a quantidade de dias de cada parcela.");for(let i=0;i<ranges.length;i++){const r=ranges[i];if(ranges.some((x,j)=>j!==i&&x.start<=r.end&&x.end>=r.start))return alert("Existem parcelas com datas sobrepostas.");if((state.vacations||[]).some(v=>v.op===op&&v.start<=r.end&&v.end>=r.start))return alert("Uma das parcelas se sobrepõe a férias já cadastradas.")}ranges.forEach(r=>{audit("ausencia","Férias cadastradas",{operador:op,periodo:fmt(r.start)+" a "+fmt(r.end),dias:r.days});state.vacations.push({op,start:r.start,end:r.end})});save();const affected=[];ranges.forEach(r=>{for(let d=new Date(r.start+"T12:00:00"),last=new Date(r.end+"T12:00:00");d<=last;d.setDate(d.getDate()+1))affected.push(iso(d))});autoRecalculateFutureMonths([...new Set(affected)]);$("adminVacationParcels").innerHTML=`<div class="vacation-parcel grid" data-parcel="0"><div><label>Início da parcela 1</label><input type="date" class="admin-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="admin-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="admin-vac-end" readonly></div></div>`;wireAdminVacationRow($("adminVacationParcels").querySelector(".vacation-parcel"));renderVacList()};
 $("generate").onclick=()=>generate('annual');
-$("generateMonth").onclick=()=>generate('monthly',{year:Number($('monthlyGenerateYear').value),month:Number($('monthlyGenerateMonth').value)});$("bankMonthSelect").onchange=renderBank;$("bankYearSelect").onchange=renderBank;$("saveConfig").onclick=()=>{state.config.year=Number($("baseYear").value);state.config.start=$("defaultStart").value;state.config.hours=Number($("shiftHours").value);state.config.credit=Number($("shiftCredit").value);audit("escala","Parâmetros da escala alterados",{inicio:state.config.start,horas:state.config.hours});viewYear=new Date().getFullYear();viewMonth=new Date().getMonth();save();alert("Parâmetros salvos.")};
+$("generateMonth").onclick=()=>generate('monthly',{year:Number($('monthlyGenerateYear').value),month:Number($('monthlyGenerateMonth').value)});$("bankMonthSelect").onchange=renderBank;$("bankYearSelect").onchange=renderBank;$("exportBankCsv").onclick=exportBankCsv;$("saveConfig").onclick=()=>{state.config.year=Number($("baseYear").value);state.config.start=$("defaultStart").value;state.config.hours=Number($("shiftHours").value);state.config.credit=Number($("shiftCredit").value);audit("escala","Parâmetros da escala alterados",{inicio:state.config.start,horas:state.config.hours});viewYear=new Date().getFullYear();viewMonth=new Date().getMonth();save();alert("Parâmetros salvos.")};
 $("monthSelect").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2020,i,1).toLocaleDateString("pt-BR",{month:"long"})}</option>`).join("");
 $("yearSelect").innerHTML=Array.from({length:15},(_,i)=>`<option>${new Date().getFullYear()-2+i}</option>`).join("");$("monthSelect").onchange=()=>{viewMonth=Number($("monthSelect").value);renderCalendar()};$("yearSelect").onchange=()=>{viewYear=Number($("yearSelect").value);renderCalendar()};
 $("prevMonth").onclick=()=>{viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--}renderCalendar()};$("nextMonth").onclick=()=>{viewMonth++;if(viewMonth>11){viewMonth=0;viewYear++}renderCalendar()};
@@ -1972,9 +2168,14 @@ async function loadMyAvisos(){
  card.style.display='block';
  avisosCache=data||[];
  const unread=avisosCache.filter(a=>!a.lido_em),seen=loadAvisosSeen();
- if('Notification' in window&&Notification.permission==='granted')
-  unread.filter(a=>!seen.has(a.id)&&Date.now()-Date.parse(a.criado_em)<864e5).slice(0,3).forEach(a=>{try{new Notification(a.titulo,{body:a.mensagem})}catch(e){}});
- unread.forEach(a=>seen.add(a.id));saveAvisosSeen(seen);
+ // Só marca como notificado depois de criar a notificação; assim, ativar a permissão
+ // posteriormente não perde os avisos que chegaram enquanto ela estava bloqueada.
+ if('Notification' in window&&Notification.permission==='granted'){
+  unread.filter(a=>!seen.has(a.id)&&Date.now()-Date.parse(a.criado_em)<7*864e5).slice(0,3).forEach(a=>{
+   try{new Notification(a.titulo,{body:a.mensagem,tag:'escala-aviso-'+a.id});seen.add(a.id)}catch(e){}
+  });
+  saveAvisosSeen(seen);
+ }
  const badge=$('avisosBadge');if(badge){badge.style.display=unread.length?'inline-block':'none';badge.textContent=unread.length}
  $('avisosReadAll').style.display=unread.length?'inline-block':'none';
  box.innerHTML=avisosCache.length?avisosCache.map(a=>`<div class="event-line"><div style="flex:1"><b>${escapeHtml(a.titulo)}${a.lido_em?'':' · novo'}</b><div>${escapeHtml(a.mensagem)}</div><div class="small">${new Date(a.criado_em).toLocaleString('pt-BR')}</div></div></div>`).join(''):'Nenhum aviso.';
@@ -1992,10 +2193,12 @@ async function renderAvisosAdmin(){
  box.textContent='Carregando...';
  const {data,error}=await supabaseClient.from('avisos_escala').select('id,criado_em,operador_id,titulo,mensagem,lido_em').order('criado_em',{ascending:false}).limit(40);
  if(error){box.textContent=/relation|schema cache|does not exist/i.test(error.message)?'Recurso ainda não ativado no banco (falta executar o arquivo SQL 5).':'Não foi possível carregar: '+error.message;return}
- box.innerHTML=data?.length?data.map(a=>{
+ const unread=(data||[]).filter(a=>!a.lido_em).length;
+ const total=(data||[]).length;
+ box.innerHTML=`<div class="notice aviso-admin-summary"><b>${unread} pendente(s) de leitura</b><span class="small">${total} aviso(s) recentes · atualizado agora</span></div>`+(total?(data||[]).map(a=>{
   const l=a.lido_em?'':waLink(a.operador_id,a.titulo+': '+a.mensagem);
-  return `<div class="event-line"><div style="flex:1"><b>${escapeHtml(nameOf(a.operador_id))}</b> · ${a.lido_em?'✔ lido em '+new Date(a.lido_em).toLocaleString('pt-BR'):'⏳ ainda não lido'}<div>${escapeHtml(a.mensagem)}</div><div class="small">${new Date(a.criado_em).toLocaleString('pt-BR')}${l?` · <a href="${l}" target="_blank" rel="noopener">Avisar no WhatsApp</a>`:''}</div></div></div>`;
- }).join(''):'<p class="small">Nenhum aviso enviado ainda.</p>';
+  return `<div class="event-line aviso-admin-item"><div style="flex:1;min-width:0"><div class="row between" style="gap:8px;flex-wrap:wrap"><b>${escapeHtml(nameOf(a.operador_id))}</b><span class="pill ${a.lido_em?'':'gold'}">${a.lido_em?'✔ Lido':'⏳ Pendente'}</span></div><b class="small">${escapeHtml(a.titulo||'Aviso da escala')}</b><div>${escapeHtml(a.mensagem)}</div><div class="small">${new Date(a.criado_em).toLocaleString('pt-BR')}${l?` · <a href="${l}" target="_blank" rel="noopener">Abrir WhatsApp</a>`:''}</div></div></div>`;
+ }).join(''):'<p class="small">Nenhum aviso enviado ainda.</p>');
 }
 // ---------- 2) Prévia do impacto de um pedido pendente ----------
 function pendingPeriodDates(r){
@@ -2128,9 +2331,10 @@ let vacReqCache=[];
 function vacTargetOp(){return hasAccessRole('admin')?($('individualOperator')?.value||myOperatorId()):myOperatorId()}
 function vacDayCount(s,e){return Math.round((date(e)-date(s))/864e5)+1}
 function operatorVacationRows(){return [...$("operatorVacationParcels").querySelectorAll(".vacation-parcel")].map(r=>({start:r.querySelector(".operator-vac-start").value,days:Number(r.querySelector(".operator-vac-days").value),end:r.querySelector(".operator-vac-end").value}))}
-function addOperatorVacationParcel(){const host=$("operatorVacationParcels"),n=host.querySelectorAll(".vacation-parcel").length+1,row=document.createElement("div");row.className="vacation-parcel grid";row.innerHTML=`<div><label>Início da parcela ${n}</label><input type="date" class="operator-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="operator-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="operator-vac-end" readonly></div><div class="remove-vac-parcel"><button type="button" class="secondary remove-operator-vac">Remover</button></div>`;host.appendChild(row);const min=hasAccessRole('admin')?'':iso(new Date());row.querySelector(".operator-vac-start").min=min;wireOperatorVacationRow(row);vacPreviewUpdate()}
-function wireOperatorVacationRow(row){const a=row.querySelector(".operator-vac-start"),q=row.querySelector(".operator-vac-days"),e=row.querySelector(".operator-vac-end"),update=()=>{e.value=calcVacationEnd(a.value,q.value);vacPreviewUpdate()};a.addEventListener("change",update);q.addEventListener("input",update);const rm=row.querySelector(".remove-operator-vac");if(rm)rm.onclick=()=>{row.remove();vacPreviewUpdate()}}
-function resetOperatorVacationParcels(){const host=$("operatorVacationParcels");host.innerHTML=`<div class="vacation-parcel grid" data-parcel="0"><div><label>Início da parcela 1</label><input type="date" class="operator-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="operator-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="operator-vac-end" readonly></div></div>`;wireOperatorVacationRow(host.firstElementChild)}
+function renumberOperatorVacationParcels(){const rows=[...$("operatorVacationParcels").querySelectorAll(".vacation-parcel")];rows.forEach((row,i)=>{const label=row.querySelector("label");if(label)label.textContent=`Início da parcela ${i+1}`;const rm=row.querySelector(".remove-operator-vac");if(rm)rm.style.display=rows.length>1?'':'none';});}
+function addOperatorVacationParcel(auto=false){const host=$("operatorVacationParcels"),n=host.querySelectorAll(".vacation-parcel").length+1,row=document.createElement("div");row.className="vacation-parcel grid";row.innerHTML=`<div><label>Início da parcela ${n}</label><input type="date" class="operator-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="operator-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="operator-vac-end" readonly></div><div class="remove-vac-parcel"><button type="button" class="secondary remove-operator-vac">Remover</button></div>`;host.appendChild(row);const min=hasAccessRole('admin')?'':iso(new Date());row.querySelector(".operator-vac-start").min=min;wireOperatorVacationRow(row);renumberOperatorVacationParcels();vacPreviewUpdate();if(!auto)row.querySelector('.operator-vac-start').focus()}
+function wireOperatorVacationRow(row){const a=row.querySelector(".operator-vac-start"),q=row.querySelector(".operator-vac-days"),e=row.querySelector(".operator-vac-end"),update=()=>{e.value=calcVacationEnd(a.value,q.value);vacPreviewUpdate();const host=$("operatorVacationParcels"),rows=[...host.querySelectorAll('.vacation-parcel')],last=rows[rows.length-1],complete=!!(a.value&&Number(q.value)>=1&&Number(q.value)<=120&&e.value);if(complete&&last===row&&!row.dataset.autoNext){row.dataset.autoNext='1';addOperatorVacationParcel(true)}};a.addEventListener("change",update);q.addEventListener("input",update);const rm=row.querySelector(".remove-operator-vac");if(rm)rm.onclick=()=>{row.remove();renumberOperatorVacationParcels();vacPreviewUpdate()}}
+function resetOperatorVacationParcels(){const host=$("operatorVacationParcels");host.innerHTML=`<div class="vacation-parcel grid" data-parcel="0"><div><label>Início da parcela 1</label><input type="date" class="operator-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="operator-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="operator-vac-end" readonly></div></div>`;wireOperatorVacationRow(host.firstElementChild);renumberOperatorVacationParcels()}
 function openVacationModal(){
  const admin=hasAccessRole('admin'),op=vacTargetOp();
  if(!op){alert('Sua conta ainda não está vinculada a um operador. Peça à administração para fazer o vínculo.');return}
@@ -2150,12 +2354,13 @@ function vacPreviewUpdate(){
  for(let i=0;i<normalized.length;i++)for(let j=i+1;j<normalized.length;j++)if(normalized[i].start<=normalized[j].end&&normalized[i].end>=normalized[j].start){html+='<div style="color:#b42318">⚠ As parcelas se sobrepõem.</div>';invalid=true}
  if(invalid)html+='<div>Preencha o início e uma quantidade entre 1 e 120 dias em cada parcela.</div>';
  if(hasAccessRole('admin'))normalized.forEach(r=>{const imp=impactFor({tipo:'ferias',data_inicio:r.start,data_fim:r.end,perfis:{operador_id:op}},[]);html+=imp.html});
+ const completed=ranges.filter(r=>r.start&&r.end&&r.days>=1&&r.days<=120);if(completed.length){const total=completed.reduce((sum,r)=>sum+r.days,0);html=`<div class="success" style="margin-bottom:8px"><b>${completed.length} parcela(s) preenchida(s) · ${total} dia(s) no total.</b><br>Confira todas abaixo. O botão “${hasAccessRole('admin')?'Cadastrar férias':'Enviar pedido'}” enviará o conjunto de uma só vez.</div>`+html}
  box.innerHTML=html;
 }
 async function saveVacation(){
- const admin=hasAccessRole('admin'),op=vacTargetOp(),ranges=operatorVacationRows(),note=$('vacNote').value.trim(),st=$('vacStatus'),btn=$('vacSave');st.textContent='';
+ const admin=hasAccessRole('admin'),op=vacTargetOp(),allRows=operatorVacationRows(),ranges=allRows.filter(r=>r.start||r.end||r.days!==30),note=$('vacNote').value.trim(),st=$('vacStatus'),btn=$('vacSave');st.textContent='';
  if(!op){st.textContent='Conta sem operador vinculado.';return}
- if(!ranges.length||ranges.some(r=>!r.start||!r.end||!r.days||r.days<1||r.days>120)){st.textContent='Informe o início e a quantidade de dias (1 a 120) de cada parcela.';return}
+ if(!ranges.length||ranges.some(r=>!r.start||!r.end||!r.days||r.days<1||r.days>120)){st.textContent='Complete cada parcela iniciada: informe a data de início e a quantidade de dias (1 a 120).';return}
  if(ranges.some(r=>!admin&&r.end<iso(new Date()))){st.textContent='Há parcela em período já passado. Peça à administração para registrar.';return}
  for(let i=0;i<ranges.length;i++){const r=ranges[i];if(ranges.some((x,j)=>j!==i&&x.start<=r.end&&x.end>=r.start)){st.textContent='As parcelas não podem se sobrepor.';return}if((state.vacations||[]).some(v=>v.op===op&&v.start<=r.end&&v.end>=r.start)){st.textContent='Uma das parcelas se sobrepõe a férias já cadastradas.';return}if(!admin&&vacReqCache.some(x=>x.status==='pendente'&&x.data_inicio<=r.end&&x.data_fim>=r.start)){st.textContent='Já existe pedido aguardando aprovação em uma das parcelas.';return}}
  btn.disabled=true;let submitted=0;
@@ -2202,11 +2407,9 @@ function setupVacation(){
 // Só entra na escala (recebe plantões e usa Meu Plantão, trocas, disponibilidade) quem tem o perfil "Operador".
 // Administrador e supervisor sem esse perfil têm apenas as funções de administração/supervisão.
 function isOperatorRole(){
- // Compatibilidade com cadastros antigos: algumas contas foram gravadas como
- // "usuario"/"user", embora já possuam vínculo com um operador.
- const stored=authProfile?.perfis_acesso;
- const roles=Array.isArray(stored)&&stored.length?stored:[authProfile?.perfil||'operador'];
- return roles.some(role=>['operador','usuario','user'].includes(String(role||'').toLowerCase()));
+ const r=authProfile?.perfis_acesso;
+ if(Array.isArray(r)&&r.length)return r.includes('operador');
+ return (authProfile?.perfil||'operador')==='operador';
 }
 function scaleOps(){return state.ops.filter(o=>!o.outOfScale)}
 
@@ -2650,4 +2853,300 @@ html[data-tema="escuro"]{--me:#4ade80}
 #calendar .schedule-calendar-team .schedule-operator-name.is-profile-operator,#adminCalendar .schedule-calendar-team .schedule-operator-name.is-profile-operator,#personalMonthGrid .personal-shift-assignment .schedule-operator-name.is-profile-operator{color:#86efac!important}
 #leaveSubmit:disabled{opacity:.45;cursor:not-allowed}
 </style>
+
+<style id="escalante-mobile-navigation-v1">
+/* Navegação consolidada: fixa embaixo no celular e estável no desktop. */
+@media (max-width:650px){
+  body{padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px))!important}
+  main{padding-bottom:12px!important}
+  .tabs{position:fixed!important;top:auto!important;left:8px!important;right:8px!important;bottom:calc(7px + env(safe-area-inset-bottom, 0px))!important;z-index:100!important;display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;gap:2px!important;margin:0!important;padding:5px!important;overflow-x:auto!important;overscroll-behavior-x:contain!important;scrollbar-width:none!important;background:rgba(7,21,34,.97)!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:15px!important;box-shadow:0 8px 28px rgba(0,0,0,.42)!important;backdrop-filter:blur(14px)!important}
+  .tabs::-webkit-scrollbar{display:none!important}
+  .tab{flex:1 0 0!important;min-width:0!important;min-height:58px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:5px 2px!important;border-radius:10px!important;white-space:normal!important;text-align:center!important;font-size:clamp(8px,2.25vw,10px)!important;line-height:1.1!important}
+  .tab>span:last-child{display:block!important;max-width:100%!important;overflow-wrap:anywhere!important}
+  .tab .nav-ico{font-size:18px!important;line-height:1!important}
+  .tab.active,.tab.destaque-nav.active{background:var(--gold,#f5c928)!important;color:var(--gold-ink,#172333)!important;border-color:var(--gold,#f5c928)!important}
+  .tab.active .nav-ico,.tab.destaque-nav.active .nav-ico{color:var(--gold-ink,#172333)!important}
+  .tab:focus-visible{outline:2px solid var(--gold,#f5c928)!important;outline-offset:2px!important}
+}
+@media (min-width:651px){.tabs{position:sticky!important;top:8px!important;bottom:auto!important;z-index:30!important}}
+</style>
+<style id="escalante-mobile-usability-v1">
+/* Etapa 3: conforto de toque, leitura e formulários em telas pequenas. */
+@media(max-width:650px){
+  html{scroll-padding-top:12px;scroll-padding-bottom:105px}
+  body{overflow-x:hidden!important;-webkit-text-size-adjust:100%}
+  main,.panel,.card,.details-content{min-width:0!important;max-width:100%!important}
+  .panel>.card,.details-content>.card{margin-left:0!important;margin-right:0!important}
+  input:not([type=checkbox]):not([type=radio]),select,textarea{min-height:46px!important;font-size:16px!important;max-width:100%!important}
+  input[type=checkbox],input[type=radio]{min-width:20px;min-height:20px;accent-color:var(--blue)}
+  button,.tab,summary,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  button{min-height:42px!important}
+  .actions{align-items:stretch}
+  .actions button{min-height:40px!important;flex:1 1 auto}
+  .tablewrap{max-width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  .tablewrap table{min-width:560px}
+  .tablewrap th,.tablewrap td{white-space:normal;overflow-wrap:anywhere}
+  .modal-backdrop{align-items:flex-end!important;padding:0!important}
+  .modal-backdrop.open{padding-bottom:env(safe-area-inset-bottom,0px)!important}
+  .modal{width:100%!important;max-width:none!important;max-height:min(92dvh,850px)!important;border-radius:18px 18px 0 0!important;padding:16px!important;overflow-y:auto!important;overscroll-behavior:contain}
+  .modal-head{position:sticky;top:-16px;z-index:2;background:var(--surface,#fff);padding:8px 0 12px!important}
+  .modal-actions{position:sticky;bottom:-16px;background:var(--surface,#fff);padding:12px 0 max(8px,env(safe-area-inset-bottom,0px));z-index:2}
+  .modal-actions button{flex:1 1 120px;min-height:44px!important}
+  .operator-checks{grid-template-columns:1fr!important}
+  .operator-check{min-height:46px}
+  details>summary{min-height:46px;display:flex;align-items:center;gap:8px}
+  .schedule-heading>.row:last-child{width:100%;display:grid!important;grid-template-columns:42px minmax(0,1fr) minmax(0,1fr) 42px;gap:6px!important}
+  .schedule-heading>.row:last-child select{width:100%!important;min-width:0}
+  .schedule-title-actions{width:100%;flex-wrap:wrap}
+  .schedule-title-actions h2{flex:1 0 100%}
+  .calendar{min-width:0;grid-template-columns:repeat(7,minmax(0,1fr))!important}
+  .day{min-width:0!important;overflow:hidden}
+}
+@media(max-width:380px){
+  .tab{font-size:8px!important}
+  .tab .nav-ico{font-size:16px!important}
+  .modal{padding:13px!important}
+  .calendar .day{min-height:68px!important}
+}
+</style>
+
+<style id="escalante-operator-directory-v1">
+/* Etapa 5: diretório de operadores mais claro e pesquisável. */
+#operadores>.card:first-child{border-radius:16px}
+.operator-directory-tools{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2,var(--surface))}
+.operator-directory-tools>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.operator-directory-tools>div strong{color:var(--ink);font-size:13px}
+.operator-directory-tools>input{width:min(330px,48%);min-width:190px;margin:0}
+.operator-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:10px}
+.operator-directory>.operator{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;padding:15px;border:1px solid var(--line);border-radius:13px;background:var(--surface);box-shadow:0 2px 8px rgba(15,35,55,.045);min-width:0}
+.operator-directory>.operator>div:first-child{flex:1 1 190px!important}
+.operator-directory>.operator>div:first-child>b{display:block;color:var(--ink);font-size:15px;margin-bottom:5px}
+.operator-directory .operator-access{flex:1 1 100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2,var(--surface))}
+.operator-directory .role-choice-list{display:flex;flex-wrap:wrap;gap:8px 14px;margin:9px 0}
+.operator-directory .role-choice-list label{display:flex;align-items:center;gap:6px;min-height:30px}
+.operator-directory .actions{margin-left:auto;flex-wrap:wrap}
+.operator-empty{grid-column:1/-1;padding:18px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+@media(max-width:650px){
+ .operator-directory-tools{align-items:stretch;flex-direction:column}
+ .operator-directory-tools>input{width:100%;min-width:0}
+ .operator-directory{grid-template-columns:minmax(0,1fr)}
+ .operator-directory>.operator{padding:13px}
+ .operator-directory>.operator>.actions{width:100%;margin-left:0}
+ .operator-directory>.operator>.actions button{flex:1 1 110px}
+ .operator-directory .operator-access button{width:100%}
+}
+</style>
+
+
+<style>
+/* Escalante 2.0 — ausências e disponibilidade */
+.absence-management-card,.availability-management-card{border-radius:18px!important}
+.absence-heading,.availability-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.absence-heading h2,.availability-heading h2{margin:2px 0 6px}
+.absence-heading p,.availability-heading p{max-width:680px;margin:0}
+.absence-eyebrow{display:block;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.13em;margin-bottom:5px}
+.absence-icon,.availability-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:14px;background:#eaf2f8;font-size:23px}
+.absence-overview,.availability-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.absence-stat,.availability-stat{display:flex;flex-direction:column;gap:4px;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--surface, #fff);min-width:0}
+.absence-stat strong,.availability-stat strong{font-size:23px;line-height:1.1}
+.absence-stat span,.availability-stat span{font-size:11px;color:var(--muted);font-weight:700}
+.availability-stat.available{border-color:#a7d9b8;background:#f0fbf3}
+.availability-stat.preferred{border-color:#ead38a;background:#fff9e7}
+.availability-stat.unavailable{border-color:#efb0b0;background:#fff3f3}
+.absence-status{display:inline-block;margin-left:8px;padding:3px 7px;border-radius:99px;background:#edf2f7;color:#40566a;font-size:10px;font-weight:750}
+#availabilityCalendar .day{min-height:76px;cursor:pointer;touch-action:manipulation;transition:transform .12s ease,box-shadow .12s ease}
+#availabilityCalendar .day:active{transform:scale(.97)}
+#availabilityCalendar .day small{display:block;line-height:1.25;overflow-wrap:anywhere;font-weight:700}
+#availabilityCalendar .day:focus-visible{outline:3px solid #2475ad;outline-offset:2px}
+@media(max-width:650px){
+ .absence-heading,.availability-heading{gap:8px}
+ .absence-icon,.availability-icon{flex-basis:40px;height:40px;font-size:19px}
+ .absence-overview,.availability-overview{gap:7px}
+ .absence-stat,.availability-stat{padding:10px 8px}
+ .absence-stat strong,.availability-stat strong{font-size:20px}
+ .absence-stat span,.availability-stat span{font-size:10px}
+ #availabilityCalendar{gap:4px!important}
+ #availabilityCalendar .day{min-height:66px;padding:5px 3px!important;border-radius:9px!important}
+ #availabilityCalendar .day small{font-size:9px}
+ .absence-management-card .tablewrap{margin-left:-4px;margin-right:-4px}
+}
+</style>
+
+<style>
+/* Escalante 2.0 — carga horária e banco de horas */
+.bank-hours-card{border-radius:18px!important}
+.bank-hours-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.bank-eyebrow{display:block;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.13em;margin-bottom:5px}
+.bank-hours-heading h2{margin:2px 0 6px}
+.bank-hours-heading p{max-width:760px;margin:0}
+.bank-hours-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:14px;background:#eaf2f8;font-size:23px}
+.bank-summary-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 20px}
+.bank-summary-tile{display:flex;flex-direction:column;gap:5px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--surface,#fff)}
+.bank-summary-tile strong{font-size:22px;line-height:1.15;overflow-wrap:anywhere}
+.bank-summary-tile span{font-size:11px;color:var(--muted);font-weight:700}
+.bank-table-heading{align-items:center;margin:8px 0 10px}
+.bank-table-heading h3{margin:0}
+.bank-mode{display:inline-block;margin-top:5px;font-size:10px}
+.bank-warning{margin-top:5px;color:#c43d3d;font-weight:750}
+.bank-method-note{padding:10px 12px;border-radius:10px;background:var(--surface-2,#f3f6f8);line-height:1.5}
+@media(max-width:650px){
+ .bank-hours-heading{gap:8px}
+ .bank-hours-icon{flex-basis:40px;height:40px;font-size:19px}
+ .bank-summary-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .bank-summary-tile{padding:11px 9px}
+ .bank-summary-tile strong{font-size:19px}
+ .bank-summary-tile span{font-size:10px}
+ .bank-table-heading{align-items:flex-start;flex-wrap:wrap}
+ #exportBankCsv{min-height:42px}
+}
+</style>
+
+<style id="escalante-notificacoes-polish">
+.aviso-admin-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 14px;padding:12px 14px;border-radius:12px}
+.aviso-admin-item{padding:12px 4px;border-bottom:1px solid var(--border,rgba(128,128,128,.22));align-items:flex-start}
+#avisosList .event-line{padding:12px 4px;align-items:flex-start}
+#avisosList .event-line b{overflow-wrap:anywhere}
+@media(max-width:600px){.aviso-admin-summary{align-items:flex-start;flex-direction:column}.aviso-admin-item{padding:14px 2px}.aviso-admin-item .row{align-items:flex-start}}
+</style>
+
+<script id="escalante-theme-accessibility">
+(function(){
+  var root=document.documentElement;
+  var btn=document.getElementById("themeToggle");
+  if(!btn)return;
+  function effectiveTheme(){
+    var selected=root.getAttribute("data-tema");
+    if(selected==="claro"||selected==="escuro")return selected;
+    return window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";
+  }
+  function refresh(){
+    var dark=effectiveTheme()==="escuro";
+    btn.textContent=dark?"☀":"☾";
+    btn.setAttribute("aria-label",dark?"Ativar tema claro":"Ativar tema escuro");
+    btn.setAttribute("title",dark?"Tema escuro ativo — alternar para claro":"Tema claro ativo — alternar para escuro");
+  }
+  refresh();
+  if(window.matchMedia){
+    var mq=window.matchMedia("(prefers-color-scheme: dark)");
+    if(mq.addEventListener)mq.addEventListener("change",function(){
+      if(!root.getAttribute("data-tema"))refresh();
+    });
+  }
+  btn.addEventListener("click",function(){window.setTimeout(refresh,0);});
+})();
+</script>
+
 </body></html>
+
+<style>
+
+/* Escalante 2.0 — painel individual organizado */
+#operatorHome .op-welcome-card{background:linear-gradient(135deg,#102b43,#1d5275)!important;color:#fff!important;border:0!important;border-radius:18px!important;padding:20px!important;box-shadow:0 12px 28px rgba(12,37,58,.16)!important}
+#operatorHome .op-welcome-card h2{color:#fff!important;font-size:clamp(23px,4vw,30px);margin:5px 0}
+#operatorHome .op-welcome-card .op-muted{color:#d5e3ee!important}
+#operatorHome .op-welcome-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+#operatorHome .op-eyebrow{display:block;font-size:10px;font-weight:800;letter-spacing:.12em;color:#8aa9c2;margin-bottom:5px}
+#operatorHome .op-summary-grid{grid-template-columns:1.4fr 1fr 1fr}
+#operatorHome .op-stat{border-radius:13px!important;padding:14px!important;min-width:0}
+#operatorHome .op-stat>span{display:block;font-size:10px;font-weight:800;letter-spacing:.06em;line-height:1.4;color:var(--muted)}
+#operatorHome .op-stat strong{margin-top:7px;overflow-wrap:anywhere}
+#operatorHome .op-next-stat{background:#ffffff18!important;border-color:#ffffff30!important}
+#operatorHome .op-next-stat>span{color:#d7e7f3!important}
+#operatorHome .op-next-stat strong{color:#ffe082!important}
+#operatorHome .op-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+#operatorHome .op-section-heading h3,#operatorHome .row h3{margin:0}
+#operatorHome .op-section-note{font-size:12px;color:var(--muted)}
+#operatorHome .op-card{padding:17px!important;border-radius:14px!important}
+#operatorHome .op-event{padding:12px 0}
+@media(max-width:650px){
+ #operatorHome{padding:0 12px 100px!important;margin:10px auto!important}
+ #operatorHome .op-welcome-card{padding:16px!important}
+ #operatorHome .op-welcome-head{flex-direction:column;align-items:stretch}
+ #operatorHome .op-welcome-head #operatorSignout{align-self:flex-end}
+ #operatorHome .op-summary-grid{grid-template-columns:1fr 1fr;gap:8px}
+ #operatorHome .op-next-stat{grid-column:1/-1}
+ #operatorHome .op-stat{padding:12px!important}
+ #operatorHome .op-stat strong{font-size:23px!important}
+ #operatorHome .op-card{padding:14px!important;margin:10px 0!important}
+ #operatorHome .op-section-heading{align-items:flex-start}
+}
+@media(max-width:380px){#operatorHome .op-summary-grid{grid-template-columns:1fr 1fr}#operatorHome .op-stat strong{font-size:20px!important}}
+
+
+/* Escalante 2.0 · hierarquia visual da central administrativa */
+.management-intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:18px;align-items:center;margin:4px 0 16px;padding:20px 22px;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:15px;background:var(--surface);box-shadow:var(--shadow)}
+.management-eyebrow{display:inline-block;margin-bottom:7px;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.13em}
+.management-intro-copy h2{margin:0 0 6px;color:var(--ink);font-size:clamp(22px,3vw,29px)}
+.management-intro-copy p{margin:0;max-width:600px;color:var(--muted);font-size:13px;line-height:1.55}
+.management-priorities{display:grid;grid-template-columns:1fr;gap:7px}
+.management-priority{display:flex;align-items:center;gap:11px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2,var(--surface))}
+.management-step{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:var(--gold);color:#172638;font-size:11px;font-weight:900}
+.management-priority strong,.management-priority small{display:block}.management-priority strong{font-size:12px;color:var(--ink)}.management-priority small{margin-top:2px;color:var(--muted);font-size:10px}
+#gestao>.card,#gestao>.more-personal{margin-top:12px}
+#gestao>.more-personal{border-color:var(--line);background:var(--surface);box-shadow:0 2px 8px rgba(15,35,55,.04)}
+#gestao>.more-personal>summary{display:flex;align-items:center;gap:8px;min-height:50px;padding:13px 16px;color:var(--ink);font-size:14px;line-height:1.35}
+#gestao>.more-personal[open]>summary{border-bottom:1px solid var(--line);background:var(--surface-2,var(--surface))}
+#gestao>.more-personal>.details-content{padding:10px}
+#gestao>.more-personal .card{border:0;box-shadow:none;padding:8px}
+#gestao .schedule-primary{margin-top:12px}
+@media(max-width:700px){.management-intro{grid-template-columns:1fr;gap:12px;padding:16px}.management-priorities{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.management-priority{align-items:flex-start;flex-direction:column;gap:5px;padding:8px}.management-step{flex-basis:25px;width:25px;height:25px}.management-priority strong{font-size:11px}.management-priority small{font-size:9px;line-height:1.3}#gestao>.more-personal>summary{padding:12px;font-size:13px}}
+
+
+/* Refinamento UX — supervisão, diretório, agenda e formulários */
+#supervisao>.supervisor-dashboard{gap:18px;padding:clamp(14px,2.2vw,24px)!important}
+#supervisao .supervisor-heading{align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
+#supervisao .supervisor-heading h2{font-size:clamp(23px,3vw,30px)!important;margin:3px 0 6px}
+#supervisao .supervisor-heading .small{max-width:620px;line-height:1.55}
+#supervisao .supervisor-filters{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:9px;min-width:min(100%,300px)}
+#supervisao .supervisor-period-tabs{display:flex;gap:7px;padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);width:max-content;max-width:100%}
+#supervisao .supervisor-period-tabs button{min-height:40px;padding:8px 14px!important;background:transparent!important;color:var(--ink)!important;border:1px solid transparent!important;box-shadow:none!important}
+#supervisao .supervisor-period-tabs button.active{background:var(--chip)!important;color:var(--chip-ink)!important;border-color:var(--chip)!important}
+#supervisao .supervisor-metrics .metric{min-height:94px;display:flex;flex-direction:column;justify-content:center;gap:5px;border-radius:14px;background:var(--surface-2);border-color:var(--line)}
+#supervisao .supervisor-metrics .metric strong{font-size:clamp(22px,3vw,29px);color:var(--ink)}
+#supervisao .supervisor-metrics .metric span{font-size:12px;line-height:1.35}
+#supervisao .supervisor-subpanel{padding:16px;border-radius:14px;background:var(--surface);border-color:var(--line)}
+#supervisao .supervisor-subpanel h3{font-size:15px!important;color:var(--ink)!important}
+#supervisao .supervisor-report-tools{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+#supervisao .supervisor-report-tools textarea{min-height:150px;line-height:1.5}
+#supervisao>.card:not(.supervisor-dashboard){padding:18px!important}
+#supervisao table th{position:sticky;top:0;z-index:1}
+#operadores>.card:first-child> .row:first-child{align-items:center}
+#operadores .operator-directory-tools{border-radius:13px}
+#operadores .operator-directory>.operator{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+#operadores .operator-directory>.operator:hover{transform:translateY(-1px);border-color:var(--line-strong);box-shadow:var(--shadow)}
+#disponibilidade .availability-management-card{padding:clamp(14px,2vw,22px)!important}
+#disponibilidade .availability-overview{margin:12px 0}
+#disponibilidade .calendar{gap:6px}
+#disponibilidade .day{border-radius:11px;transition:border-color .15s ease,transform .15s ease}
+#disponibilidade .day:focus-within,#disponibilidade .day:hover{border-color:var(--focus)}
+#individual>#monthlyQuotaCard .grid>div{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+#individual>#monthlyQuotaCard .grid strong{display:block;margin-top:5px;font-size:clamp(17px,2vw,22px);color:var(--ink)}
+#individual>#personalCalendarCard .calendar{gap:6px}
+#individual>#personalCalendarCard .day{min-height:100px;border-radius:11px}
+#gestao .schedule-heading{align-items:center;gap:12px}
+#gestao .schedule-heading>div:last-child{gap:6px}
+#gestao .schedule-heading select{min-width:112px}
+#gestao .schedule-primary{padding:clamp(12px,2vw,20px)!important}
+#gestao .schedule-primary .calendar{gap:6px}
+#gestao .schedule-primary .day{border-radius:11px}
+@media(max-width:760px){
+ #supervisao .supervisor-heading{align-items:stretch}
+ #supervisao .supervisor-filters{width:100%;min-width:0}
+ #supervisao .supervisor-period-tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ #supervisao .supervisor-period-tabs button{width:100%;white-space:normal}
+ #supervisao .supervisor-subpanel{padding:12px}
+ #supervisao .supervisor-report-tools{padding:12px}
+ #disponibilidade .calendar,#individual>#personalCalendarCard .calendar,#gestao .schedule-primary .calendar{gap:3px}
+ #disponibilidade .day,#individual>#personalCalendarCard .day,#gestao .schedule-primary .day{min-height:76px;padding:5px}
+}
+@media(max-width:420px){
+ #supervisao .supervisor-filters{grid-template-columns:1fr 1fr}
+ #supervisao .supervisor-metrics .metric{min-height:82px}
+ #supervisao .supervisor-metrics .metric strong{font-size:20px}
+ #gestao .schedule-heading{align-items:stretch}
+ #gestao .schedule-heading>div:last-child{display:grid;grid-template-columns:1fr 1fr;min-width:100%}
+ #gestao .schedule-heading>div:last-child select{width:100%!important;min-width:0}
+ #gestao .schedule-primary .day,#individual>#personalCalendarCard .day,#disponibilidade .day{min-height:67px}
+}
+
+</style>
