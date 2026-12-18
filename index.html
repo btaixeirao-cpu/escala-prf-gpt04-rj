@@ -491,7 +491,7 @@ html[data-tema="escuro"]{
  <div id="personalMonthGrid" class="calendar"></div><div id="personalAgendaList" style="display:none;margin-top:12px"></div>
 
 </div>
-<div class="card" id="vacationCard"><div class="row between"><div><h2>🏖️ Minhas férias</h2></div><button type="button" class="good vac-open">Cadastrar férias</button></div><div id="vacList" hidden style="display:none"></div></div>
+<div class="card" id="vacationCard"><div class="row between"><div><h2>🏖️ Minhas férias</h2></div><button type="button" class="good vac-open" onclick="try{openVacationModal()}catch(err){console.error('Falha ao abrir cadastro de férias:',err);alert('Não foi possível abrir o cadastro de férias. Atualize a página e tente novamente.')}">Cadastrar férias</button></div><div id="vacList" hidden style="display:none"></div></div>
 <div id="myDutyDashboard" class="card personal-dashboard" style="margin-top:12px"><div class="personal-hero" id="myDutyHero"></div><div class="grid duty-counts" style="margin-top:12px"><div class="personal-tile duty-month"><strong id="individualMonthCount">0</strong><span id="individualMonthLabel">Plantões do mês</span></div><div class="personal-tile duty-year"><strong id="individualCount">0</strong><span id="individualYearLabel">Plantões do ano</span></div><div class="personal-tile"><strong id="individualVacation">0</strong><span>Dias de férias no ano</span></div></div><div class="grid" style="margin-top:12px"><div class="personal-tile"><h3>Próximos compromissos</h3><div id="myDutyEvents" class="small">Selecione um operador.</div></div><div class="personal-tile"><h3>Minha escala</h3><div id="myDutyShifts" class="small"></div></div></div></div>
 
 <div class="card" id="avisosCard" style="display:none"><div class="row between"><div><h2>🔔 Avisos da escala <span id="avisosBadge" class="pill red" style="display:none"></span></h2><p class="small">Você é avisado aqui quando um plantão seu for incluído, removido ou trocado.</p></div><div class="actions"><button type="button" class="secondary" id="avisosNotifyBtn" style="display:none">Ativar avisos no aparelho</button><button type="button" class="secondary" id="avisosReadAll" style="display:none">Marcar como lidos</button></div></div><div id="avisosList" class="small">Carregando...</div></div>
@@ -2376,11 +2376,15 @@ function openVacationModal(){
  vp?.dispatchEvent(new Event('input',{bubbles:true}));
  modal.hidden=false;
  modal.removeAttribute('hidden');
- modal.style.display='flex';
- modal.style.zIndex='210000';
+ modal.style.setProperty('display','flex','important');
+ modal.style.setProperty('visibility','visible','important');
+ modal.style.setProperty('opacity','1','important');
+ modal.style.setProperty('pointer-events','auto','important');
+ modal.style.setProperty('z-index','2147483000','important');
  modal.classList.add('open');
+ document.body.style.overflow='hidden';
 }
-function closeVacationModal(){const m=$('vacationModal');if(!m)return;m.classList.remove('open');m.style.display='none';m.hidden=true;}
+function closeVacationModal(){const m=$('vacationModal');if(!m)return;m.classList.remove('open');m.style.setProperty('display','none','important');m.hidden=true;document.body.style.overflow='';}
 function vacPreviewUpdate(){
  const ranges=operatorVacationRows(),box=$('vacPreview'),op=vacTargetOp();
  if(!op){box.textContent='';return}
@@ -2453,11 +2457,7 @@ function renderVacList(){
 }
 function setupVacation(){
  const on=(id,ev,fn)=>{const el=$(id);if(!el||el.dataset.vacBound==='1')return;el.dataset.vacBound='1';el.addEventListener(ev,fn)};
- // Um único listener delegado para o botão que fica em "Minhas férias".
- if(!document.body.dataset.vacClickBound){
-  document.body.dataset.vacClickBound='1';
-  document.addEventListener('click',e=>{const btn=e.target.closest('#vacationCard .vac-open');if(!btn)return;e.preventDefault();e.stopPropagation();openVacationModal()},true);
- }
+ // O botão de Minhas férias é acionado diretamente no próprio elemento.
  on('vacClose','click',closeVacationModal);on('vacCancel','click',closeVacationModal);on('vacSave','click',saveVacation);
  on('operatorAddVacationParcel','click',addOperatorVacationParcel);
  on('individualOperator','change',renderVacList);
