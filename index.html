@@ -278,7 +278,22 @@ function isOperatorRole(){const r=authProfile?.perfis_acesso;if(Array.isArray(r)
 function myOperatorId(){return authProfile?.operador_id&&isOperatorRole()?String(authProfile.operador_id):''}
 function workspaceLabel(mode){return ({user:"Usuário",admin:"Administrador",supervisor:"Supervisor"})[mode]||"Usuário"}
 function allowedWorkspaceModes(profile=authProfile){if(!profile||!profile.ativo)return [];const roles=accessRoles(profile);if(roles.includes("admin"))return ["user","admin","supervisor"];if(roles.includes("supervisao"))return ["supervisor"];return ["user"]}
-function calcVacationEnd(start,days){const n=Number(days);if(!/^\d{4}-\d{2}-\d{2}$/.test(String(start||''))||!Number.isInteger(n)||n<1||n>120)return '';const d=new Date(start+'T12:00:00');if(Number.isNaN(d.getTime())||iso(d)!==start)return '';d.setDate(d.getDate()+n-1);return iso(d)}
+function normalizeIsoDate(v){
+ const s=String(v||'').trim();
+ if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+ const m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+ if(m)return `${m[3]}-${m[2]}-${m[1]}`;
+ return '';
+}
+function calcVacationEnd(start,days){
+ const norm=normalizeIsoDate(start);
+ const n=Math.trunc(Number(days));
+ if(!norm||!Number.isFinite(n)||n<1||n>365)return '';
+ const d=new Date(norm+'T12:00:00');
+ if(Number.isNaN(d.getTime())||iso(d)!==norm)return '';
+ d.setDate(d.getDate()+n-1);
+ return iso(d);
+}
 function vacDayCount(s,e){return Math.round((date(e)-date(s))/864e5)+1}
 function shortDates(list){const a=[...list].sort(),shown=a.slice(0,6).map(d=>fmt(d).slice(0,5)).join(', ');return a.length>6?shown+' e mais '+(a.length-6):shown}
 function formatSupabaseError(err){if(!err)return 'erro desconhecido';return [err.code,err.message,err.details,err.hint].filter(Boolean).join(' · ')}
@@ -422,11 +437,16 @@ function vacTargetOp(){
  return myOperatorId();
 }
 function operatorVacationRows(){
- return [...$('operatorVacationParcels').querySelectorAll('.vacation-parcel')].map(r=>({
-  start:r.querySelector('.operator-vac-start').value,
-  days:Number(r.querySelector('.operator-vac-days').value),
-  end:calcVacationEnd(r.querySelector('.operator-vac-start').value,r.querySelector('.operator-vac-days').value)
- }));
+ return [...$('operatorVacationParcels').querySelectorAll('.vacation-parcel')].map(r=>{
+  const startRaw=r.querySelector('.operator-vac-start')?.value||'';
+  const start=normalizeIsoDate(startRaw);
+  const daysRaw=r.querySelector('.operator-vac-days')?.value;
+  const days=Math.trunc(Number(daysRaw));
+  const end=calcVacationEnd(startRaw,daysRaw);
+  const endInput=r.querySelector('.operator-vac-end');
+  if(endInput&&endInput.value!==end)endInput.value=end;
+  return {start,days,end};
+ });
 }
 function renumberOperatorVacationParcels(){
  const rows=[...$("operatorVacationParcels").querySelectorAll(".vacation-parcel")];
@@ -449,11 +469,21 @@ function addOperatorVacationParcel(){
  vacPreviewUpdate();
  row.querySelector('.operator-vac-start').focus();
 }
+function syncVacationRow(row){
+ if(!row)return;
+ const a=row.querySelector('.operator-vac-start');
+ const q=row.querySelector('.operator-vac-days');
+ const e=row.querySelector('.operator-vac-end');
+ const end=calcVacationEnd(a?.value,q?.value);
+ if(e&&e.value!==end)e.value=end;
+}
 function wireOperatorVacationRow(row){
- const a=row.querySelector('.operator-vac-start'),q=row.querySelector('.operator-vac-days'),e=row.querySelector('.operator-vac-end');
- const update=()=>{e.value=calcVacationEnd(a.value,q.value);vacPreviewUpdate()};
- a.addEventListener('input',update);a.addEventListener('change',update);
- q.addEventListener('input',update);q.addEventListener('change',update);
+ const a=row.querySelector('.operator-vac-start'),q=row.querySelector('.operator-vac-days');
+ const update=()=>{syncVacationRow(row);vacPreviewUpdate()};
+ ['input','change','blur','keyup'].forEach(ev=>{
+  a?.addEventListener(ev,update);
+  q?.addEventListener(ev,update);
+ });
  const rm=row.querySelector(".remove-operator-vac");
  if(rm)rm.onclick=()=>{row.remove();renumberOperatorVacationParcels();vacPreviewUpdate()};
  update();
@@ -468,7 +498,7 @@ function openVacationModal(){
  const admin=hasAccessRole('admin');
  if(!admin&&!authProfile?.operador_id){alert('Sua conta ainda não está vinculada a um operador. Peça à administração para fazer o vínculo.');return}
  if(!admin&&!isOperatorRole()){alert('Seu perfil atual não possui permissão de operador para solicitar férias.');return}
- const op=vacTargetOp();
+ const op=vacTargetOp()||(state.ops?.[0]?.id||'');
  $('vacTitle').textContent=admin?'Cadastrar férias':'Pedir férias';
  $('vacSubtitle').textContent=admin?`Operador: ${nameOf(op)} · vale imediatamente na escala`:`${nameOf(op)} · o pedido segue para aprovação da administração`;
  $('vacSave').textContent=admin?'Cadastrar férias':'Enviar pedido';
@@ -522,12 +552,20 @@ async function saveVacation(){
  try{
   if(admin){
    state.vacations=state.vacations||[];
-   ranges.forEach(r=>state.vacations.push({op,start:r.start,end:r.end}));
+   const prevVacations=[...state.vacations];
+   ranges.forEach(r=>{
+    const exists=state.vacations.some(v=>v.op===op&&v.start===r.start&&v.end===r.end);
+    if(!exists)state.vacations.push({op,start:r.start,end:r.end});
+   });
    localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
-   if(supabaseClient){
+   if(supabaseClient&&authUser){
     const savedAt=new Date().toISOString();
     const {error}=await supabaseClient.from("app_state").upsert({id:"principal",data:state,updated_at:savedAt},{onConflict:"id"});
-    if(error)throw error;
+    if(error){
+     state.vacations=prevVacations;
+     localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
+     throw new Error('Falha ao salvar no Supabase: '+formatSupabaseError(error));
+    }
    }
    closeVacationModal();renderVacList();alert('Férias cadastradas e salvas.');
   }else{
@@ -582,7 +620,18 @@ function deleteCurrentShift(){}
 function saveShiftModal(){closeShiftModal()}
 
 function setup(){
- document.querySelectorAll('.vac-open').forEach(b=>b.addEventListener('click',openVacationModal));
+ document.addEventListener('click',e=>{
+  const trigger=e.target.closest?.('.vac-open');
+  if(trigger){e.preventDefault();openVacationModal();}
+ });
+ const parcelHost=$('operatorVacationParcels');
+ if(parcelHost){
+  const onParcelChange=e=>{
+   const row=e.target?.closest?.('.vacation-parcel');
+   if(row){syncVacationRow(row);vacPreviewUpdate();}
+  };
+  ['input','change','blur','keyup'].forEach(ev=>parcelHost.addEventListener(ev,onParcelChange,true));
+ }
  $('vacClose').onclick=closeVacationModal;$('vacCancel').onclick=closeVacationModal;$('vacSave').onclick=saveVacation;
  $('operatorAddVacationParcel').onclick=addOperatorVacationParcel;
  $('individualOperator').onchange=renderVacList;
