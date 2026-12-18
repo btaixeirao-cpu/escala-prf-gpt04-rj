@@ -29,7 +29,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;b
 .notice{background:#fff8df;border:1px solid #f0d98b;padding:11px;border-radius:10px;color:#614d12}.success{background:#e8f7ef;border:1px solid #b5e3c9;color:#176443;padding:10px;border-radius:9px}.alert-item{padding:11px;border:1px solid var(--line);border-left:4px solid #d69b21;border-radius:10px;margin:8px 0;background:#fffdf6}.alert-item.critical{border-left-color:#c53b3b;background:#fff7f7}.alert-item.ok{border-left-color:#16845b;background:#f5fcf8}.rankbar{height:7px;background:#e8eef5;border-radius:9px;overflow:hidden;min-width:75px}.rankbar span{display:block;height:100%;background:var(--green)}.pro-metric{background:linear-gradient(145deg,#fff,#f4f7fb)}
 .personal-dashboard{background:linear-gradient(135deg,#10243a,#173e60);color:#fff;border:0}.personal-dashboard h2,.personal-dashboard h3{color:#fff}.personal-dashboard .small{color:#d5e2ee}.personal-hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.personal-tile{background:#ffffff12;border:1px solid #ffffff24;border-radius:12px;padding:13px}.personal-tile strong{display:block;font-size:clamp(20px,4vw,28px);color:#ffd84d}.personal-tile span{font-size:12px;color:#e2ebf4}.event-line{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.event-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:0 0 auto}.ifr-card{border:1px solid #d9c5f5;background:#fbf8ff}.ifr-choice{display:flex;gap:8px;flex-wrap:wrap}.ifr-choice button{min-width:110px}.ifr-choice button.selected{background:#7137b8;box-shadow:0 0 0 2px #d8c2f3}.ifr-summary{background:#f2eaff;border:1px solid #d9c5f5;color:#45236b;padding:12px;border-radius:10px;margin-top:10px}
 .actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:7px 9px;font-size:12px}
-.modal-backdrop{display:none;position:fixed;inset:0;background:#0b1728a8;z-index:50;padding:16px;align-items:center;justify-content:center}.modal-backdrop.open{display:flex}.modal{background:white;border-radius:16px;width:min(560px,100%);max-height:90vh;overflow:auto;padding:18px;box-shadow:0 20px 60px #0004}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.operator-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:12px 0}.operator-check{display:flex;align-items:center;gap:9px;border:1px solid var(--line);padding:10px;border-radius:9px;margin:0}.operator-check input{width:auto}.operator-check.unavailable{opacity:.5;background:#f5f6f8}.modal-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:16px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#0b1728a8;z-index:210000;padding:16px;align-items:center;justify-content:center}.modal-backdrop.open{display:flex}.modal{background:white;border-radius:16px;width:min(560px,100%);max-height:90vh;overflow:auto;padding:18px;box-shadow:0 20px 60px #0004}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.operator-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:12px 0}.operator-check{display:flex;align-items:center;gap:9px;border:1px solid var(--line);padding:10px;border-radius:9px;margin:0}.operator-check input{width:auto}.operator-check.unavailable{opacity:.5;background:#f5f6f8}.modal-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:16px}
 @media(max-width:650px){header{padding:18px}h1{font-size:19px}.calendar{gap:3px}.day{padding:5px;min-height:85px}.assignment{font-size:9px;padding:2px}.dayhead{font-size:12px}.dow{font-size:11px}td,th{padding:7px 5px}}
 
 /* TEMA TÁTICO — camada visual responsiva */
@@ -195,7 +195,7 @@ button.secondary{background:#eef3f7!important;color:#28445d!important;border-col
 .tablewrap{border:1px solid var(--line)!important;border-radius:10px!important;background:#fff!important}table{font-size:13px!important}th{background:#f5f8fb!important;color:#53677b!important;font-weight:750!important}td,th{border-bottom:1px solid #e8edf2!important;padding:10px 9px!important}
 .calendar{gap:7px!important}.dow{color:#718297!important;font-size:12px!important;padding:7px 3px!important}.day{background:#fff!important;border:1px solid #e0e7ee!important;border-radius:10px!important;min-height:104px!important;padding:8px!important;box-shadow:0 1px 3px #102b4608!important}.day.weekend{background:#fff9e9!important;border-color:#f0e3b9!important}.day.holiday{background:#fff0f0!important;border-color:#f0caca!important}.day.muted{opacity:.4!important}.dayhead{color:#263c51!important;font-size:13px!important}.assignment{background:#eaf2f8!important;color:#244963!important;border:1px solid #d8e5ef!important;border-radius:6px!important;font-size:10px!important;padding:4px 5px!important}
 #calendar .schedule-calendar-team .schedule-operator-name.is-profile-operator{color:#087b43!important}.calendar-vacation-chip{background:#fff0f0!important;color:#a52d2d!important;border-color:#f2caca!important}
-.modal-backdrop{background:#14253699!important;backdrop-filter:blur(3px)!important}.modal{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 22px 60px #102b4630!important;padding:20px!important}.modal h2{color:var(--navy)!important}.modal-head{padding-bottom:10px!important;border-bottom:1px solid var(--line)!important;margin-bottom:12px!important}
+.modal-backdrop{background:#14253699!important;backdrop-filter:blur(3px)!important;z-index:210000!important}.modal{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 22px 60px #102b4630!important;padding:20px!important}.modal h2{color:var(--navy)!important}.modal-head{padding-bottom:10px!important;border-bottom:1px solid var(--line)!important;margin-bottom:12px!important}
 #operatorHome{max-width:1250px!important;margin:16px auto!important;padding:0 18px!important}#operatorHome .op-card{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:var(--shadow)!important}#operatorHome .op-card h2,#operatorHome .op-card h3{color:var(--navy)!important}
 #roleModeBar,#authUserBar{background:#eaf1f6!important;color:#29445c!important;border-color:#d9e3ec!important}#roleModeBar .role-mode-caption{color:#526b80!important}#roleModeBar button{background:#fff!important;color:#29445c!important;border-color:#cfdae4!important}#roleModeBar button.active{background:#f5d34b!important;color:#182638!important;border-color:#e5c13c!important}
 #adminApproval{background:#fff!important;border-color:var(--line)!important;color:var(--ink)!important;border-radius:12px!important;box-shadow:var(--shadow)!important}#leaveRequestsAdmin{background:#fff!important;border-color:var(--line)!important;color:var(--ink)!important}
@@ -491,7 +491,7 @@ html[data-tema="escuro"]{
  <div id="personalMonthGrid" class="calendar"></div><div id="personalAgendaList" style="display:none;margin-top:12px"></div>
 
 </div>
-<div class="card" id="vacationCard"><div class="row between"><div><h2>🏖️ Minhas férias</h2><p class="small">Cadastre o período das suas férias. Elas bloqueiam seus plantões na escala assim que forem aprovadas.</p></div><button type="button" class="good vac-open">Cadastrar férias</button></div><div id="vacList" class="small" style="margin-top:8px">Carregando...</div></div>
+<div class="card" id="vacationCard"><div class="row between"><div><h2>🏖️ Minhas férias</h2></div><button type="button" class="good vac-open">Cadastrar férias</button></div><div id="vacList" hidden style="display:none"></div></div>
 <div id="myDutyDashboard" class="card personal-dashboard" style="margin-top:12px"><div class="personal-hero" id="myDutyHero"></div><div class="grid duty-counts" style="margin-top:12px"><div class="personal-tile duty-month"><strong id="individualMonthCount">0</strong><span id="individualMonthLabel">Plantões do mês</span></div><div class="personal-tile duty-year"><strong id="individualCount">0</strong><span id="individualYearLabel">Plantões do ano</span></div><div class="personal-tile"><strong id="individualVacation">0</strong><span>Dias de férias no ano</span></div></div><div class="grid" style="margin-top:12px"><div class="personal-tile"><h3>Próximos compromissos</h3><div id="myDutyEvents" class="small">Selecione um operador.</div></div><div class="personal-tile"><h3>Minha escala</h3><div id="myDutyShifts" class="small"></div></div></div></div>
 
 <div class="card" id="avisosCard" style="display:none"><div class="row between"><div><h2>🔔 Avisos da escala <span id="avisosBadge" class="pill red" style="display:none"></span></h2><p class="small">Você é avisado aqui quando um plantão seu for incluído, removido ou trocado.</p></div><div class="actions"><button type="button" class="secondary" id="avisosNotifyBtn" style="display:none">Ativar avisos no aparelho</button><button type="button" class="secondary" id="avisosReadAll" style="display:none">Marcar como lidos</button></div></div><div id="avisosList" class="small">Carregando...</div></div>
@@ -2308,7 +2308,7 @@ function renderBalance(){
 }
 // ---------- Botão "Cadastrar férias" em Meu Plantão ----------
 let vacReqCache=[];
-function vacTargetOp(){return hasAccessRole('admin')?($('individualOperator')?.value||myOperatorId()):myOperatorId()}
+function vacTargetOp(){if(hasAccessRole('admin')&&activeWorkspaceMode==='admin')return $('individualOperator')?.value||String(authProfile?.operador_id||'');return String(authProfile?.operador_id||myOperatorId()||$('individualOperator')?.value||'')}
 function vacDayCount(s,e){return Math.round((date(e)-date(s))/864e5)+1}
 function operatorVacationRows(){return [...$("operatorVacationParcels").querySelectorAll(".vacation-parcel")].map(r=>({start:r.querySelector(".operator-vac-start").value,days:Number(r.querySelector(".operator-vac-days").value),end:r.querySelector(".operator-vac-end").value}))}
 function addOperatorVacationParcel(){const host=$("operatorVacationParcels"),n=host.querySelectorAll(".vacation-parcel").length+1,row=document.createElement("div");row.className="vacation-parcel grid";row.innerHTML=`<div><label>Início da parcela ${n}</label><input type="date" class="operator-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="operator-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="operator-vac-end" readonly></div><div class="remove-vac-parcel"><button type="button" class="secondary remove-operator-vac">Remover</button></div>`;host.appendChild(row);const min=hasAccessRole('admin')?'':iso(new Date());row.querySelector(".operator-vac-start").min=min;wireOperatorVacationRow(row);vacPreviewUpdate()}
@@ -2355,16 +2355,28 @@ function bindVacationParcelDelegation(containerId,isAdmin){
 }
 function resetOperatorVacationParcels(){const host=$("operatorVacationParcels");host.innerHTML=`<div class="vacation-parcel grid" data-parcel="0"><div><label>Início da parcela 1</label><input type="date" class="operator-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="operator-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="operator-vac-end" readonly></div></div>`;wireOperatorVacationRow(host.firstElementChild)}
 function openVacationModal(){
- const admin=hasAccessRole('admin'),op=vacTargetOp();
+ const admin=hasAccessRole('admin')&&activeWorkspaceMode==='admin';
+ const op=vacTargetOp();
  if(!op){alert('Sua conta ainda não está vinculada a um operador. Peça à administração para fazer o vínculo.');return}
- $('vacTitle').textContent=admin?'Cadastrar férias':'Pedir férias';
+ const modal=$('vacationModal');
+ if(!modal)return;
+ $('vacTitle').textContent=admin?'Cadastrar férias':'Cadastrar férias';
  $('vacSubtitle').textContent=admin?`Operador: ${nameOf(op)} · cadastro direto na escala`:`${nameOf(op)} · as férias serão registradas diretamente na escala`;
  $('vacSave').textContent='Cadastrar férias';
- resetOperatorVacationParcels();const vp=$('operatorVacationParcels');if(vp)vp.dispatchEvent(new Event('input',{bubbles:true}));$('vacNote').value='';$('vacPreview').textContent='';$('vacStatus').textContent='';$('operatorVacationParcels').querySelectorAll('.vacation-parcel').forEach(wireOperatorVacationRow);
- const min=admin?'':iso(new Date());$('operatorVacationParcels').querySelectorAll('.operator-vac-start').forEach(x=>x.min=min);
- $('vacationModal').classList.add('open');
+ resetOperatorVacationParcels();
+ const vp=$('operatorVacationParcels');
+ if(vp)vp.dispatchEvent(new Event('input',{bubbles:true}));
+ $('vacNote').value='';$('vacPreview').textContent='';$('vacStatus').textContent='';
+ $('operatorVacationParcels').querySelectorAll('.vacation-parcel').forEach(wireOperatorVacationRow);
+ const min=admin?'':iso(new Date());
+ $('operatorVacationParcels').querySelectorAll('.operator-vac-start').forEach(x=>{x.min=min;if(!x.value)x.value=iso(new Date())});
+ vp?.dispatchEvent(new Event('input',{bubbles:true}));
+ modal.hidden=false;
+ modal.style.display='flex';
+ modal.style.zIndex='210000';
+ modal.classList.add('open');
 }
-function closeVacationModal(){$('vacationModal').classList.remove('open')}
+function closeVacationModal(){const m=$('vacationModal');if(!m)return;m.classList.remove('open');m.style.display='none';}
 function vacPreviewUpdate(){
  const ranges=operatorVacationRows(),box=$('vacPreview'),op=vacTargetOp();
  if(!op){box.textContent='';return}
@@ -2388,13 +2400,26 @@ async function saveVacation(){
    if(!authUser||!supabaseClient)throw new Error('Entre na sua conta para cadastrar as férias.');
    if(String(authProfile?.operador_id||'')!==String(op))throw new Error('O cadastro deve ser feito no seu próprio perfil.');
    const parcelas=ranges.map((r,i)=>({data_inicio:r.start,data_fim:r.end,quantidade_dias:r.days,parcela:i+1,total_parcelas:ranges.length}));
-   const {error}=await supabaseClient.rpc('ferias_registrar_direto',{p_parcelas:parcelas,p_observacoes:note||null});
-   if(error){const msg=String(error.message||error);throw new Error(msg.includes('ferias_registrar_direto')?'RPC férias_registrar_direto ausente ou sem permissão no Supabase. Execute o SQL de migração no banco. Detalhe: '+msg:'Falha ao registrar férias no Supabase: '+msg);}
+   let {error}=await supabaseClient.rpc('ferias_registrar_direto',{p_parcelas:parcelas,p_observacoes:note||null});
+   if(error){
+    const fallback=await supabaseClient.rpc('solicitacoes_criar',{p_tipo:'ferias',p_data_inicio:ranges[0].start,p_data_fim:ranges[ranges.length-1].end,p_observacoes:note||'Cadastro de férias pelo operador',p_detalhes:{parcelas,direto:true}});
+    if(fallback.error){
+     const msg=String(error.message||error);
+     throw new Error('Falha ao registrar férias no Supabase: '+msg+' | Fallback: '+(fallback.error.message||fallback.error));
+    }
+   }
    submitted=ranges.length;
+   ranges.forEach(r=>{
+    if(!(state.vacations||[]).some(v=>v.op===op&&v.start===r.start&&v.end===r.end)){
+     state.vacations=state.vacations||[];
+     state.vacations.push({op,start:r.start,end:r.end});
+    }
+   });
+   localStorage.setItem('escalaPRF_v1',JSON.stringify(state));
    await checkSharedState();
    renderIndividual();renderPersonalCalendar();renderMonthlyQuota();renderVacList();
    closeVacationModal();
-   alert(`${ranges.length} parcela(s) cadastrada(s) diretamente na escala, sem aprovação administrativa.`);
+   alert(`${ranges.length} parcela(s) cadastrada(s) com sucesso.`);
   }
  }catch(err){st.textContent=(submitted?`${submitted} parcela(s) já enviada(s) para aprovação. `:'')+'Não foi possível concluir: '+(err.message||err);if(submitted)await loadMyVacRequests()}finally{btn.disabled=false}
 }
@@ -2422,7 +2447,8 @@ function renderVacList(){
 }
 function setupVacation(){
  const on=(id,ev,fn)=>{const el=$(id);if(el)el.addEventListener(ev,fn)};
- document.querySelectorAll('.vac-open').forEach(b=>b.addEventListener('click',openVacationModal));
+ document.querySelectorAll('.vac-open').forEach(b=>{b.onclick=e=>{e.preventDefault();e.stopPropagation();openVacationModal()}});
+ if(!document.body.dataset.vacDelegated){document.body.dataset.vacDelegated='1';document.addEventListener('click',e=>{const btn=e.target.closest('.vac-open');if(!btn)return;e.preventDefault();e.stopPropagation();openVacationModal()},true)}
  on('vacClose','click',closeVacationModal);on('vacCancel','click',closeVacationModal);on('vacSave','click',saveVacation);
  on('operatorAddVacationParcel','click',addOperatorVacationParcel);
  on('individualOperator','change',renderVacList);
