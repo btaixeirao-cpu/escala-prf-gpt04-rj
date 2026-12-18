@@ -109,11 +109,6 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 
 .vacation-parcels{display:grid;gap:10px;margin-top:10px}.vacation-parcel{padding:10px;border:1px solid var(--line,#d0d5dd);border-radius:10px;margin:0}.vacation-parcel .grid{margin:0}.vacation-parcel .remove-vac-parcel{align-self:end}
 
-/* Ação clara para incluir a próxima parcela de férias */
-.vacation-next-parcel{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:7px 14px;font-weight:800;border:1px dashed var(--accent,#b58b18);}
-.vacation-next-parcel .vacation-plus{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent,#d5a91e);color:#17212b;font-size:23px;line-height:1;font-weight:900;}
-
-
 /* Escala: equipe em tópicos, um operador por linha; usuário do perfil em verde */
 .schedule-operator-list{list-style:disc;margin:4px 0 2px;padding-left:19px;display:grid;gap:2px;text-align:left}
 .schedule-operator-name{display:list-item;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
@@ -136,16 +131,6 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 
 .calendar-status-chip{display:block;white-space:normal;overflow-wrap:anywhere;border-radius:5px;padding:3px 4px;margin-top:3px;font-size:9px;font-weight:850;line-height:1.15;border:1px solid transparent}.calendar-status-chip.mission-chip{background:#dbeafe;color:#1d4ed8;border-color:#93c5fd}.calendar-status-chip.ifr-chip{background:#f3e8ff;color:#7e22ce;border-color:#d8b4fe}@media(max-width:650px){.calendar-status-chip{font-size:8px;padding:2px 3px}}
 .calendar-extra-join{display:block;margin-top:4px;padding:4px 3px;border-radius:5px;background:#dcfce7;color:#166534;font-size:9px;font-weight:900;text-align:center;cursor:pointer;border:1px solid #86efac}.calendar-extra-join:hover{background:#bbf7d0}
-
-/* Contraste reforçado no formulário de férias: modal claro com tipografia escura. */
-#vacationModal .modal{background:#fff!important;color:#172536!important}
-#vacationModal .modal h2{color:#102a43!important}
-#vacationModal .modal-head .small,#vacationModal .small,#vacationModal label{color:#405268!important;opacity:1!important}
-#vacationModal input,#vacationModal textarea,#vacationModal select{background:#fff!important;color:#172536!important;border-color:#aebdca!important;-webkit-text-fill-color:#172536!important}
-#vacationModal input::placeholder,#vacationModal textarea::placeholder{color:#66788a!important;opacity:1!important}
-#vacationModal input:disabled,#vacationModal input[readonly]{color:#405268!important;-webkit-text-fill-color:#405268!important;opacity:1!important}
-#vacationModal #vacPreview{color:#334b60!important}
-#vacationModal #vacStatus{color:#a52222!important}
 </style>
 <style id="auth-gate-styles">
 #authGate{position:fixed;inset:0;z-index:200000;background:linear-gradient(145deg,#071522,#102b40 60%,#071522);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
@@ -545,7 +530,7 @@ html[data-tema="escuro"]{
 <div id="personalEventFields"><label>Título</label><input id="personalEventTitle" placeholder="Nome do evento"><div class="grid"><div><label>Data inicial</label><input type="date" id="personalEventStart"></div><div><label>Data final</label><input type="date" id="personalEventEnd"></div><div><label>Horário</label><input type="time" id="personalEventTime" value="09:00"></div></div><div id="personalIfrFields" style="display:none"><label>Duração do IFR</label><select id="personalIfrDuration"><option value="6">6 horas</option><option value="12">12 horas</option></select><p class="small">O sistema acrescenta automaticamente 12 horas de descanso após o IFR.</p></div><label>Descrição</label><textarea id="personalEventDescription" rows="2" placeholder="Detalhes (opcional)"></textarea></div>
 <div class="actions" style="margin-top:14px"><button type="button" class="secondary" id="personalEventCancel">Voltar</button><button type="button" class="good" id="personalEventSave">Salvar na agenda</button></div></div></div></div>
 <div class="modal-backdrop" id="vacationModal" role="dialog" aria-modal="true" aria-labelledby="vacTitle"><div class="modal"><div class="modal-head"><div><h2 id="vacTitle">Cadastrar férias</h2><div class="small" id="vacSubtitle"></div></div><button class="secondary" type="button" id="vacClose">Fechar</button></div>
-<div id="operatorVacationParcels" class="vacation-parcels" style="margin-top:12px"><div class="vacation-parcel grid" data-parcel="0"><div><label>Início da parcela 1</label><input type="date" class="operator-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="operator-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="operator-vac-end" readonly></div></div></div><button type="button" class="secondary vacation-next-parcel" id="operatorAddVacationParcel" style="margin-top:10px" aria-label="Adicionar próxima parcela de férias"><span class="vacation-plus" aria-hidden="true">+</span><span>Próxima parcela de férias</span></button>
+<div id="operatorVacationParcels" class="vacation-parcels" style="margin-top:12px"><div class="vacation-parcel grid" data-parcel="0"><div><label>Início da parcela 1</label><input type="date" class="operator-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="operator-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="operator-vac-end" readonly></div></div></div><button type="button" class="secondary" id="operatorAddVacationParcel" style="margin-top:10px">＋ Adicionar parcela</button>
 <label for="vacNote" style="margin-top:10px">Observação (opcional)</label><textarea id="vacNote" rows="2" maxlength="300" placeholder="Ex.: férias de janeiro, 1ª parcela"></textarea>
 <div id="vacPreview" class="small" style="margin-top:10px"></div><div id="vacStatus" class="small" style="margin-top:8px;color:#b42318"></div>
 <div class="actions" style="margin-top:14px"><button type="button" class="secondary" id="vacCancel">Cancelar</button><button type="button" class="good" id="vacSave">Enviar pedido</button></div></div></div>
@@ -876,26 +861,13 @@ async function renderLeaveRequestsAdmin(){
  box.querySelectorAll(".leave-reject").forEach(b=>b.onclick=async()=>{const reason=prompt("Motivo da rejeição (opcional):")||"";await decideLeaveRequest(b.closest(".approval-row").dataset.id,false,reason);});
 }
 async function decideLeaveRequest(id,approve,reason=""){
- const {data:req,error:readError}=await supabaseClient.from("solicitacoes_ausencia")
-  .select("tipo,data_inicio,data_fim,perfis(operador_id,nome,email)").eq("id",id).maybeSingle();
- if(readError){alert("Não foi possível identificar o pedido: "+readError.message);return;}
- if(!req){alert("Solicitação não encontrada. Atualize a lista e tente novamente.");return;}
- const opId=req.perfis?.operador_id?String(req.perfis.operador_id):"";
- if(approve&&(req.tipo==="ferias"||req.tipo==="afastamento")&&!opId){
-  alert("Não é possível aprovar: o usuário não está vinculado a um operador. Faça o vínculo em Operadores e tente novamente.");return;
- }
+ const {data:req}=await supabaseClient.from("solicitacoes_ausencia").select("tipo,data_inicio,data_fim").eq("id",id).maybeSingle();
  const {error}=await supabaseClient.rpc("solicitacoes_decidir",{p_id:id,p_aprovar:approve,p_motivo:reason||null});
  if(error){alert("Não foi possível concluir a decisão: "+error.message);return;}
- audit("ausencia",approve?"Solicitação aprovada":"Solicitação rejeitada",{tipo:req.tipo,periodo:fmt(req.data_inicio)+" a "+fmt(req.data_fim),operador:opId||req.perfis?.nome||"não vinculado"});
- if(approve){
-  // Recarrega o estado compartilhado e garante que férias aprovadas entrem na lista
-  // usada pelo calendário, bloqueio de plantões e cálculo da carga horária.
+ audit("ausencia",approve?"Solicitação aprovada":"Solicitação rejeitada",{tipo:req?.tipo,periodo:req?fmt(req.data_inicio)+" a "+fmt(req.data_fim):""});
+ if(approve&&req){
+  // O servidor já atualizou o calendário; traz a versão nova ANTES de recalcular, para não sobrescrevê-la.
   await checkSharedState();
-  if((req.tipo==="ferias"||req.tipo==="afastamento")&&opId){
-   state.vacations=state.vacations||[];
-   const already=state.vacations.some(v=>String(v.op)===opId&&v.start===req.data_inicio&&v.end===req.data_fim);
-   if(!already){state.vacations.push({op:opId,start:req.data_inicio,end:req.data_fim});save();}
-  }
   const dates=[];
   for(let d=new Date(req.data_inicio+"T12:00:00"),last=new Date(req.data_fim+"T12:00:00");d<=last;d.setDate(d.getDate()+1))dates.push(iso(d));
   if(req.tipo==="ifr"){const n=new Date(req.data_inicio+"T12:00:00");n.setDate(n.getDate()+1);dates.push(iso(n))}
@@ -1680,7 +1652,15 @@ $("addOperator").onclick=()=>{let n=$("newName").value.trim();if(!n)return alert
 $("makeCallReport").onclick=()=>{let ids=[...$("callOperators").querySelectorAll("input:checked")].map(x=>x.value);if(!ids.length)return alert("Selecione pelo menos um operador.");let type=$("callType").value,dateValue=$("callDate").value,loc=$("callLocation").value.trim(),notes=$("callNotes").value.trim();let lines=[`CONVOCAÇÃO – ${type.toUpperCase()}`,`Data: ${dateValue?fmt(dateValue):"A definir"}`,`Local: ${loc||"A definir"}`,"","POLICIAIS CONVOCADOS:"];ids.forEach((id,i)=>{let o=state.ops.find(x=>x.id===id);if(!o)return;lines.push(`${i+1}. ${o.name}`,`Matrícula: ${o.matricula||"Não informada"}`,`E-mail funcional: ${o.email||"Não informado"}`,`CPF: ${o.cpf||"Não informado"}`,`Telefone: ${operatorPhones(o).join(" / ")||"Não informado"}`,"")});if(notes)lines.push("Observações: "+notes);lines.push("Favor confirmar ciência.");$("callReport").value=lines.join("\n");$("shareCallWhats").disabled=false};
 $("shareCallWhats").onclick=()=>{let msg=$("callReport").value.trim();if(!msg)return alert("Gere o relatório primeiro.");window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank")};
 function addAdminVacationParcel(){const host=$("adminVacationParcels"),n=host.querySelectorAll(".vacation-parcel").length+1,row=document.createElement("div");row.className="vacation-parcel grid";row.innerHTML=`<div><label>Início da parcela ${n}</label><input type="date" class="admin-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="admin-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="admin-vac-end" readonly></div><div class="remove-vac-parcel"><button type="button" class="secondary remove-admin-vac">Remover</button></div>`;host.appendChild(row);wireAdminVacationRow(row)}
-function calcVacationEnd(start,days){if(!start||!days||Number(days)<1)return "";const d=new Date(start+"T12:00:00");d.setDate(d.getDate()+Number(days)-1);return iso(d)}
+function calcVacationEnd(start,days){
+ const raw=String(start||'').trim(),n=Number(days);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(raw)||!Number.isInteger(n)||n<1||n>120)return '';
+ const [year,month,day]=raw.split('-').map(Number);
+ const d=new Date(year,month-1,day,12,0,0,0);
+ if(d.getFullYear()!==year||d.getMonth()!==month-1||d.getDate()!==day)return '';
+ d.setDate(d.getDate()+n-1);
+ return iso(d);
+}
 function wireAdminVacationRow(row){const a=row.querySelector(".admin-vac-start"),q=row.querySelector(".admin-vac-days"),e=row.querySelector(".admin-vac-end");const update=()=>e.value=calcVacationEnd(a.value,q.value);a.addEventListener("change",update);q.addEventListener("input",update);const rm=row.querySelector(".remove-admin-vac");if(rm)rm.onclick=()=>row.remove()}
 function adminVacationRanges(){return [...$("adminVacationParcels").querySelectorAll(".vacation-parcel")].map(r=>({start:r.querySelector(".admin-vac-start").value,end:r.querySelector(".admin-vac-end").value,days:Number(r.querySelector(".admin-vac-days").value)}))}
 $("adminAddVacationParcel").onclick=addAdminVacationParcel;wireAdminVacationRow($("adminVacationParcels").querySelector(".vacation-parcel"));
@@ -2331,16 +2311,22 @@ let vacReqCache=[];
 function vacTargetOp(){return hasAccessRole('admin')?($('individualOperator')?.value||myOperatorId()):myOperatorId()}
 function vacDayCount(s,e){return Math.round((date(e)-date(s))/864e5)+1}
 function operatorVacationRows(){return [...$("operatorVacationParcels").querySelectorAll(".vacation-parcel")].map(r=>({start:r.querySelector(".operator-vac-start").value,days:Number(r.querySelector(".operator-vac-days").value),end:r.querySelector(".operator-vac-end").value}))}
-function renumberOperatorVacationParcels(){const rows=[...$("operatorVacationParcels").querySelectorAll(".vacation-parcel")];rows.forEach((row,i)=>{const label=row.querySelector("label");if(label)label.textContent=`Início da parcela ${i+1}`;const rm=row.querySelector(".remove-operator-vac");if(rm)rm.style.display=rows.length>1?'':'none';});}
-function addOperatorVacationParcel(auto=false){const host=$("operatorVacationParcels"),n=host.querySelectorAll(".vacation-parcel").length+1,row=document.createElement("div");row.className="vacation-parcel grid";row.innerHTML=`<div><label>Início da parcela ${n}</label><input type="date" class="operator-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="operator-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="operator-vac-end" readonly></div><div class="remove-vac-parcel"><button type="button" class="secondary remove-operator-vac">Remover</button></div>`;host.appendChild(row);const min=hasAccessRole('admin')?'':iso(new Date());row.querySelector(".operator-vac-start").min=min;wireOperatorVacationRow(row);renumberOperatorVacationParcels();vacPreviewUpdate();if(!auto)row.querySelector('.operator-vac-start').focus()}
-function wireOperatorVacationRow(row){const a=row.querySelector(".operator-vac-start"),q=row.querySelector(".operator-vac-days"),e=row.querySelector(".operator-vac-end"),update=()=>{e.value=calcVacationEnd(a.value,q.value);vacPreviewUpdate();const host=$("operatorVacationParcels"),rows=[...host.querySelectorAll('.vacation-parcel')],last=rows[rows.length-1],complete=!!(a.value&&Number(q.value)>=1&&Number(q.value)<=120&&e.value);if(complete&&last===row&&!row.dataset.autoNext){row.dataset.autoNext='1';addOperatorVacationParcel(true)}};a.addEventListener("change",update);q.addEventListener("input",update);const rm=row.querySelector(".remove-operator-vac");if(rm)rm.onclick=()=>{row.remove();renumberOperatorVacationParcels();vacPreviewUpdate()}}
-function resetOperatorVacationParcels(){const host=$("operatorVacationParcels");host.innerHTML=`<div class="vacation-parcel grid" data-parcel="0"><div><label>Início da parcela 1</label><input type="date" class="operator-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="operator-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="operator-vac-end" readonly></div></div>`;wireOperatorVacationRow(host.firstElementChild);renumberOperatorVacationParcels()}
+function addOperatorVacationParcel(){const host=$("operatorVacationParcels"),n=host.querySelectorAll(".vacation-parcel").length+1,row=document.createElement("div");row.className="vacation-parcel grid";row.innerHTML=`<div><label>Início da parcela ${n}</label><input type="date" class="operator-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="operator-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="operator-vac-end" readonly></div><div class="remove-vac-parcel"><button type="button" class="secondary remove-operator-vac">Remover</button></div>`;host.appendChild(row);const min=hasAccessRole('admin')?'':iso(new Date());row.querySelector(".operator-vac-start").min=min;wireOperatorVacationRow(row);vacPreviewUpdate()}
+function wireOperatorVacationRow(row){
+ const a=row.querySelector('.operator-vac-start'),q=row.querySelector('.operator-vac-days'),e=row.querySelector('.operator-vac-end');
+ if(!a||!q||!e)return;
+ const update=()=>{e.value=calcVacationEnd(a.value,q.value);e.dispatchEvent(new Event('input',{bubbles:true}));vacPreviewUpdate()};
+ ['input','change','blur'].forEach(ev=>{a.addEventListener(ev,update);q.addEventListener(ev,update)});
+ update();
+ const rm=row.querySelector('.remove-operator-vac');if(rm)rm.onclick=()=>{row.remove();vacPreviewUpdate()};
+}
+function resetOperatorVacationParcels(){const host=$("operatorVacationParcels");host.innerHTML=`<div class="vacation-parcel grid" data-parcel="0"><div><label>Início da parcela 1</label><input type="date" class="operator-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="operator-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="operator-vac-end" readonly></div></div>`;wireOperatorVacationRow(host.firstElementChild)}
 function openVacationModal(){
  const admin=hasAccessRole('admin'),op=vacTargetOp();
  if(!op){alert('Sua conta ainda não está vinculada a um operador. Peça à administração para fazer o vínculo.');return}
  $('vacTitle').textContent=admin?'Cadastrar férias':'Pedir férias';
- $('vacSubtitle').textContent=admin?`Operador: ${nameOf(op)} · vale imediatamente na escala`:`${nameOf(op)} · o pedido segue para aprovação da administração`;
- $('vacSave').textContent=admin?'Cadastrar férias':'Enviar pedido';
+ $('vacSubtitle').textContent=admin?`Operador: ${nameOf(op)} · cadastro direto na escala`:`${nameOf(op)} · as férias serão registradas diretamente na escala`;
+ $('vacSave').textContent='Cadastrar férias';
  resetOperatorVacationParcels();$('vacNote').value='';$('vacPreview').textContent='';$('vacStatus').textContent='';
  const min=admin?'':iso(new Date());$('operatorVacationParcels').querySelectorAll('.operator-vac-start').forEach(x=>x.min=min);
  $('vacationModal').classList.add('open');
@@ -2354,23 +2340,28 @@ function vacPreviewUpdate(){
  for(let i=0;i<normalized.length;i++)for(let j=i+1;j<normalized.length;j++)if(normalized[i].start<=normalized[j].end&&normalized[i].end>=normalized[j].start){html+='<div style="color:#b42318">⚠ As parcelas se sobrepõem.</div>';invalid=true}
  if(invalid)html+='<div>Preencha o início e uma quantidade entre 1 e 120 dias em cada parcela.</div>';
  if(hasAccessRole('admin'))normalized.forEach(r=>{const imp=impactFor({tipo:'ferias',data_inicio:r.start,data_fim:r.end,perfis:{operador_id:op}},[]);html+=imp.html});
- const completed=ranges.filter(r=>r.start&&r.end&&r.days>=1&&r.days<=120);if(completed.length){const total=completed.reduce((sum,r)=>sum+r.days,0);html=`<div class="success" style="margin-bottom:8px"><b>${completed.length} parcela(s) preenchida(s) · ${total} dia(s) no total.</b><br>Confira todas abaixo. O botão “${hasAccessRole('admin')?'Cadastrar férias':'Enviar pedido'}” enviará o conjunto de uma só vez.</div>`+html}
  box.innerHTML=html;
 }
 async function saveVacation(){
- const admin=hasAccessRole('admin'),op=vacTargetOp(),allRows=operatorVacationRows(),ranges=allRows.filter(r=>r.start||r.end||r.days!==30),note=$('vacNote').value.trim(),st=$('vacStatus'),btn=$('vacSave');st.textContent='';
+ const admin=hasAccessRole('admin'),op=vacTargetOp(),ranges=operatorVacationRows(),note=$('vacNote').value.trim(),st=$('vacStatus'),btn=$('vacSave');st.textContent='';
  if(!op){st.textContent='Conta sem operador vinculado.';return}
- if(!ranges.length||ranges.some(r=>!r.start||!r.end||!r.days||r.days<1||r.days>120)){st.textContent='Complete cada parcela iniciada: informe a data de início e a quantidade de dias (1 a 120).';return}
+ if(!ranges.length||ranges.some(r=>!r.start||!r.end||!r.days||r.days<1||r.days>120)){st.textContent='Informe o início e a quantidade de dias (1 a 120) de cada parcela.';return}
  if(ranges.some(r=>!admin&&r.end<iso(new Date()))){st.textContent='Há parcela em período já passado. Peça à administração para registrar.';return}
  for(let i=0;i<ranges.length;i++){const r=ranges[i];if(ranges.some((x,j)=>j!==i&&x.start<=r.end&&x.end>=r.start)){st.textContent='As parcelas não podem se sobrepor.';return}if((state.vacations||[]).some(v=>v.op===op&&v.start<=r.end&&v.end>=r.start)){st.textContent='Uma das parcelas se sobrepõe a férias já cadastradas.';return}if(!admin&&vacReqCache.some(x=>x.status==='pendente'&&x.data_inicio<=r.end&&x.data_fim>=r.start)){st.textContent='Já existe pedido aguardando aprovação em uma das parcelas.';return}}
  btn.disabled=true;let submitted=0;
  try{
   if(admin){ranges.forEach(r=>adminRegister('vacation',op,{start:r.start,end:r.end}));closeVacationModal();renderVacList();alert('Todas as parcelas foram cadastradas. O operador fica indisponível nos períodos e a escala futura foi recalculada.');}
   else{
-   if(!authUser||!supabaseClient)throw new Error('Entre na sua conta para enviar o pedido.');
-   if(String(authProfile?.operador_id||'')!==String(op))throw new Error('O pedido deve ser feito no seu próprio perfil.');
-   for(let i=0;i<ranges.length;i++){const r=ranges[i],obs=(note?note+' · ':'')+`Parcela ${i+1}/${ranges.length}: férias de ${fmt(r.start)} a ${fmt(r.end)} (${r.days} dias)`;const {error}=await supabaseClient.rpc('solicitacoes_criar',{p_tipo:'ferias',p_data_inicio:r.start,p_data_fim:r.end,p_observacoes:obs,p_detalhes:{parcela:i+1,total_parcelas:ranges.length,quantidade_dias:r.days}});if(error)throw new Error(`Falha ao enviar a parcela ${i+1}: ${error.message||error}`);submitted++}
-   closeVacationModal();alert(`${ranges.length} parcela(s) enviada(s) para aprovação da administração.`);await loadMyVacRequests();
+   if(!authUser||!supabaseClient)throw new Error('Entre na sua conta para cadastrar as férias.');
+   if(String(authProfile?.operador_id||'')!==String(op))throw new Error('O cadastro deve ser feito no seu próprio perfil.');
+   const parcelas=ranges.map((r,i)=>({data_inicio:r.start,data_fim:r.end,quantidade_dias:r.days,parcela:i+1,total_parcelas:ranges.length}));
+   const {error}=await supabaseClient.rpc('ferias_registrar_direto',{p_parcelas:parcelas,p_observacoes:note||null});
+   if(error)throw new Error('O banco ainda não está habilitado para registrar férias diretamente. Execute a atualização SQL fornecida junto com este arquivo. Detalhe: '+(error.message||error));
+   submitted=ranges.length;
+   await checkSharedState();
+   renderIndividual();renderPersonalCalendar();renderMonthlyQuota();renderVacList();
+   closeVacationModal();
+   alert(`${ranges.length} parcela(s) cadastrada(s) diretamente na escala, sem aprovação administrativa.`);
   }
  }catch(err){st.textContent=(submitted?`${submitted} parcela(s) já enviada(s) para aprovação. `:'')+'Não foi possível concluir: '+(err.message||err);if(submitted)await loadMyVacRequests()}finally{btn.disabled=false}
 }
