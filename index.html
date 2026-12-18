@@ -491,7 +491,7 @@ html[data-tema="escuro"]{
  <div id="personalMonthGrid" class="calendar"></div><div id="personalAgendaList" style="display:none;margin-top:12px"></div>
 
 </div>
-<div class="card" id="vacationCard"><div class="row between"><div><h2>🏖️ Minhas férias</h2></div><button type="button" class="good" id="openVacationFromList">Cadastrar férias</button></div><div id="vacList" hidden style="display:none"></div></div>
+<div class="card" id="vacationCard"><div class="row between"><div><h2>🏖️ Minhas férias</h2></div><button type="button" class="good vac-open">Cadastrar férias</button></div><div id="vacList" hidden style="display:none"></div></div>
 <div id="myDutyDashboard" class="card personal-dashboard" style="margin-top:12px"><div class="personal-hero" id="myDutyHero"></div><div class="grid duty-counts" style="margin-top:12px"><div class="personal-tile duty-month"><strong id="individualMonthCount">0</strong><span id="individualMonthLabel">Plantões do mês</span></div><div class="personal-tile duty-year"><strong id="individualCount">0</strong><span id="individualYearLabel">Plantões do ano</span></div><div class="personal-tile"><strong id="individualVacation">0</strong><span>Dias de férias no ano</span></div></div><div class="grid" style="margin-top:12px"><div class="personal-tile"><h3>Próximos compromissos</h3><div id="myDutyEvents" class="small">Selecione um operador.</div></div><div class="personal-tile"><h3>Minha escala</h3><div id="myDutyShifts" class="small"></div></div></div></div>
 
 <div class="card" id="avisosCard" style="display:none"><div class="row between"><div><h2>🔔 Avisos da escala <span id="avisosBadge" class="pill red" style="display:none"></span></h2><p class="small">Você é avisado aqui quando um plantão seu for incluído, removido ou trocado.</p></div><div class="actions"><button type="button" class="secondary" id="avisosNotifyBtn" style="display:none">Ativar avisos no aparelho</button><button type="button" class="secondary" id="avisosReadAll" style="display:none">Marcar como lidos</button></div></div><div id="avisosList" class="small">Carregando...</div></div>
@@ -599,7 +599,10 @@ let activeWorkspaceMode = "user";
 function accessRoles(profile=authProfile){
  const stored=Array.isArray(profile?.perfis_acesso)?profile.perfis_acesso:null;
  const roles=stored&&stored.length?stored:(profile?.perfil?[profile.perfil]:[]);
- return [...new Set(roles.filter(x=>["admin","operador","supervisao"].includes(x)))];
+ const normalized=roles.map(x=>{const r=String(x||'').toLowerCase();return (r==='usuario'||r==='user')?'operador':r});
+ // Contas antigas chamadas "Usuário" continuam sendo operador somente se tiverem vínculo funcional.
+ if(normalized.includes('operador')&&!profile?.operador_id)return normalized.filter(r=>r!=='operador');
+ return [...new Set(normalized.filter(x=>["admin","operador","supervisao"].includes(x)))];
 }
 function hasAccessRole(role,profile=authProfile){return accessRoles(profile).includes(role)}
 function allowedWorkspaceModes(profile=authProfile){
@@ -1790,7 +1793,7 @@ let extrasWired=false,swapsLoadedOnce=false,mySwapsCache=[],swapsAdminCache=[];
 const SWAP_STATUS={aguardando_colega:'Aguardando o colega',aguardando_admin:'Aguardando a administração',aprovada:'Aprovada',rejeitada:'Rejeitada pela administração',recusada:'Recusada pelo colega',cancelada:'Cancelada'};
 const AUDIT_COLORS={escala:'#e2b93b',disponibilidade:'#5bb98a',troca:'#8f6bd6',ausencia:'#4f9be0',cadastro:'#d98a4e',acesso:'#d95f5f'};
 function nameOf(id){return state.ops.find(o=>o.id===id)?.name||'Operador removido'}
-function myOperatorId(){return authProfile?.operador_id&&isOperatorRole()?String(authProfile.operador_id):''}
+function myOperatorId(){const id=String(authProfile?.operador_id||'');return id&&state.ops.some(o=>String(o.id)===id)&&isOperatorRole()?id:''}
 function waLink(opId,text){const o=state.ops.find(x=>x.id===opId);if(!o)return '';const p=operatorPhones(o)[0];if(!p)return '';return 'https://wa.me/'+(p.length<=11?'55'+p:p)+'?text='+encodeURIComponent(text)}
 
 // ---------- 5) Registro de alterações (auditoria) ----------
@@ -2063,7 +2066,7 @@ function suggestOperatorFor(p){
 }
 // ---------- Registro direto (administração) e lembretes do operador ----------
 // Administrador registra missão/férias/IFR de qualquer operador direto na escala.
-// Operador comum não chega aqui: ele envia pedido (solicitacoes_criar) para aprovação.
+// O operador cadastra as próprias férias diretamente pela RPC transacional do Supabase.
 function adminRegister(kind,op,f){
  const end=f.end||f.start;
  if(kind==='mission')state.missions.push({id:'ms'+Date.now(),op,title:f.title,start:f.start,end,description:f.description||''});
@@ -2357,30 +2360,27 @@ function resetOperatorVacationParcels(){const host=$("operatorVacationParcels");
 function openVacationModal(){
  const admin=hasAccessRole('admin')&&activeWorkspaceMode==='admin';
  const op=vacTargetOp();
- if(!op){alert('Sua conta ainda não está vinculada a um operador. Peça à administração para fazer o vínculo.');return false}
+ if(!op){alert('Sua conta ainda não está vinculada a um operador. Peça à administração para fazer o vínculo.');return}
  const modal=$('vacationModal');
- if(!modal){alert('Não foi possível abrir o cadastro: janela de férias não encontrada. Atualize a página e tente novamente.');return false}
- $('vacTitle').textContent='Cadastrar férias';
+ if(!modal)return;
+ $('vacTitle').textContent=admin?'Cadastrar férias':'Cadastrar férias';
  $('vacSubtitle').textContent=admin?`Operador: ${nameOf(op)} · cadastro direto na escala`:`${nameOf(op)} · as férias serão registradas diretamente na escala`;
  $('vacSave').textContent='Cadastrar férias';
  resetOperatorVacationParcels();
  const vp=$('operatorVacationParcels');
+ if(vp)vp.dispatchEvent(new Event('input',{bubbles:true}));
  $('vacNote').value='';$('vacPreview').textContent='';$('vacStatus').textContent='';
+ $('operatorVacationParcels').querySelectorAll('.vacation-parcel').forEach(wireOperatorVacationRow);
  const min=admin?'':iso(new Date());
- vp.querySelectorAll('.operator-vac-start').forEach(x=>{x.min=min;if(!x.value)x.value=iso(new Date())});
- vp.querySelectorAll('.vacation-parcel').forEach(wireOperatorVacationRow);
- vp.dispatchEvent(new Event('input',{bubbles:true}));
+ $('operatorVacationParcels').querySelectorAll('.operator-vac-start').forEach(x=>{x.min=min;if(!x.value)x.value=iso(new Date())});
+ vp?.dispatchEvent(new Event('input',{bubbles:true}));
  modal.hidden=false;
  modal.removeAttribute('hidden');
- modal.style.setProperty('display','flex','important');
- modal.style.setProperty('visibility','visible','important');
- modal.style.setProperty('opacity','1','important');
- modal.style.zIndex='2147483000';
+ modal.style.display='flex';
+ modal.style.zIndex='210000';
  modal.classList.add('open');
- document.body.style.overflow='hidden';
- return true;
 }
-function closeVacationModal(){const m=$('vacationModal');if(!m)return;m.classList.remove('open');m.style.display='none';document.body.style.overflow='';}
+function closeVacationModal(){const m=$('vacationModal');if(!m)return;m.classList.remove('open');m.style.display='none';m.hidden=true;}
 function vacPreviewUpdate(){
  const ranges=operatorVacationRows(),box=$('vacPreview'),op=vacTargetOp();
  if(!op){box.textContent='';return}
@@ -2392,40 +2392,45 @@ function vacPreviewUpdate(){
  box.innerHTML=html;
 }
 async function saveVacation(){
- const admin=hasAccessRole('admin'),op=vacTargetOp(),ranges=operatorVacationRows(),note=$('vacNote').value.trim(),st=$('vacStatus'),btn=$('vacSave');st.textContent='';
- if(!op){st.textContent='Conta sem operador vinculado.';return}
- if(!ranges.length||ranges.some(r=>!r.start||!r.end||!r.days||r.days<1||r.days>120)){st.textContent='Informe o início e a quantidade de dias (1 a 120) de cada parcela.';return}
- if(ranges.some(r=>!admin&&r.end<iso(new Date()))){st.textContent='Há parcela em período já passado. Peça à administração para registrar.';return}
- for(let i=0;i<ranges.length;i++){const r=ranges[i];if(ranges.some((x,j)=>j!==i&&x.start<=r.end&&x.end>=r.start)){st.textContent='As parcelas não podem se sobrepor.';return}if((state.vacations||[]).some(v=>v.op===op&&v.start<=r.end&&v.end>=r.start)){st.textContent='Uma das parcelas se sobrepõe a férias já cadastradas.';return}}
- btn.disabled=true;let submitted=0;
+ const admin=hasAccessRole('admin')&&activeWorkspaceMode==='admin';
+ const op=vacTargetOp(),ranges=operatorVacationRows(),note=($('vacNote')?.value||'').trim(),st=$('vacStatus'),btn=$('vacSave');
+ if(!st||!btn)return;
+ st.textContent='';
+ if(!op){st.textContent='Sua conta não está vinculada a um operador ativo. Solicite a correção do vínculo no cadastro.';return}
+ if(!ranges.length||ranges.some(r=>!r.start||!r.days||!Number.isInteger(r.days)||r.days<1||r.days>120||r.end!==calcVacationEnd(r.start,r.days))){st.textContent='Confira cada parcela: informe a data inicial e uma quantidade inteira entre 1 e 120 dias. O fim deve ser calculado automaticamente.';return}
+ if(ranges.some(r=>!admin&&r.end<iso(new Date()))){st.textContent='Há parcela em período já passado. Informe datas futuras.';return}
+ for(let i=0;i<ranges.length;i++){
+  const r=ranges[i];
+  if(ranges.some((x,j)=>j!==i&&x.start<=r.end&&x.end>=r.start)){st.textContent='As parcelas não podem se sobrepor.';return}
+  if((state.vacations||[]).some(v=>String(v.op)===String(op)&&v.start<=r.end&&v.end>=r.start)){st.textContent='Uma das parcelas se sobrepõe a férias já cadastradas.';return}
+ }
+ btn.disabled=true;btn.textContent='Salvando férias…';
  try{
-  if(admin){ranges.forEach(r=>adminRegister('vacation',op,{start:r.start,end:r.end}));closeVacationModal();renderVacList();alert('Todas as parcelas foram cadastradas. O operador fica indisponível nos períodos e a escala futura foi recalculada.');}
-  else{
-   if(!authUser||!supabaseClient)throw new Error('Entre na sua conta para cadastrar as férias.');
-   if(String(authProfile?.operador_id||'')!==String(op))throw new Error('O cadastro deve ser feito no seu próprio perfil.');
+  if(admin){
+   ranges.forEach(r=>adminRegister('vacation',op,{start:r.start,end:r.end}));
+  }else{
+   if(!authUser||!supabaseClient)throw new Error('Conexão com o Supabase indisponível. Entre novamente e tente de novo.');
+   if(String(authProfile?.operador_id||'')!==String(op))throw new Error('O cadastro deve ser feito no próprio perfil do operador.');
    const parcelas=ranges.map((r,i)=>({data_inicio:r.start,data_fim:r.end,quantidade_dias:r.days,parcela:i+1,total_parcelas:ranges.length}));
-   let {error}=await supabaseClient.rpc('ferias_registrar_direto',{p_parcelas:parcelas,p_observacoes:note||null});
-   if(error){
-    const fallback=await supabaseClient.rpc('solicitacoes_criar',{p_tipo:'ferias',p_data_inicio:ranges[0].start,p_data_fim:ranges[ranges.length-1].end,p_observacoes:note||'Cadastro de férias pelo operador',p_detalhes:{parcelas,direto:true}});
-    if(fallback.error){
-     const msg=String(error.message||error);
-     throw new Error('Falha ao registrar férias no Supabase: '+msg+' | Fallback: '+(fallback.error.message||fallback.error));
-    }
-   }
-   submitted=ranges.length;
-   ranges.forEach(r=>{
-    if(!(state.vacations||[]).some(v=>v.op===op&&v.start===r.start&&v.end===r.end)){
-     state.vacations=state.vacations||[];
-     state.vacations.push({op,start:r.start,end:r.end});
-    }
-   });
+   const {data,error}=await supabaseClient.rpc('ferias_registrar_direto',{p_parcelas:parcelas,p_observacoes:note||null});
+   if(error)throw new Error('O Supabase recusou o cadastro direto: '+(error.message||String(error)));
+   // A função SQL deve atualizar o app_state compartilhado. Não criar férias apenas no celular.
+   const {data:remote,error:readError}=await supabaseClient.from('app_state').select('data,updated_at').eq('id','principal').maybeSingle();
+   if(readError)throw new Error('As férias foram enviadas, mas não foi possível confirmar a atualização da escala: '+readError.message);
+   if(!remote?.data||!Array.isArray(remote.data.vacations))throw new Error('A função SQL não atualizou a lista de férias do app_state. Revise a função ferias_registrar_direto no Supabase.');
+   state=remote.data;state.availability=state.availability||{};state.missions=state.missions||[];state.reminders=state.reminders||[];
+   const missing=ranges.filter(r=>!state.vacations.some(v=>String(v.op)===String(op)&&v.start===r.start&&v.end===r.end));
+   if(missing.length)throw new Error('O banco respondeu, mas as parcelas não apareceram na escala compartilhada. Nenhuma confirmação será exibida. Verifique a função SQL ferias_registrar_direto.');
+   lastRemoteUpdatedAt=remote.updated_at||lastRemoteUpdatedAt;
    localStorage.setItem('escalaPRF_v1',JSON.stringify(state));
-   await checkSharedState();
-   renderIndividual();renderPersonalCalendar();renderMonthlyQuota();renderVacList();
-   closeVacationModal();
-   alert(`${ranges.length} parcela(s) cadastrada(s) com sucesso.`);
   }
- }catch(err){st.textContent=(submitted?`${submitted} parcela(s) já enviada(s) para aprovação. `:'')+'Não foi possível concluir: '+(err.message||err);if(submitted)await loadMyVacRequests()}finally{btn.disabled=false}
+  render();renderIndividual();renderPersonalCalendar();renderMonthlyQuota();renderVacList();
+  closeVacationModal();
+  alert(`${ranges.length} parcela(s) de férias cadastrada(s) diretamente na escala, sem aprovação administrativa.`);
+ }catch(err){
+  st.textContent='Não foi possível concluir o cadastro: '+(err?.message||String(err));
+  console.error('Falha no cadastro direto de férias:',err);
+ }finally{btn.disabled=false;btn.textContent='Cadastrar férias'}
 }
 async function loadMyVacRequests(){
  vacReqCache=[];
@@ -2439,19 +2444,20 @@ function renderVacList(){
  const box=$('vacList');if(!box)return;
  const op=vacTargetOp();
  if(!op){box.textContent='Sua conta ainda não está vinculada a um operador.';return}
- const mine=op===myOperatorId(),year=new Date().getFullYear()+'-01-01';
+ const year=new Date().getFullYear()+'-01-01';
  const line=(a,b,extra)=>`<div class="event-line"><div style="flex:1"><b>${fmt(a)} a ${fmt(b)}</b> <span class="small">(${vacDayCount(a,b)} dias)</span>${extra||''}</div></div>`;
  const approved=(state.vacations||[]).filter(v=>v.op===op&&v.end>=year).sort((a,b)=>a.start.localeCompare(b.start));
- const pending=mine?vacReqCache.filter(r=>r.status==='pendente'):[],rejected=mine?vacReqCache.filter(r=>r.status==='rejeitada').slice(0,3):[];
  let h='';
- if(pending.length)h+='<h3>Aguardando aprovação</h3>'+pending.map(r=>line(r.data_inicio,r.data_fim,' <span class="pill gold">pendente</span>')).join('');
  if(approved.length)h+='<h3 style="margin-top:12px">Férias na escala</h3>'+approved.map(v=>line(v.start,v.end,'')).join('');
- if(rejected.length)h+='<h3 style="margin-top:12px">Pedidos rejeitados</h3>'+rejected.map(r=>line(r.data_inicio,r.data_fim,` <span class="pill red">rejeitado</span>${r.motivo_rejeicao?`<div class="small">${escapeHtml(r.motivo_rejeicao)}</div>`:''}`)).join('');
- box.innerHTML=h||'Nenhuma férias cadastrada este ano.';
+ box.innerHTML=h||'Nenhuma parcela de férias cadastrada.';
 }
 function setupVacation(){
- const on=(id,ev,fn)=>{const el=$(id);if(el&&!el.dataset.vacBound){el.addEventListener(ev,fn);el.dataset.vacBound='1'}};
- on('openVacationFromList','click',e=>{e.preventDefault();openVacationModal()});
+ const on=(id,ev,fn)=>{const el=$(id);if(!el||el.dataset.vacBound==='1')return;el.dataset.vacBound='1';el.addEventListener(ev,fn)};
+ // Um único listener delegado para o botão que fica em "Minhas férias".
+ if(!document.body.dataset.vacClickBound){
+  document.body.dataset.vacClickBound='1';
+  document.addEventListener('click',e=>{const btn=e.target.closest('#vacationCard .vac-open');if(!btn)return;e.preventDefault();e.stopPropagation();openVacationModal()},true);
+ }
  on('vacClose','click',closeVacationModal);on('vacCancel','click',closeVacationModal);on('vacSave','click',saveVacation);
  on('operatorAddVacationParcel','click',addOperatorVacationParcel);
  on('individualOperator','change',renderVacList);
@@ -2461,11 +2467,7 @@ function setupVacation(){
 // ---------- Quem participa da escala ----------
 // Só entra na escala (recebe plantões e usa Meu Plantão, trocas, disponibilidade) quem tem o perfil "Operador".
 // Administrador e supervisor sem esse perfil têm apenas as funções de administração/supervisão.
-function isOperatorRole(){
- const r=authProfile?.perfis_acesso;
- if(Array.isArray(r)&&r.length)return r.includes('operador');
- return (authProfile?.perfil||'operador')==='operador';
-}
+function isOperatorRole(){return hasAccessRole('operador')&&!!authProfile?.operador_id&&state.ops.some(o=>String(o.id)===String(authProfile.operador_id));}
 function scaleOps(){return state.ops.filter(o=>!o.outOfScale)}
 
 // ---------- Plantão extra e saída de plantão ----------
