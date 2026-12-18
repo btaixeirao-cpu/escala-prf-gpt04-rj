@@ -533,17 +533,21 @@ async function setWorkspaceMode(mode){
    select.disabled=true;
   });
 
+  // Preserve a aba atual quando o modo do operador for reaplicado (ex.: após
+  // atualização de sessão/sincronização). Não forçar Meu Plantão a cada refresh.
   const tabs=[...document.querySelectorAll(".tab[data-tab]")];
+  const currentPanel=document.querySelector(".panel.active")?.id;
+  const keepTab=["individual","disponibilidade"].includes(currentPanel)?currentPanel:"individual";
   tabs.forEach(tab=>{
    const visible=["individual","disponibilidade"].includes(tab.dataset.tab);
    tab.style.display=visible?"flex":"none";
   });
   document.querySelectorAll(".panel").forEach(panel=>panel.classList.remove("active"));
   document.querySelectorAll(".tab").forEach(tab=>tab.classList.remove("active"));
-  const personalTab=document.querySelector('.tab[data-tab="individual"]');
-  const personalPanel=$("individual");
-  if(personalTab)personalTab.classList.add("active");
-  if(personalPanel)personalPanel.classList.add("active");
+  const selectedTab=document.querySelector(`.tab[data-tab="${keepTab}"]`);
+  const selectedPanel=$(keepTab);
+  if(selectedTab)selectedTab.classList.add("active");
+  if(selectedPanel)selectedPanel.classList.add("active");
 
   // Atualiza os painéis usando o operador vinculado à conta.
   render();
@@ -1188,9 +1192,9 @@ function renderAvailability(){
    <div class="dayhead"><span>${d}</span></div>
    <small class="availability-status">${label}</small>
    <div class="availability-actions">
-    <button type="button" class="availability-choice preference ${v==='preferred'?'selected':''}" aria-pressed="${v==='preferred'}" onclick="event.stopPropagation();setAvailabilityMark('${op}','${s}','preferred')">Preferência</button>
-    <button type="button" class="availability-choice unavailable ${v==='unavailable'?'selected':''}" aria-pressed="${v==='unavailable'}" onclick="event.stopPropagation();setAvailabilityMark('${op}','${s}','unavailable')">Indisponível</button>
-    <button type="button" class="availability-choice clear" aria-label="Apagar seleção do dia ${d}" onclick="event.stopPropagation();setAvailabilityMark('${op}','${s}','clear')">Apagar seleção</button>
+    <button type="button" class="availability-choice preference ${v==='preferred'?'selected':''}" aria-pressed="${v==='preferred'}" data-availability-choice="preferred" data-op="${op}" data-date="${s}">Preferência</button>
+    <button type="button" class="availability-choice unavailable ${v==='unavailable'?'selected':''}" aria-pressed="${v==='unavailable'}" data-availability-choice="unavailable" data-op="${op}" data-date="${s}">Indisponível</button>
+    <button type="button" class="availability-choice clear" aria-label="Apagar seleção do dia ${d}" data-availability-choice="clear" data-op="${op}" data-date="${s}">Apagar seleção</button>
    </div>
   </div>`;
  }
@@ -1379,6 +1383,20 @@ function prepareSupervisionWhatsapp(){
 function setup(){
  // Navegação registrada primeiro: evita que uma falha em outro controle
  // interrompa a configuração das abas no celular.
+ // Captura os cliques dos três controles antes de qualquer listener ancestral.
+ // Isso impede que o toque em um botão do calendário seja interpretado como
+ // navegação para Meu Plantão em navegadores móveis.
+ const availabilityCalendar=$("availabilityCalendar");
+ if(availabilityCalendar&&!availabilityCalendar.dataset.clickGuard){
+  availabilityCalendar.dataset.clickGuard="1";
+  availabilityCalendar.addEventListener("click",ev=>{
+   const btn=ev.target.closest("button[data-availability-choice]");
+   if(!btn)return;
+   ev.preventDefault();ev.stopPropagation();
+   if(typeof ev.stopImmediatePropagation==="function")ev.stopImmediatePropagation();
+   setAvailabilityMark(btn.dataset.op,btn.dataset.date,btn.dataset.availabilityChoice);
+  },true);
+ }
  document.querySelectorAll(".tab[data-tab]").forEach(b=>{
    b.addEventListener("click",()=>{
      if(activeWorkspaceMode==="user" && !["individual","disponibilidade"].includes(b.dataset.tab))return;
