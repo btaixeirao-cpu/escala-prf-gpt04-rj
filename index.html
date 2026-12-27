@@ -235,8 +235,8 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
  <div class="op-card"><h3>Minha escala</h3><div id="operatorShiftList" class="op-muted">Carregando...</div></div>
  <div class="op-card"><h3>Minhas férias na escala</h3><div id="operatorVacationList" class="op-muted">Carregando...</div></div>
  <div class="op-card"><h3>Solicitar férias ou afastamento</h3><p class="op-muted">A solicitação será encaminhada à administração. O período só será considerado na escala após aprovação.</p>
-  <div class="op-grid"><div><label for="operatorLeaveType">Tipo</label><select id="operatorLeaveType"><option value="ferias">Férias</option><option value="afastamento">Afastamento</option><option value="indisponibilidade">Indisponibilidade</option></select></div><div><label for="operatorLeaveStart">Data inicial</label><input type="date" id="operatorLeaveStart"></div><div><label for="operatorLeaveEnd">Data final</label><input type="date" id="operatorLeaveEnd"></div></div>
-  <label for="operatorLeaveNotes">Observações (opcional)</label><textarea id="operatorLeaveNotes" rows="2" maxlength="1000"></textarea><button type="button" class="good" id="operatorLeaveSubmit" style="margin-top:10px">Enviar solicitação</button><div id="operatorLeaveStatus" class="op-muted" style="margin-top:10px"></div>
+  <div class="op-grid"><div><label for="operatorLeaveType">Tipo</label><select id="operatorLeaveType"><option value="afastamento">Afastamento</option><option value="indisponibilidade">Indisponibilidade</option></select></div><div><label for="operatorLeaveStart">Data inicial</label><input type="date" id="operatorLeaveStart"></div><div><label for="operatorLeaveEnd">Data final</label><input type="date" id="operatorLeaveEnd"></div></div>
+  <label for="operatorLeaveNotes">Observações (opcional)</label><textarea id="operatorLeaveNotes" rows="2" maxlength="1000"></textarea><button type="button" class="good" id="operatorLeaveSubmit" style="margin-top:10px">Enviar solicitação</button> <button type="button" class="good vac-open" style="margin-top:10px">🏖️ Pedir férias</button><div id="operatorLeaveStatus" class="op-muted" style="margin-top:10px"></div>
  </div>
  <div class="op-card"><h3>Solicitar missão</h3><p class="op-muted">O pedido será enviado à administração e só entrará no calendário após aprovação.</p><div class="op-grid"><div><label for="operatorMissionTitle">Nome da missão</label><input id="operatorMissionTitle" maxlength="160" placeholder="Ex.: Operação especial"></div><div><label for="operatorMissionStart">Data inicial</label><input type="date" id="operatorMissionStart"></div><div><label for="operatorMissionEnd">Data final</label><input type="date" id="operatorMissionEnd"></div></div><label for="operatorMissionDescription">Descrição</label><textarea id="operatorMissionDescription" rows="2" maxlength="1000"></textarea><button type="button" class="good" id="operatorMissionSubmit">Enviar missão</button><div id="operatorMissionStatus" class="op-muted"></div></div>
  <div class="op-card"><h3>Solicitar IFR</h3><p class="op-muted">O pedido será analisado antes de bloquear a escala e aplicar o descanso regulamentar.</p><div class="op-grid"><div><label for="operatorIfrDate">Data</label><input type="date" id="operatorIfrDate"></div><div><label for="operatorIfrTime">Horário inicial</label><input type="time" id="operatorIfrTime" value="07:00"></div><div><label for="operatorIfrDuration">Duração</label><select id="operatorIfrDuration"><option value="6">6 horas</option><option value="12">12 horas</option></select></div></div><label for="operatorIfrDescription">Observações</label><textarea id="operatorIfrDescription" rows="2" maxlength="1000"></textarea><button type="button" class="good" id="operatorIfrSubmit">Enviar IFR</button><div id="operatorIfrStatus" class="op-muted"></div></div>
@@ -706,7 +706,7 @@ async function decideLeaveRequest(id,approve,reason=""){
   const dates=[];
   for(let d=new Date(req.data_inicio+"T12:00:00"),last=new Date(req.data_fim+"T12:00:00");d<=last;d.setDate(d.getDate()+1))dates.push(iso(d));
   if(req.tipo==="ifr"){const n=new Date(req.data_inicio+"T12:00:00");n.setDate(n.getDate()+1);dates.push(iso(n))}
-  autoRecalculateFutureMonths(dates);
+  if(req.tipo==="ferias")save();else autoRecalculateFutureMonths(dates);
  }
  alert(approve?"Solicitação aprovada e calendário atualizado.":"Solicitação rejeitada. O operador será notificado.");
  await renderLeaveRequestsAdmin();
@@ -828,7 +828,26 @@ let personalCalendarMode="calendar";let personalEventSelectedDate="";let adminCa
 function load(){try{let x=JSON.parse(localStorage.getItem("escalaPRF_v1"))||fresh();x.availability=x.availability||{};x.missions=x.missions||[];x.reminders=x.reminders||[];x.monthlyTargets=x.monthlyTargets||{};return x}catch(e){return fresh()}}
 function fresh(){return {ops:defaultOps,vacations:[],shifts:[],availability:{},missions:[],reminders:[],monthlyTargets:{},config:{year:2027,start:"07:00",hours:16,credit:1.5}}}
 function setSyncStatus(message, color="#d7e8f5") { const el=$("syncStatus"); if(el){el.textContent=message;el.style.color=color;} }
+// Férias: troca somente o operador de férias; o restante da equipe e as datas não mudam.
+function replaceVacationers(){
+ const today=iso(new Date()),pending=[];
+ [...state.shifts].sort((a,b)=>a.date.localeCompare(b.date)).forEach(sh=>{
+  if(sh.date<today)return;
+  sh.ops.filter(id=>isVacation(id,sh.date)).forEach(out=>{
+   const wk=weekKey(sh.date),mk=sh.date.slice(0,7);
+   const inWeek=id=>state.shifts.filter(x=>weekKey(x.date)===wk&&x.ops.includes(id)).length;
+   const inMonth=id=>state.shifts.filter(x=>x.date.startsWith(mk)&&x.ops.includes(id)).length;
+   const sub=scaleOps().filter(o=>!sh.ops.includes(o.id)&&!isUnavailableForShift(o.id,sh.date,sh.start||state.config.start,state.config.hours)&&((state.availability[o.id]||{})[sh.date]||'')!=='unavailable'&&inWeek(o.id)<2&&!hasMonthlyOvertimeLimit(o.id,mk,state.shifts,Number(state.config.hours)||16))
+    .sort((a,b)=>inMonth(a.id)-inMonth(b.id)||inWeek(a.id)-inWeek(b.id))[0];
+   sh.ops=sub?sh.ops.map(id=>id===out?sub.id:id):sh.ops.filter(id=>id!==out);
+   sh.locked=true;
+   if(!sub)pending.push(sh.date);
+  });
+ });
+ if(pending.length)setTimeout(()=>alert('Atenção: sem substituto disponível em '+[...new Set(pending)].map(fmt).join(', ')+'. O operador de férias foi retirado; complete a equipe manualmente.'),0);
+}
 function save(){
+ if(hasAccessRole('admin'))try{replaceVacationers()}catch(e){console.warn("férias",e)}
  try{detectShiftChanges()}catch(e){console.warn("avisos",e)}
  localStorage.setItem("escalaPRF_v1",JSON.stringify(state));
  render();
@@ -882,8 +901,9 @@ function generate(mode='annual', monthOverride=null, silent=false){
  const monthSet=new Set(months),oldShifts=state.shifts.filter(x=>monthSet.has(x.date.slice(0,7)));
  if(oldShifts.length&&!silent&&!confirm('Os plantões dos meses selecionados serão substituídos pela nova distribuição. Confirmar?'))return false;
  // Preserva plantões já cadastrados manualmente em feriados; o motor não cria novos em feriados.
- const shifts=state.shifts.filter(x=>!monthSet.has(x.date.slice(0,7))||!!holidayFor(x.date)||!!x.locked);
+ const shifts=state.shifts.filter(x=>!monthSet.has(x.date.slice(0,7))||x.date<today||!!holidayFor(x.date)||!!x.locked);
  let opWeek={},totalCount={},satCount={},holidayCount={},skipped=[],monthCount={};
+ shifts.forEach(s=>{const k=s.date.slice(0,7);monthCount[k]=(monthCount[k]||0)+1});
  ops.forEach(o=>{const prior=shifts.filter(s=>s.ops.includes(o.id));totalCount[o.id]=prior.length;satCount[o.id]=prior.filter(s=>date(s.date).getDay()===6).length;holidayCount[o.id]=prior.filter(s=>holidayFor(s.date)).length});
  const byWeek={};
  for(let d=new Date(rangeStart+'T12:00:00');d<=last;d.setDate(d.getDate()+1)){
@@ -1036,6 +1056,8 @@ function updateModalEnd(){let t=$('modalStart').value||state.config.start;$('mod
 function closeShiftModal(){$('shiftModal').classList.remove('open');editingShiftId=null;editingShiftDate=null;}
 function validateShiftRules(shiftDate,ids,excludeId=null){
  // Feriados são bloqueados apenas pelo gerador automático. Inclusões manuais são permitidas após confirmação em saveShiftModal().
+ const onLeave=ids.filter(id=>isVacation(id,shiftDate));
+ if(onLeave.length)return `Operador em férias nesta data: ${names(onLeave)}.`;
  const wk=weekKey(shiftDate),others=state.shifts.filter(x=>weekKey(x.date)===wk&&x.id!==excludeId);
  if(others.length>=3)return `Limite semanal do grupo: já existem ${others.length} plantões na semana.`;
  const blocked=ids.filter(id=>others.filter(x=>x.ops.includes(id)).length>=2);
@@ -1117,7 +1139,7 @@ function saveOperatorEdit(){let id=$('editOperatorId').value,o=state.ops.find(x=
 function removeOperator(id){if(!confirm("Excluir operador? Os plantões e férias associados também serão removidos."))return;audit("cadastro","Operador excluído",{nome:nameOf(id)});state.ops=state.ops.filter(o=>o.id!==id);state.vacations=state.vacations.filter(v=>v.op!==id);state.shifts.forEach(s=>s.ops=s.ops.filter(x=>x!==id));state.shifts=state.shifts.filter(s=>s.ops.length>=3);save()}
 function populateSelects(){let opts=state.ops.map(o=>`<option value="${o.id}">${o.name}</option>`).join("");$("vacOperator").innerHTML=opts}
 function renderVacations(){$("vacationList").innerHTML=state.vacations.map((v,i)=>`<tr><td>${state.ops.find(o=>o.id===v.op)?.name||"—"}</td><td>${fmt(v.start)} a ${fmt(v.end)}</td><td><button class="danger" onclick="removeVacation(${i})">Excluir</button></td></tr>`).join("")||`<tr><td colspan="3">Nenhum período cadastrado.</td></tr>`}
-function removeVacation(i){const v=state.vacations[i];if(v)audit("ausencia","Férias removidas",{operador:v.op,periodo:fmt(v.start)+" a "+fmt(v.end)});state.vacations.splice(i,1);save();if(v){let dates=[];for(let d=new Date(v.start+'T12:00:00'),last=new Date(v.end+'T12:00:00');d<=last;d.setDate(d.getDate()+1))dates.push(iso(d));autoRecalculateFutureMonths(dates)}}
+function removeVacation(i){const v=state.vacations[i];if(v)audit("ausencia","Férias removidas",{operador:v.op,periodo:fmt(v.start)+" a "+fmt(v.end)});state.vacations.splice(i,1);save();}
 function vacationDays(id,y,m){let set=new Set();state.vacations.filter(v=>v.op===id).forEach(v=>{let a=date(v.start),b=date(v.end);for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1))if(d.getFullYear()===y&&d.getMonth()===m)set.add(iso(d))});return set}
 function quotaKey(op,y,m){return `${op}:${y}-${String(m+1).padStart(2,'0')}`;}
 function automaticMonthlyTarget(y,m,op){const base=workingDays(y,m)*8;if(!op)return base;const vacationCredit=[...vacationDays(op,y,m)].filter(key=>{const d=date(key);return d.getDay()!==0&&d.getDay()!==6&&!holidays[key]}).length*8;return Math.max(0,base-vacationCredit);}
@@ -1477,7 +1499,7 @@ function wireAdminVacationRow(row){
 }
 function adminVacationRanges(){return [...$("adminVacationParcels").querySelectorAll(".vacation-parcel")].map(r=>({start:r.querySelector(".admin-vac-start").value,end:r.querySelector(".admin-vac-end").value,days:Number(r.querySelector(".admin-vac-days").value)}))}
 $("adminAddVacationParcel").onclick=addAdminVacationParcel;wireAdminVacationRow($("adminVacationParcels").querySelector(".vacation-parcel"));
-$("addVacation").onclick=()=>{const op=$("vacOperator").value,ranges=adminVacationRanges();if(!op||!ranges.length||ranges.some(r=>!r.start||!r.end||!Number.isInteger(r.days)||r.days<1||r.days>120||r.end!==calcVacationEnd(r.start,r.days)))return alert("Informe o operador, a data inicial e uma quantidade inteira de dias (1 a 120). Confira o fim calculado de cada parcela.");for(let i=0;i<ranges.length;i++){const r=ranges[i];if(ranges.some((x,j)=>j!==i&&x.start<=r.end&&x.end>=r.start))return alert("Existem parcelas com datas sobrepostas.");if((state.vacations||[]).some(v=>v.op===op&&v.start<=r.end&&v.end>=r.start))return alert("Uma das parcelas se sobrepõe a férias já cadastradas.")}ranges.forEach(r=>{audit("ausencia","Férias cadastradas",{operador:op,periodo:fmt(r.start)+" a "+fmt(r.end),dias:r.days});state.vacations.push({op,start:r.start,end:r.end})});save();const affected=[];ranges.forEach(r=>{for(let d=new Date(r.start+"T12:00:00"),last=new Date(r.end+"T12:00:00");d<=last;d.setDate(d.getDate()+1))affected.push(iso(d))});autoRecalculateFutureMonths([...new Set(affected)]);$("adminVacationParcels").innerHTML=`<div class="vacation-parcel grid" data-parcel="0"><div><label>Início da parcela 1</label><input type="date" class="admin-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="admin-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="admin-vac-end" readonly></div></div>`;wireAdminVacationRow($("adminVacationParcels").querySelector(".vacation-parcel"));renderVacList()};
+$("addVacation").onclick=()=>{const op=$("vacOperator").value,ranges=adminVacationRanges();if(!op||!ranges.length||ranges.some(r=>!r.start||!r.end||!Number.isInteger(r.days)||r.days<1||r.days>120||r.end!==calcVacationEnd(r.start,r.days)))return alert("Informe o operador, a data inicial e uma quantidade inteira de dias (1 a 120). Confira o fim calculado de cada parcela.");for(let i=0;i<ranges.length;i++){const r=ranges[i];if(ranges.some((x,j)=>j!==i&&x.start<=r.end&&x.end>=r.start))return alert("Existem parcelas com datas sobrepostas.");if((state.vacations||[]).some(v=>v.op===op&&v.start<=r.end&&v.end>=r.start))return alert("Uma das parcelas se sobrepõe a férias já cadastradas.")}ranges.forEach(r=>{audit("ausencia","Férias cadastradas",{operador:op,periodo:fmt(r.start)+" a "+fmt(r.end),dias:r.days});state.vacations.push({op,start:r.start,end:r.end})});save();const affected=[];ranges.forEach(r=>{for(let d=new Date(r.start+"T12:00:00"),last=new Date(r.end+"T12:00:00");d<=last;d.setDate(d.getDate()+1))affected.push(iso(d))});$("adminVacationParcels").innerHTML=`<div class="vacation-parcel grid" data-parcel="0"><div><label>Início da parcela 1</label><input type="date" class="admin-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="admin-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="admin-vac-end" readonly></div></div>`;wireAdminVacationRow($("adminVacationParcels").querySelector(".vacation-parcel"));renderVacList()};
 $("generate").onclick=()=>generate('annual');
 $("generateMonth").onclick=()=>generate('monthly',{year:Number($('monthlyGenerateYear').value),month:Number($('monthlyGenerateMonth').value)});$("bankMonthSelect").onchange=renderBank;$("bankYearSelect").onchange=renderBank;$("saveConfig").onclick=()=>{state.config.year=Number($("baseYear").value);state.config.start=$("defaultStart").value;state.config.hours=Number($("shiftHours").value);state.config.credit=Number($("shiftCredit").value);audit("escala","Parâmetros da escala alterados",{inicio:state.config.start,horas:state.config.hours});viewYear=new Date().getFullYear();viewMonth=new Date().getMonth();save();alert("Parâmetros salvos.")};
 $("monthSelect").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2020,i,1).toLocaleDateString("pt-BR",{month:"long"})}</option>`).join("");
@@ -1887,7 +1909,7 @@ function adminRegister(kind,op,f){
  const dates=[];
  for(let d=new Date(f.start+'T12:00:00'),last=new Date(end+'T12:00:00');d<=last;d.setDate(d.getDate()+1))dates.push(iso(d));
  if(kind==='ifr'){const n=new Date(f.start+'T12:00:00');n.setDate(n.getDate()+1);dates.push(iso(n))}
- autoRecalculateFutureMonths(dates);
+ if(kind!=='vacation')autoRecalculateFutureMonths(dates);
 }
 // Salva alterações pessoais (lembretes). Administrador grava tudo; operador envia só os próprios lembretes.
 function persistPersonal(){
@@ -2040,12 +2062,13 @@ function impactFor(r,pendingList){
   }finally{undos.reverse().forEach(u=>u())}
   const wk=dates.filter(weekday);
   const lost=wk.filter(s=>before[s]>=3&&after[s]<3),thin=wk.filter(s=>after[s]===3&&before[s]>3),combined=wk.filter(s=>after[s]>=3&&afterAll[s]<3&&!lost.includes(s));
-  const auto=scheduled.filter(s=>s.slice(0,7)>current&&!(shiftOn(s)||{}).locked).length,manual=scheduled.length-auto;
+  const swapOnly=r.tipo==='ferias';
+  const auto=swapOnly?scheduled.length:scheduled.filter(s=>s.slice(0,7)>current&&!(shiftOn(s)||{}).locked).length,manual=scheduled.length-auto;
   const lines=[];
   if(lost.length)lines.push(`<b>${lost.length} dia(s) ficam com menos de 3 operadores</b> e serão ignorados pela escala: ${shortDates(lost)}.`);
   if(combined.length)lines.push(`Junto com outros pedidos pendentes, mais ${combined.length} dia(s) caem abaixo de 3: ${shortDates(combined)}.`);
   if(thin.length)lines.push(`${thin.length} dia(s) ficam com só 3 operadores (sem folga): ${shortDates(thin)}.`);
-  if(scheduled.length)lines.push(`Plantões deste operador no período: ${scheduled.length}${auto?` · ${auto} refeito(s) automaticamente`:''}${manual?` · ${manual} para ajustar à mão (mês atual ou plantão travado)`:''}.`);
+  if(scheduled.length)lines.push(`Plantões deste operador no período: ${scheduled.length}${auto?` · ${auto} ${swapOnly?'com troca só deste operador':'refeito(s) automaticamente'}`:''}${manual?` · ${manual} para ajustar à mão (mês atual ou plantão travado)`:''}.`);
   const level=lost.length?'critical':(lines.length?'warn':'ok');
   const cls=level==='critical'?'alert-item critical':level==='warn'?'alert-item':'alert-item ok';
   const body=lines.length?lines.map(x=>`<div>${x}</div>`).join(''):'Sem impacto na equipe mínima: todos os dias do período continuam com 3 ou mais operadores.';
@@ -2154,7 +2177,7 @@ async function saveVacation(){
  for(let i=0;i<ranges.length;i++){const r=ranges[i];if(ranges.some((x,j)=>j!==i&&x.start<=r.end&&x.end>=r.start)){st.textContent='As parcelas não podem se sobrepor.';return}if((state.vacations||[]).some(v=>v.op===op&&v.start<=r.end&&v.end>=r.start)){st.textContent='Uma das parcelas se sobrepõe a férias já cadastradas.';return}if(!admin&&vacReqCache.some(x=>x.status==='pendente'&&x.data_inicio<=r.end&&x.data_fim>=r.start)){st.textContent='Já existe pedido aguardando aprovação em uma das parcelas.';return}}
  btn.disabled=true;let submitted=0;
  try{
-  if(admin){ranges.forEach(r=>adminRegister('vacation',op,{start:r.start,end:r.end}));closeVacationModal();renderVacList();alert('Todas as parcelas foram cadastradas. O operador fica indisponível nos períodos e a escala futura foi recalculada.');}
+  if(admin){ranges.forEach(r=>adminRegister('vacation',op,{start:r.start,end:r.end}));closeVacationModal();renderVacList();alert('Todas as parcelas foram cadastradas. O operador fica indisponível nos períodos e foi substituído nos plantões que caíam nas férias.');}
   else{
    if(!authUser||!supabaseClient)throw new Error('Entre na sua conta para enviar o pedido.');
    if(String(authProfile?.operador_id||'')!==String(op))throw new Error('O pedido deve ser feito no seu próprio perfil.');
