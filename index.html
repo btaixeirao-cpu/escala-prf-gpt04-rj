@@ -2186,19 +2186,32 @@ function renderVacList(){
  box.innerHTML=h||'Nenhuma férias cadastrada este ano.';
 }
 function setupVacation(){
- const on=(id,ev,fn)=>{const el=$(id);if(el)el.addEventListener(ev,fn)};
- document.querySelectorAll('.vac-open').forEach(b=>b.addEventListener('click',openVacationModal));
- on('vacClose','click',closeVacationModal);on('vacCancel','click',closeVacationModal);on('vacSave','click',saveVacation);
- on('operatorAddVacationParcel','click',addOperatorVacationParcel);
- on('individualOperator','change',renderVacList);
+ // Liga os botões por delegação no documento: evita perder o clique em
+ // botões que sejam recriados durante a renderização e melhora a resposta no celular.
+ if(document.documentElement.dataset.vacationEventsWired!=='1'){
+  document.documentElement.dataset.vacationEventsWired='1';
+  document.addEventListener('click',ev=>{
+   const opener=ev.target.closest('.vac-open');
+   if(opener){ev.preventDefault();ev.stopPropagation();openVacationModal();return;}
+   const close=ev.target.closest('#vacClose,#vacCancel');
+   if(close){ev.preventDefault();closeVacationModal();return;}
+   const saveBtn=ev.target.closest('#vacSave');
+   if(saveBtn){ev.preventDefault();saveVacation();return;}
+   const addParcel=ev.target.closest('#operatorAddVacationParcel');
+   if(addParcel){ev.preventDefault();addOperatorVacationParcel();return;}
+  },true);
+  document.addEventListener('change',ev=>{
+   if(ev.target?.id==='individualOperator')renderVacList();
+  },true);
+ }
 }
 // ---------- Quem participa da escala ----------
 // Só entra na escala (recebe plantões e usa Meu Plantão, trocas, disponibilidade) quem tem o perfil "Operador".
 // Administrador e supervisor sem esse perfil têm apenas as funções de administração/supervisão.
 function isOperatorRole(){
  const r=authProfile?.perfis_acesso;
- if(Array.isArray(r)&&r.length)return r.includes('operador');
- return (authProfile?.perfil||'operador')==='operador';
+ const roles=Array.isArray(r)&&r.length?r:[authProfile?.perfil||'operador'];
+ return roles.some(role=>['operador','usuario','user'].includes(String(role||'').toLowerCase()));
 }
 function scaleOps(){return state.ops.filter(o=>!o.outOfScale)}
 
