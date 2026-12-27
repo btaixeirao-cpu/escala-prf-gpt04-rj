@@ -1425,6 +1425,14 @@ function prepareSupervisionWhatsapp(){
  box.innerHTML='<b>Conversas prontas para abrir</b><p class="small">Toque em cada botão. O WhatsApp abrirá uma conversa individual; confira e envie a escala.</p>'+recipients.map(chief=>`<div class="event-line" style="justify-content:space-between;gap:10px"><span><b>${escapeHtml(chief.name)}</b><span class="small" style="display:block">${escapeHtml(chief.phone)}</span></span><a class="button good" style="text-decoration:none;display:inline-block" href="https://wa.me/${digitsOnly(chief.phone)}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener">Abrir WhatsApp</a></div>`).join('');
  box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
+function calcVacationEnd(start,days){
+ const n=Number(days);
+ if(!start||!Number.isInteger(n)||n<1||n>120)return "";
+ const d=new Date(start+"T12:00:00");
+ if(Number.isNaN(d.getTime())||iso(d)!==start)return "";
+ d.setDate(d.getDate()+n-1);
+ return iso(d);
+}
 function setup(){
  // Navegação registrada primeiro: evita que uma falha em outro controle
  // interrompa a configuração das abas no celular.
@@ -1483,14 +1491,6 @@ $("addOperator").onclick=()=>{let n=$("newName").value.trim();if(!n)return alert
 $("makeCallReport").onclick=()=>{let ids=[...$("callOperators").querySelectorAll("input:checked")].map(x=>x.value);if(!ids.length)return alert("Selecione pelo menos um operador.");let type=$("callType").value,dateValue=$("callDate").value,loc=$("callLocation").value.trim(),notes=$("callNotes").value.trim();let lines=[`CONVOCAÇÃO – ${type.toUpperCase()}`,`Data: ${dateValue?fmt(dateValue):"A definir"}`,`Local: ${loc||"A definir"}`,"","POLICIAIS CONVOCADOS:"];ids.forEach((id,i)=>{let o=state.ops.find(x=>x.id===id);if(!o)return;lines.push(`${i+1}. ${o.name}`,`Matrícula: ${o.matricula||"Não informada"}`,`E-mail funcional: ${o.email||"Não informado"}`,`CPF: ${o.cpf||"Não informado"}`,`Telefone: ${operatorPhones(o).join(" / ")||"Não informado"}`,"")});if(notes)lines.push("Observações: "+notes);lines.push("Favor confirmar ciência.");$("callReport").value=lines.join("\n");$("shareCallWhats").disabled=false};
 $("shareCallWhats").onclick=()=>{let msg=$("callReport").value.trim();if(!msg)return alert("Gere o relatório primeiro.");window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank")};
 function addAdminVacationParcel(){const host=$("adminVacationParcels"),n=host.querySelectorAll(".vacation-parcel").length+1,row=document.createElement("div");row.className="vacation-parcel grid";row.innerHTML=`<div><label>Início da parcela ${n}</label><input type="date" class="admin-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="admin-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="admin-vac-end" readonly></div><div class="remove-vac-parcel"><button type="button" class="secondary remove-admin-vac">Remover</button></div>`;host.appendChild(row);wireAdminVacationRow(row)}
-function calcVacationEnd(start,days){
- const n=Number(days);
- if(!start||!Number.isInteger(n)||n<1||n>120)return "";
- const d=new Date(start+"T12:00:00");
- if(Number.isNaN(d.getTime())||iso(d)!==start)return "";
- d.setDate(d.getDate()+n-1);
- return iso(d);
-}
 function wireAdminVacationRow(row){
  const a=row.querySelector(".admin-vac-start"),q=row.querySelector(".admin-vac-days"),e=row.querySelector(".admin-vac-end");
  const update=()=>{e.value=calcVacationEnd(a.value,q.value);e.dispatchEvent(new Event("change",{bubbles:true}))};
@@ -2209,6 +2209,8 @@ function renderVacList(){
  box.innerHTML=h||'Nenhuma férias cadastrada este ano.';
 }
 function setupVacation(){
+ // A janela fica fora do <main>, que é escondido na área do operador.
+ document.body.appendChild($('vacationModal'));
  // Liga os botões por delegação no documento: evita perder o clique em
  // botões que sejam recriados durante a renderização e melhora a resposta no celular.
  if(document.documentElement.dataset.vacationEventsWired!=='1'){
