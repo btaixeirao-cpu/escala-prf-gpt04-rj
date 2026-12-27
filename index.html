@@ -1508,18 +1508,29 @@ function buildMenu(){
  const main=document.querySelector('main'),panel=(id,html)=>{const s=document.createElement('section');s.id=id;s.className='panel';s.innerHTML=html;main.appendChild(s)};
  panel('ausencias','<div class="card"><h2>Ausências</h2><select id="absFilter"><option value="">Todos os tipos</option><option>Férias</option><option>Missão</option><option>IFR</option><option>Indisponibilidade</option></select><div id="absList"></div></div>');
  panel('aprovacoes','<div class="card"><h2>Pedidos para aprovar</h2></div>');
- panel('mais','<div class="card"><h2>Mais</h2><div class="actions">'+[['operadores','Operadores'],['disponibilidade','Disponibilidade'],['supervisao','Relatórios e envios'],['historico','Histórico'],['config','Configurações']].map(x=>`<button type="button" class="secondary" data-open="${x[0]}">${x[1]}</button>`).join('')+'</div></div>');
+ panel('mais','<div class="card"><h2>Mais</h2><div class="actions">'+[['supervisao','Relatórios e envios'],['operadores','Operadores'],['disponibilidade','Disponibilidade'],['historico','Histórico'],['config','Configurações']].map(x=>`<button type="button" class="secondary" data-open="${x[0]}">${x[1]}</button>`).join('')+'</div></div>');
  panel('historico','<div class="card"><h2>Histórico</h2><select id="histFilter"><option value="avisosAdminDetails">Avisos de mudança</option><option value="auditDetails">Registro de alterações</option><option value="scheduleHistory">Atualizações da escala</option></select></div>');
  const bar=document.querySelector('.tab').parentElement;
- [['ausencias','🏖️','Ausências'],['aprovacoes','✅','Aprovações'],['mais','☰','Mais']].forEach(([id,i,n])=>{const b=document.createElement('button');b.type='button';b.className='tab';b.dataset.tab=id;b.dataset.new='1';b.innerHTML=`<span class="nav-ico">${i}</span><span>${n}</span>`;bar.appendChild(b)});
+ [['aprovacoes','✅','Aprovações'],['ausencias','🏖️','Ausências'],['mais','☰','Mais']].forEach(([id,i,n])=>{const b=document.createElement('button');b.type='button';b.className='tab';b.dataset.tab=id;b.dataset.new='1';b.innerHTML=`<span class="nav-ico">${i}</span><span>${n}</span>`;bar.appendChild(b)});
  document.addEventListener('click',e=>{const t=e.target.closest('[data-new],[data-open]');if(t)openPanel(t.dataset.open||t.dataset.tab)});
  $('absFilter').onchange=renderAbsences;
  $('histFilter').onchange=showHistory;
  new MutationObserver(()=>{const n=[...$('aprovacoes').querySelectorAll('button')].filter(b=>/^\W*aprovar/i.test(b.textContent)).length,s=document.querySelector('.tab[data-tab="aprovacoes"] span:last-child'),t='Aprovações'+(n?` (${n})`:'');if(s.textContent!==t)s.textContent=t}).observe($('aprovacoes'),{childList:true,subtree:true});
  // Meu Plantão: um só botão para alterar o plantão
  const extra=$('extraCard'),swap=$('swapCard');
- if(extra&&swap){const c=document.createElement('div');c.className='card';c.innerHTML='<button type="button" class="good" id="changeShift">🔁 Alterar meu plantão</button><div id="changeMenu" class="actions" hidden><button type="button" class="secondary" data-change="swapCard">Trocar com um colega</button><button type="button" class="secondary" data-change="extraCard">Sair ou pegar plantão extra</button></div>';extra.before(c);extra.hidden=swap.hidden=true;
+ if(extra&&swap){const c=document.createElement('div');c.className='card';c.innerHTML='<button type="button" class="good" id="changeShift">🔁 Alterar meu plantão</button><div id="changeMenu" class="actions" hidden><button type="button" class="secondary" data-change="swapCard">Trocar com um colega</button><button type="button" class="secondary" data-change="extraCard">Sair ou pegar plantão extra</button></div>';($('personalCalendarCard')||extra.previousElementSibling).after(c);c.after(extra,swap);extra.hidden=swap.hidden=true;
   document.addEventListener('click',e=>{if(e.target.id==='changeShift')$('changeMenu').hidden=!$('changeMenu').hidden;const k=e.target.id==='leaveGoSwap'?'swapCard':e.target.dataset?.change;if(k){extra.hidden=k!=='extraCard';swap.hidden=k!=='swapCard';$(k).scrollIntoView({behavior:'smooth'})}},true)}
+}
+// Ordem das informações: do uso diário ao menos usado.
+function orderLayout(){
+ const sort=(id,list)=>{const box=$(id);list.map(f=>f()).filter(e=>e&&e.parentElement===box).forEach(e=>box.appendChild(e))};
+ const byId=id=>()=>$(id),up=(id,sel)=>()=>$(id)?.closest(sel);
+ sort('individual',[up('individualOperator','#individual > .card'),byId('nextShift'),byId('avisosCard'),byId('personalCalendarCard'),up('changeShift','.card'),byId('extraCard'),byId('swapCard'),byId('myDutyDashboard'),byId('vacationCard'),byId('monthlyQuotaCard'),byId('weekCard'),()=>$('individual').querySelector(':scope > details')]);
+ const detail=id=>()=>$(id)?.closest('#gestao > details');
+ sort('gestao',[up('generateMonth','#gestao > .card'),()=>[...$('gestao').querySelectorAll(':scope > details')].find(d=>/Dias em risco/.test(d.textContent)),
+  ...[/Agenda do grupo/,/Plantões do mês/,/Equilíbrio da carga/,/Carga horária mensal/].map(rx=>()=>[...$('gestao').querySelectorAll(':scope > details')].find(d=>rx.test(d.querySelector('summary').textContent))),
+  byId('monthlyQuotaAdminCard'),()=>[...$('gestao').querySelectorAll(':scope > details')].find(d=>/Gestão geral/.test(d.querySelector('summary').textContent))]);
+ if($('generate')&&$('generateMonth'))$('generateMonth').after($('generate'));
 }
 function historyBlocks(){return {avisosAdminDetails:$('avisosAdminDetails'),auditDetails:$('auditDetails'),scheduleHistory:$('scheduleHistoryList')?.closest('details')}}
 function showHistory(){Object.entries(historyBlocks()).forEach(([k,el])=>{if(!el)return;el.hidden=k!==$('histFilter').value;if(!el.hidden){el.open=true;$('auditRefresh')&&k==='auditDetails'&&$('auditRefresh').click();k==='avisosAdminDetails'&&$('avisosAdminRefresh')?.click()}})}
@@ -1530,13 +1541,14 @@ function arrangeMenu(admin){
  ['disponibilidade','operadores','config','supervisao'].forEach(id=>{const t=document.querySelector(`.tab[data-tab="${id}"]`);if(t)t.hidden=admin});
  const g=document.querySelector('.tab[data-tab="gestao"] span:last-child');if(g)g.textContent=admin?'Escala':'Gestão e Escala';
  if($('refreshAll'))$('refreshAll').hidden=true;
- if(!admin)return;
+ if(!admin){orderLayout();return}
  moveTo($('vacationList')?.closest('.card'),$('ausencias'));
  ['leaveRequestsAdmin','swapsAdminDetails','extraAdminDetails'].forEach(id=>moveTo($(id),$('aprovacoes')));
  moveTo($('weekCard'),$('supervisao'));
  moveTo($('makeCallReport')?.closest('.card'),$('supervisao'));
  Object.values(historyBlocks()).forEach(el=>moveTo(el,$('historico')));
  showHistory();
+ orderLayout();
 }
 // Cartão do próximo plantão.
 function renderNextShift(){
