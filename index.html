@@ -359,6 +359,10 @@ main button.secondary{background:transparent;border:1.5px solid var(--line-stron
 <option value="month">Escala mensal</option>
 <option value="year">Escala anual</option>
 </select>
+<div class="grid" id="summaryPeriodControls" style="margin-top:8px;grid-template-columns:1fr 1fr">
+ <div><label for="summaryMonth">Mês</label><select id="summaryMonth" style="width:100%"><option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option><option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option><option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option><option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option></select></div>
+ <div><label for="summaryYear">Ano</label><input id="summaryYear" type="number" min="2020" max="2100" step="1" style="width:100%"></div>
+</div>
 <textarea id="weekText" rows="10" readonly style="width:100%;margin-top:8px"></textarea>
 <button type="button" class="good" id="weekSend" style="margin-top:8px">Enviar pelo WhatsApp</button></div>
 <div class="card" id="vacationCard"><div class="row between"><div><h2>🏖️ Minhas férias</h2><p class="small">Cadastre o período das suas férias. Elas bloqueiam seus plantões na escala assim que forem aprovadas.</p></div><button type="button" class="good vac-open">Cadastrar férias</button></div><div id="vacList" class="small" style="margin-top:8px">Carregando...</div></div>
@@ -1507,46 +1511,48 @@ function calcVacationEnd(start,days){
 // Resumo dos plantões para compartilhamento: semanal, mensal ou anual.
 function weekSummary(period='week'){
  const today=new Date();today.setHours(12,0,0,0);
- let first=new Date(today),last=new Date(today),label='';
+ const chosenYear=Number($('summaryYear')?.value)||today.getFullYear();
+ const chosenMonth=Number($('summaryMonth')?.value??today.getMonth());
+ let first=new Date(today),last=new Date(today),label='',periodLabel='';
  if(period==='week'){
   first.setDate(first.getDate()-(first.getDay()+6)%7);
   last=new Date(first);last.setDate(last.getDate()+6);
-  label='Escala da semana';
+  label='Escala da semana';periodLabel=`${fmt(iso(first))} a ${fmt(iso(last))}`;
  }else if(period==='month'){
-  first=new Date(today.getFullYear(),today.getMonth(),1,12);
-  last=new Date(today.getFullYear(),today.getMonth()+1,0,12);
+  first=new Date(chosenYear,chosenMonth,1,12);
+  last=new Date(chosenYear,chosenMonth+1,0,12);
   label='Escala mensal';
+  const monthNames=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  periodLabel=`${monthNames[chosenMonth]} de ${chosenYear}`;
  }else{
-  first=new Date(today.getFullYear(),0,1,12);
-  last=new Date(today.getFullYear(),11,31,12);
-  label='Escala anual';
+  first=new Date(chosenYear,0,1,12);
+  last=new Date(chosenYear,11,31,12);
+  label='Escala anual';periodLabel=`Ano ${chosenYear}`;
  }
  const firstISO=iso(first),lastISO=iso(last);
  const days=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
  const monthNames=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
- const shifts=state.shifts.filter(sh=>sh.date>=firstISO&&sh.date<=lastISO&&sh.ops.length)
-  .sort((a,b)=>a.date.localeCompare(b.date));
+ const shifts=(state.shifts||[]).filter(sh=>sh&&typeof sh.date==='string'&&sh.date>=firstISO&&sh.date<=lastISO&&Array.isArray(sh.ops)&&sh.ops.length)
+  .slice().sort((a,b)=>a.date.localeCompare(b.date));
  const lines=[];
- if(period==='year'){
-  let currentMonth=-1;
-  shifts.forEach(sh=>{
-   const dt=date(sh.date),mi=dt.getMonth();
-   if(mi!==currentMonth){lines.push('',`*${monthNames[mi].toUpperCase()}*`);currentMonth=mi;}
-   const start=sh.start||state.config.start||'07:00',[hh,mm]=start.split(':').map(Number);
-   const total=(hh*60+mm+(Number(state.config.hours)||16)*60)%1440;
-   const stop=String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
-   lines.push(`*${days[dt.getDay()]} ${fmt(sh.date)}* (${start} às ${stop})\n${sh.ops.map(nameOf).join(', ')}`);
-  });
- }else{
-  shifts.forEach(sh=>{
-   const dt=date(sh.date),start=sh.start||state.config.start||'07:00',[hh,mm]=start.split(':').map(Number);
-   const total=(hh*60+mm+(Number(state.config.hours)||16)*60)%1440;
-   const stop=String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
-   lines.push(`*${days[dt.getDay()]} ${fmt(sh.date)}* (${start} às ${stop})\n${sh.ops.map(nameOf).join(', ')}`);
-  });
- }
- const periodLabel=period==='week'?`${fmt(firstISO)} a ${fmt(lastISO)}`:period==='month'?`${monthNames[today.getMonth()]} de ${today.getFullYear()}`:`Ano ${today.getFullYear()}`;
+ let currentMonth=-1;
+ shifts.forEach(sh=>{
+  const dt=date(sh.date),mi=dt.getMonth();
+  if(period==='year'&&mi!==currentMonth){lines.push('',`*${monthNames[mi].toUpperCase()}*`);currentMonth=mi;}
+  const start=sh.start||state.config.start||'07:00';
+  const duration=Number(sh.hours||state.config.hours)||16;
+  const [hh,mm]=start.split(':').map(Number);
+  const total=(hh*60+mm+duration*60)%1440;
+  const stop=String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
+  lines.push(`*${days[dt.getDay()]} ${fmt(sh.date)}* (${start} às ${stop})\n${sh.ops.map(nameOf).join(', ')}`);
+ });
  return `*${label} — ${periodLabel}*\n\n${lines.join('\n\n').trim()||'Sem plantões cadastrados neste período.'}`;
+}
+function updateDutySummary(){
+ const period=$('weekPick')?.value||'week';
+ const controls=$('summaryPeriodControls');
+ if(controls)controls.style.display=period==='week'?'none':'grid';
+ if($('weekText'))$('weekText').value=weekSummary(period);
 }
 document.addEventListener('click',e=>{
  if(e.target.id!=='weekSend')return;
@@ -1554,7 +1560,13 @@ document.addEventListener('click',e=>{
  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
 });
 document.addEventListener('change',e=>{
- if(e.target.id==='weekPick')$('weekText').value=weekSummary(e.target.value);
+ if(['weekPick','summaryMonth','summaryYear'].includes(e.target.id))updateDutySummary();
+});
+document.addEventListener('DOMContentLoaded',()=>{
+ const now=new Date();
+ if($('summaryMonth'))$('summaryMonth').value=String(now.getMonth());
+ if($('summaryYear'))$('summaryYear').value=String(now.getFullYear());
+ updateDutySummary();
 });
 // ===== Menu do administrador agrupado =====
 const moved=[];
