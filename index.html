@@ -871,7 +871,7 @@ function replaceVacationers(){
  const today=iso(new Date()),pending=[];
  [...state.shifts].sort((a,b)=>a.date.localeCompare(b.date)).forEach(sh=>{
   if(sh.date<today)return;
-  sh.ops.filter(id=>isUnavailableForShift(id,sh.date,sh.start||state.config.start,state.config.hours)).forEach(out=>{
+  sh.ops.filter(id=>isUnavailableForShift(id,sh.date,sh.start||state.config.start,state.config.hours)||(state.availability[id]||{})[sh.date]==='unavailable').forEach(out=>{
    const wk=weekKey(sh.date),mk=sh.date.slice(0,7);
    const inWeek=id=>state.shifts.filter(x=>weekKey(x.date)===wk&&x.ops.includes(id)).length;
    const inMonth=id=>state.shifts.filter(x=>x.date.startsWith(mk)&&x.ops.includes(id)).length;
@@ -997,7 +997,6 @@ function processPendingRecalc(){
  processingPendingRecalc=true;
  try{
   state.pendingRecalc=[];
-  autoRecalculateFutureMonths(months.map(m=>m+'-01'));
   save();
  }finally{processingPendingRecalc=false}
 }
@@ -1354,7 +1353,7 @@ async function savePersonalEvent(){let op=$('individualOperator').value,type=$('
  else if(['mission','vacation','ifr'].includes(type)){if(hasAccessRole('admin')){if(type==='mission'&&!title)return alert('Informe o nome da missão.');adminRegister(type,op,{title,description:desc,start,end:type==='ifr'?start:end,time,hours:Number($('personalIfrDuration').value||6)});closePersonalEvent();alert('Registro incluído na agenda.');return;}if(!authUser)return alert('Entre na sua conta para enviar uma solicitação.');if(String(authProfile?.operador_id||'')!==String(op))return alert('Solicitações pessoais devem ser feitas no perfil do próprio operador.');if(type==='mission'&&!title)return alert('Informe o nome da missão.');const reqType=type==='mission'?'missao':type==='vacation'?'ferias':'ifr';const details=type==='mission'?{title,description:desc}:type==='ifr'?{time,durationHours:Number($('personalIfrDuration').value||6),description:desc}:{};const {error}=await supabaseClient.rpc('solicitacoes_criar',{p_tipo:reqType,p_data_inicio:start,p_data_fim:type==='ifr'?start:end,p_observacoes:desc||title||null,p_detalhes:details});if(error)return alert('Não foi possível enviar: '+error.message);closePersonalEvent();alert('Solicitação enviada para aprovação.');return;}
  else {if(!title)return alert('Informe o título do evento.');let category=type==='hearing'?'Audiência':type==='urgent'?'Urgência':'Outros';let item={id:'rd'+Date.now(),op,category,title,date:start,time,description:desc};state.reminders.push(item);}
  closePersonalEvent();if(['available','preferred','unavailable'].includes(type))save();else persistPersonal();let affected=[];for(let d=new Date(start+'T12:00:00'),last=new Date(end+'T12:00:00');d<=last;d.setDate(d.getDate()+1))affected.push(iso(d));if(hasAccessRole('admin')&&['available','preferred','unavailable'].includes(type))autoRecalculateFutureMonths(affected);else if(['available','preferred','unavailable'].includes(type))saveAvailabilityOnly(affected);alert('Registro incluído na agenda.');}
-function renderAdminCalendar(){if(!$('adminCalendar'))return;let sel=$('adminOperatorFilter');let filter=sel?.value||'all',y=Number($('adminYear')?.value||adminCalendarDate.getFullYear()),m=Number($('adminMonth')?.value??adminCalendarDate.getMonth());let first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();let html=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<div class="dow">${x}</div>`).join('');for(let i=0;i<offset;i++)html+='<div class="day muted"></div>';let all=[];state.ops.filter(o=>filter==='all'||o.id===filter).forEach(o=>personalEventsFor(o.id,y).forEach(e=>{if(e.kind==='ifr'){let r=(state.reminders||[]).find(x=>x.op===o.id&&x.category==='IFR'&&x.date===e.start&&('💰 IFR · '+(x.durationHours||6)+'h')===e.title);if(r){let until=ifrRestUntil(r);e={...e,end:iso(until)};}}all.push({...e,operator:o.name});}));for(let d=1;d<=days;d++){let key=iso(new Date(y,m,d)),items=all.filter(e=>e.start<=key&&e.end>=key),vacations=items.filter(e=>e.kind==='vacation'),marked=items.filter(e=>e.kind==='mission'||e.kind==='ifr');html+=`<div class="day"><div class="dayhead">${d}</div>${vacations.map(x=>`<span class="calendar-vacation-chip">🏖️ ${escapeHtml(x.operator)}</span>`).join('')}${marked.map(e=>`<span class="calendar-status-chip ${e.kind==='mission'?'mission-chip':'ifr-chip'}">${e.kind==='mission'?'🚔':'💰'} ${escapeHtml(e.operator)} · ${e.kind==='mission'?'MISSÃO':'IFR'}</span>`).join('')}${items.filter(e=>!['vacation','mission','ifr'].includes(e.kind)).slice(0,3).map(e=>`<span class="assignment" style="background:${eventColor(e.kind)};color:${eventTextColor(e.kind)}">${escapeHtml(e.operator.split(' ')[0])}: ${escapeHtml(e.title)}</span>`).join('')}${items.filter(e=>!['vacation','mission','ifr'].includes(e.kind)).length>3?`<small>+${items.filter(e=>!['vacation','mission','ifr'].includes(e.kind)).length-3}</small>`:''}</div>`;}$('adminCalendar').innerHTML=html;$('adminAgenda').innerHTML=all.filter(e=>e.end>=iso(new Date())).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,40).map(e=>`<div class="event-line"><div><b>${fmt(e.start)}${e.end!==e.start?' a '+fmt(e.end):''} · ${escapeHtml(e.operator)} · ${escapeHtml(e.title)}</b><div class="small">${escapeHtml(e.detail)}</div></div></div>`).join('')||'<p class="small">Nenhum evento futuro.</p>'; }
+function renderAdminCalendar(){if(!$('adminCalendar'))return;let sel=$('adminOperatorFilter');let filter=sel?.value||'all',y=Number($('adminYear')?.value||adminCalendarDate.getFullYear()),m=Number($('adminMonth')?.value??adminCalendarDate.getMonth());let first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();let html=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<div class="dow">${x}</div>`).join('');for(let i=0;i<offset;i++)html+='<div class="day muted"></div>';let all=[];state.ops.filter(o=>filter==='all'||o.id===filter).forEach(o=>personalEventsFor(o.id,y).filter(e=>e.kind!=='team-shift').forEach(e=>{if(e.kind==='ifr'){let r=(state.reminders||[]).find(x=>x.op===o.id&&x.category==='IFR'&&x.date===e.start&&('💰 IFR · '+(x.durationHours||6)+'h')===e.title);if(r){let until=ifrRestUntil(r);e={...e,end:iso(until)};}}all.push({...e,operator:o.name});}));for(let d=1;d<=days;d++){let key=iso(new Date(y,m,d)),items=all.filter(e=>e.start<=key&&e.end>=key),vacations=items.filter(e=>e.kind==='vacation'),marked=items.filter(e=>e.kind==='mission'||e.kind==='ifr');html+=`<div class="day"><div class="dayhead">${d}</div>${vacations.map(x=>`<span class="calendar-vacation-chip">🏖️ ${escapeHtml(x.operator)}</span>`).join('')}${marked.map(e=>`<span class="calendar-status-chip ${e.kind==='mission'?'mission-chip':'ifr-chip'}">${e.kind==='mission'?'🚔':'💰'} ${escapeHtml(e.operator)} · ${e.kind==='mission'?'MISSÃO':'IFR'}</span>`).join('')}${items.filter(e=>!['vacation','mission','ifr'].includes(e.kind)).map(e=>`<span class="assignment" style="background:${eventColor(e.kind)};color:${eventTextColor(e.kind)}">${escapeHtml(e.operator.split(' ')[0])}: ${escapeHtml(e.title)}</span>`).join('')}</div>`;}$('adminCalendar').innerHTML=html;$('adminAgenda').innerHTML=all.filter(e=>e.end>=iso(new Date())).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,40).map(e=>`<div class="event-line"><div><b>${fmt(e.start)}${e.end!==e.start?' a '+fmt(e.end):''} · ${escapeHtml(e.operator)} · ${escapeHtml(e.title)}</b><div class="small">${escapeHtml(e.detail)}</div></div></div>`).join('')||'<p class="small">Nenhum evento futuro.</p>'; }
 function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function checkReminderNotifications(id){if(!('Notification' in window)||Notification.permission!=='granted')return;let now=Date.now();(state.reminders||[]).filter(r=>r.op===id).forEach(r=>{let due=new Date(r.date+'T'+(r.time||'09:00')+':00').getTime(),key='prf-reminder-'+r.id;if(now>=due-24*60*60*1000&&now<due&&!localStorage.getItem(key)){new Notification('Lembrete · Escala PRF',{body:`${r.category}: ${r.title} — amanhã às ${r.time||'09:00'}`});localStorage.setItem(key,'1')}})}
 function updateIfrPreview(){let d=$('ifrDate')?.value,t=$('ifrTime')?.value||'07:00',h=Number(document.querySelector('.ifr-choice button.selected')?.dataset.hours||6),box=$('ifrPreview');if(!box)return;if(!d){box.textContent='Selecione a data, o horário e a duração para calcular o término do IFR e o descanso obrigatório.';return}let start=new Date(`${d}T${t}:00`),end=new Date(start.getTime()+h*3600000),rest=new Date(end.getTime()+12*3600000);box.innerHTML=`<b>Término do IFR:</b> ${end.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}<br><b>Descanso obrigatório (12h):</b> até ${rest.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}<br><span class="small">O operador não poderá iniciar plantão antes desse horário.</span>`}
@@ -1571,14 +1570,61 @@ function applyRoleView(admin){
  const tab=document.querySelector('.tab[data-tab="individual"]');if(tab)tab.hidden=admin;
  const modal=$('personalEventModal');if(modal)document.body.appendChild(modal);
  if(!admin)return;
+ setupRegister();
+}
+function setupRegister(){
  if(!$('registerCard')){
   const c=document.createElement('div');c.className='card';c.id='registerCard';
-  c.innerHTML='<h3>Registrar para um operador</h3><p class="small">Missão, IFR, férias ou lembrete.</p><label>Operador<select id="registerOp"></select></label><label>Data<input type="date" id="registerDate"></label><button type="button" class="good" id="registerGo" style="margin-top:10px">Registrar</button>';
+  c.innerHTML=`<h3>Registrar ausência</h3>
+<label>1. Operador<select id="registerOp"></select></label>
+<label>2. Tipo<select id="registerType"><option value="">Selecione</option><option value="vacation">Férias</option><option value="mission">Missão</option><option value="ifr">IFR</option><option value="unavailable">Indisponibilidade</option><option value="reminder">Lembrete (não é ausência)</option></select></label>
+<div id="registerVacation" hidden></div>
+<div id="registerFields" hidden>
+<label data-for="mission reminder">Nome<input id="registerTitle"></label>
+<label><span id="registerStartLabel">Início</span><input type="date" id="registerStart"></label>
+<label data-for="mission unavailable">Fim do prazo<input type="date" id="registerEnd"></label>
+<label data-for="ifr reminder">Horário<input type="time" id="registerTime" value="07:00"></label>
+<label data-for="ifr">Duração<select id="registerHours"><option value="6">6 horas</option><option value="12">12 horas</option></select></label>
+<p class="small" data-for="ifr">Após o IFR há 12 horas de descanso obrigatório.</p>
+<button type="button" class="good" id="registerGo" style="margin-top:10px">Registrar</button></div>`;
   $('ausencias').prepend(c);
-  $('registerGo').onclick=()=>{const d=$('registerDate').value,op=$('registerOp').value;if(!op||!d)return alert('Escolha o operador e a data.');
-   $('individualOperator').value=op;$('individualOperator').dispatchEvent(new Event('change',{bubbles:true}));openPersonalEvent(d)};
+  const list=$('absList').closest('.card'),d=document.createElement('details');d.innerHTML='<summary><b>Ausências e impedimentos</b></summary>';
+  [...list.children].filter(e=>e.tagName!=='H2').forEach(e=>d.appendChild(e));list.textContent='';list.appendChild(d);
+  const v=document.createElement('div');v.className='card';v.innerHTML='<details id="vacationListBox"><summary><b>Férias dos operadores</b></summary></details>';list.after(v);
+  $('registerType').onchange=showRegisterFields;
+  $('registerOp').onchange=showRegisterFields;
+  $('registerGo').onclick=submitRegister;
  }
- const r=$('registerOp'),keep=r.value;r.innerHTML=sel.innerHTML;r.value=keep||sel.value;
+ const r=$('registerOp'),keep=r.value;r.innerHTML=$('individualOperator').innerHTML;if(keep)r.value=keep;
+ // Formulário de parcelas vai para dentro do registro; a tabela, para o cartão recolhível.
+ const card=$('vacOperator')?.closest('.card');
+ if(card&&card.parentElement===$('ausencias')){
+  moveTo($('adminVacationParcels'),$('registerVacation'));
+  moveTo($('addVacation').closest('.actions'),$('registerVacation'));
+  moveTo($('vacationList').closest('.tablewrap'),$('vacationListBox'));
+  card.hidden=true;
+ }
+ showRegisterFields();
+}
+function showRegisterFields(){
+ const t=$('registerType').value;
+ $('registerVacation').hidden=t!=='vacation';
+ $('registerFields').hidden=!t||t==='vacation';
+ $('registerFields').querySelectorAll('[data-for]').forEach(e=>e.hidden=!e.dataset.for.split(' ').includes(t));
+ $('registerStartLabel').textContent={ifr:'Dia do IFR',reminder:'Data'}[t]||'Início';
+ if($('vacOperator'))$('vacOperator').value=$('registerOp').value;
+}
+function submitRegister(){
+ const t=$('registerType').value,op=$('registerOp').value,start=$('registerStart').value,title=$('registerTitle').value.trim(),time=$('registerTime').value||'07:00';
+ const end=['mission','unavailable'].includes(t)?$('registerEnd').value:start;
+ if(!op||!start||!end||end<start)return alert('Confira o operador e as datas.');
+ if(['mission','reminder'].includes(t)&&!title)return alert('Informe o nome.');
+ if(t==='mission')adminRegister('mission',op,{title,start,end});
+ else if(t==='ifr')adminRegister('ifr',op,{start,time,hours:Number($('registerHours').value)});
+ else if(t==='reminder'){state.reminders.push({id:'r'+Date.now(),op,category:'Outro',title,date:start,time,description:''});save()}
+ else{state.availability[op]=state.availability[op]||{};for(let d=date(start);iso(d)<=end;d.setDate(d.getDate()+1))state.availability[op][iso(d)]='unavailable';audit('ausencia','Indisponibilidade registrada',{operador:op,periodo:fmt(start)+(end!==start?' a '+fmt(end):'')});save()}
+ ['registerTitle','registerStart','registerEnd'].forEach(i=>$(i).value='');
+ renderAbsences();alert('Registro salvo.');
 }
 function historyBlocks(){return {avisosAdminDetails:$('avisosAdminDetails'),auditDetails:$('auditDetails'),scheduleHistory:$('scheduleHistoryList')?.closest('details')}}
 function showHistory(){Object.entries(historyBlocks()).forEach(([k,el])=>{if(!el)return;el.hidden=k!==$('histFilter').value;if(!el.hidden){el.open=true;$('auditRefresh')&&k==='auditDetails'&&$('auditRefresh').click();k==='avisosAdminDetails'&&$('avisosAdminRefresh')?.click()}})}
