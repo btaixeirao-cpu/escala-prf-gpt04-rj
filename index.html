@@ -1883,7 +1883,7 @@ function parseIfrWorkbook(buffer){
  const headers=rows[headerIndex].map(ifrNormalize),idx={};
  ['servidor','entrada','saida','tipo ifr','n sei om','finalidade'].forEach(k=>idx[k]=headers.indexOf(k));
  if(idx.servidor<0||idx.entrada<0||idx.saida<0||idx['tipo ifr']<0)throw new Error('A planilha precisa conter as colunas Servidor, Entrada, Saída e Tipo IFR.');
- const ok=[],bad=[],seen=new Set(ifrList().map(r=>r.op+r.date+(r.time||'07:00')));
+ const ok=[],bad=[],seen=new Set();
  rows.slice(headerIndex+1).forEach((row,i)=>{
   if(!row.some(v=>String(v??'').trim()))return;
   const name=row[idx.servidor],entry=ifrDateTime(row[idx.entrada]),exit=idx.saida>=0?row[idx.saida]:'',hours=ifrDuration(row[idx['tipo ifr']],row[idx.entrada],exit),op=ifrResolveOperator(name);
@@ -1924,11 +1924,10 @@ async function importIfrFile(file){
  if(!confirm(message))return;
  const stamp='ifrimp'+Date.now();
  if(isOfficial){
-  // Mantém marcações pessoais não conflitantes; remove versões oficiais antigas e manuais conflitantes.
+  // Só substitui o que o relatório novo traz (mesmo operador e data); o restante do histórico fica.
   state.reminders=state.reminders.filter(r=>{
    if(r.category!=='IFR')return true;
-   if(r.sourceXls||String(r.description||'').includes('Importado do relatório XLS.'))return false;
-   return !incomingKeys.has(officialKey(r));
+      return !incomingKeys.has(officialKey(r));
   });
   // O relatório XLS completo mais recente substitui o resumo financeiro anterior.
   state.ifrReports=[{id:stamp,importedAt:new Date().toISOString(),count:ok.length,six:ok.filter(r=>r.hours===6).length,twelve:ok.filter(r=>r.hours===12).length,totalHours:ok.reduce((s,r)=>s+r.hours,0),totalValue:result.totalValue??null,reportedValue:result.reportedValue??null,invalidAccounting:!!result.invalidAccounting}];
