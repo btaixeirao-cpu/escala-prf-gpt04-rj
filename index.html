@@ -1725,13 +1725,48 @@ function ifrRanking(ref){
  const start=iso(from);
  return scaleOps().map(o=>{
   const counted=ifrList().filter(r=>r.op===o.id&&r.date>=start&&r.date<=today);
-  return {id:o.id,name:nameOf(o.id),hours:counted.reduce((t,r)=>t+(Number(r.durationHours)||6),0),last:counted.map(r=>r.date).sort().pop()||'',vac:isVacation(o.id,ref)};
+  const six=counted.filter(r=>Number(r.durationHours)===6).length;
+  const twelve=counted.filter(r=>Number(r.durationHours)===12).length;
+  const hours=six*6+twelve*12;
+  return {id:o.id,name:nameOf(o.id),hours,six,twelve,value:six*420+twelve*900,last:counted.map(r=>r.date).sort().pop()||'',vac:isVacation(o.id,ref)};
  }).sort((a,b)=>a.vac-b.vac||a.hours-b.hours||a.last.localeCompare(b.last)||a.name.localeCompare(b.name));
 }
 function renderIfrPanel(){
- const box=$('ifrRank');if(!box||!$('ifrRef').value)return;box.textContent='';let n=0;
- ifrRanking($('ifrRef').value).forEach(r=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=r.id;c.disabled=r.vac;c.style.width='auto';
-  l.style.display='block';l.append(c,` ${r.vac?'—':++n+'º'} ${r.name} · ${r.hours}h · ${r.last?'último '+fmt(r.last):'sem registro'}${r.vac?' · férias':''}`);box.appendChild(l)});
+ const box=$('ifrRank');if(!box||!$('ifrRef').value)return;
+ const rows=ifrRanking($('ifrRef').value),eligible=rows.filter(r=>!r.vac);
+ const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const cards=rows.map((r,i)=>{
+  const rank=r.vac?'—':`${eligible.indexOf(r)+1}º`;
+  const tone=r.vac?'#64748b':eligible.indexOf(r)===0?'#15803d':'#173f68';
+  return `<label style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:12px;margin:7px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:${r.vac?'not-allowed':'pointer'};opacity:${r.vac?'.65':'1'}">
+   <input type="checkbox" value="${esc(r.id)}" ${r.vac?'disabled':''} style="width:18px;height:18px;margin:3px 0 0">
+   <span style="min-width:0;display:block">
+    <span style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+     <b style="font-size:14px">${esc(r.name)}</b>
+     <b style="color:${tone};font-size:13px">${rank}${r.vac?' · FÉRIAS':''}</b>
+    </span>
+    <span style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px">
+     <span style="padding:7px;border-radius:8px;background:var(--card);font-size:12px"><small>Horas IFR</small><br><b>${r.hours}h</b></span>
+     <span style="padding:7px;border-radius:8px;background:var(--card);font-size:12px"><small>Valor acumulado</small><br><b>${money(r.value)}</b></span>
+     <span style="padding:7px;border-radius:8px;background:var(--card);font-size:12px"><small>IFR 12h / 6h</small><br><b>${r.twelve} / ${r.six}</b></span>
+     <span style="padding:7px;border-radius:8px;background:var(--card);font-size:12px"><small>Último IFR</small><br><b>${r.last?fmt(r.last):'Sem registro'}</b></span>
+    </span>
+   </span>
+  </label>`;
+ }).join('');
+ box.innerHTML=`<div style="padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);margin-bottom:10px">
+  <b style="display:block;margin-bottom:4px">Ranking de operadores · menor carga primeiro</b>
+  <small>Apuração dos últimos 6 meses. IFR futuro não entra na pontuação até a data chegar.</small>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+   <span class="pill">${eligible.length} disponíveis</span><span class="pill">${rows.filter(r=>r.vac).length} em férias</span>
+  </div>
+ </div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+  <b>Selecione quem será escalado</b><button type="button" class="secondary" id="ifrSelectAll" style="padding:6px 10px">Selecionar disponíveis</button>
+ </div>${cards||'<p class="small">Nenhum operador cadastrado.</p>'}`;
+ const selectAll=$('ifrSelectAll');
+ if(selectAll)selectAll.onclick=()=>{box.querySelectorAll('input[type=checkbox]:not(:disabled)').forEach(c=>c.checked=true)};
  renderIfrDashboard();
 }
 function registerIfrBatch(){
@@ -1802,16 +1837,16 @@ function renderIfrDashboard(){
  const box=$('ifrDashboard');if(!box)return;
  const records=ifrCountedRecords(),six=records.filter(r=>Number(r.durationHours)===6).length,twelve=records.filter(r=>Number(r.durationHours)===12).length;
  const hours=records.reduce((sum,r)=>sum+(Number(r.durationHours)||6),0);
- const reports=state.ifrReports||[],latest=reports.slice().sort((a,b)=>String(b.importedAt).localeCompare(String(a.importedAt)))[0];
- const hasValue=!!latest&&latest.totalValue!=null,fmt=n=>Number(n||0).toLocaleString('pt-BR');
+ const totalValue=(twelve*900)+(six*420);
+ const fmt=n=>Number(n||0).toLocaleString('pt-BR');
  const future=ifrList().filter(r=>r.date>iso(new Date())).length;
  box.innerHTML=`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
  <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px"><small>Vantagem em horas · últimos 6 meses</small><div style="font-size:25px;font-weight:900;color:var(--sinal)">${fmt(hours)}h</div><small>${records.length} IFRs contabilizados</small></div>
- <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px"><small>Valor do relatório oficial</small><div style="font-size:22px;font-weight:900;color:var(--me)">${hasValue?ifrFormatMoney(latest.totalValue):'Não informado'}</div><small>${latest?new Date(latest.importedAt).toLocaleDateString('pt-BR'):'Nenhum XLS importado'}</small></div>
+ <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px"><small>Valor calculado · últimos 6 meses</small><div style="font-size:22px;font-weight:900;color:var(--me)">${ifrFormatMoney(totalValue)}</div><small>12h: ${ifrFormatMoney(twelve*900)} · 6h: ${ifrFormatMoney(six*420)}</small></div>
  <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px"><small>IFRs de 12 horas</small><div style="font-size:23px;font-weight:900">${fmt(twelve)}</div><small>${fmt(twelve*12)} horas</small></div>
  <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px"><small>IFRs de 6 horas</small><div style="font-size:23px;font-weight:900">${fmt(six)}</div><small>${fmt(six*6)} horas</small></div></div>
- <p class="small" style="margin:9px 2px 0;color:var(--muted)">Apuração móvel: de ${fmt(ifrWindowStart())} até hoje. Marcações futuras (${future}) aguardam a data e não entram na contagem. O valor financeiro considera somente o relatório XLS mais recente.</p>
- ${latest?.invalidAccounting?'<p style="padding:10px;border-radius:8px;background:var(--warn-bg);color:var(--warn-ink)">⚠ O último relatório contém aviso de invalidade para contabilização. Valor financeiro não validado.</p>':''}`;
+ <p class="small" style="margin:9px 2px 0;color:var(--muted)">Apuração móvel: de ${fmt(ifrWindowStart())} até hoje. Marcações futuras (${future}) aguardam a data e não entram na contagem. Valor calculado pelas quantidades: cada IFR de 12h = R$ 900,00 e cada IFR de 6h = R$ 420,00.</p>
+`;
 }
 function parseIfrWorkbook(buffer){
  if(!window.XLSX)throw new Error('Leitor Excel não carregado. Verifique sua conexão e tente novamente.');
