@@ -1868,7 +1868,7 @@ function renderIfrDashboard(){
    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px;font-size:12px">
     <span>12h: <b>${r.twelve}</b></span><span>6h: <b>${r.six}</b></span><span>Valor: <b>${money(r.value)}</b></span>
    </div>
-   <small style="display:block;margin-top:5px;color:var(--muted)">Último IFR: ${r.last?fmt(r.last):'Sem registro'}${r.vac?' · Em férias':''}</small>
+   <small style="display:block;margin-top:5px;color:var(--muted)">Último IFR: ${r.last?new Date(r.last+'T12:00:00').toLocaleDateString('pt-BR'):'Sem registro'}${r.vac?' · Em férias':''}</small>
   </div>`).join('')||'<p class="small">Nenhum operador cadastrado.</p>'}</div>
  </section>
 `;
