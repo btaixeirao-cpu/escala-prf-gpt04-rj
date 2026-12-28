@@ -1950,12 +1950,13 @@ $("monthSelect").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">$
 $("yearSelect").innerHTML=Array.from({length:15},(_,i)=>`<option>${new Date().getFullYear()-2+i}</option>`).join("");$("monthSelect").onchange=()=>{viewMonth=Number($("monthSelect").value);renderCalendar()};$("yearSelect").onchange=()=>{viewYear=Number($("yearSelect").value);renderCalendar()};
 $("prevMonth").onclick=()=>{viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--}renderCalendar()};$("nextMonth").onclick=()=>{viewMonth++;if(viewMonth>11){viewMonth=0;viewYear++}renderCalendar()};
 $("export").onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});download(blob,"backup_escala_prf.json")};
-$("downloadSchedule").onclick=()=>{$("scheduleDownloadModal").style.display="flex"};$("downloadMonthlySchedule").onclick=()=>downloadScheduleCsv("monthly");$("downloadAnnualSchedule").onclick=()=>downloadScheduleCsv("annual");$("closeScheduleDownload").onclick=()=>$("scheduleDownloadModal").style.display="none";$("scheduleDownloadModal").onclick=e=>{if(e.target.id==="scheduleDownloadModal")e.currentTarget.style.display="none"};$("uploadSchedule").onclick=()=>$ ("scheduleFile").click();$("scheduleFile").onchange=handleScheduleUpload;
+$("downloadSchedule").onclick=()=>{$("downloadScheduleMonth").value=String(viewMonth);$("downloadScheduleYear").value=String(viewYear);$("scheduleDownloadModal").style.display="flex"};$("downloadMonthlySchedule").onclick=()=>downloadScheduleCsv("monthly",Number($("downloadScheduleYear").value),Number($("downloadScheduleMonth").value));$("downloadAnnualSchedule").onclick=()=>downloadScheduleCsv("annual",Number($("downloadScheduleYear").value),Number($("downloadScheduleMonth").value));$("closeScheduleDownload").onclick=()=>$("scheduleDownloadModal").style.display="none";$("scheduleDownloadModal").onclick=e=>{if(e.target.id==="scheduleDownloadModal")e.currentTarget.style.display="none"};$("uploadSchedule").onclick=()=>$ ("scheduleFile").click();$("scheduleFile").onchange=handleScheduleUpload;
 
 }
 
-function downloadScheduleCsv(period='monthly'){
- const year=viewYear,month=viewMonth;
+function downloadScheduleCsv(period='monthly',year=Number(viewYear),month=Number(viewMonth)){
+ if(!Number.isInteger(year)||year<2020||year>2100)return alert('Selecione um ano válido.');
+ if(!Number.isInteger(month)||month<0||month>11)return alert('Selecione um mês válido.');
  const filtered=state.shifts.filter(sh=>{
   const d=String(sh.date||'');
   return period==='annual'?d.startsWith(String(year)):d.startsWith(`${year}-${String(month+1).padStart(2,'0')}`);
@@ -3102,9 +3103,15 @@ html[data-tema="escuro"]{--me:#4ade80}
   <h3 style="margin-top:0">Baixar escala</h3>
   <p class="small">Escolha o período que deseja exportar.</p>
   <p class="small" style="padding:10px;border-radius:8px;background:var(--soft,#f1f5f9)"><b>⚠ Atenção:</b> o arquivo representa a escala cadastrada no momento do download. Ela poderá sofrer alterações posteriormente. Consulte o sistema para verificar a versão atualizada.</p>
+  <div class="grid" style="margin:12px 0">
+   <div><label for="downloadScheduleMonth">Mês desejado</label><select id="downloadScheduleMonth" style="width:100%">
+    <option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option><option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option><option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option><option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option>
+   </select></div>
+   <div><label for="downloadScheduleYear">Ano</label><input id="downloadScheduleYear" type="number" min="2020" max="2100" step="1" style="width:100%"></div>
+  </div>
   <div class="actions" style="flex-wrap:wrap">
-   <button type="button" id="downloadMonthlySchedule">Baixar mensal</button>
-   <button type="button" class="good" id="downloadAnnualSchedule">Baixar anual</button>
+   <button type="button" id="downloadMonthlySchedule">Baixar mês selecionado</button>
+   <button type="button" class="good" id="downloadAnnualSchedule">Baixar ano selecionado</button>
    <button type="button" class="secondary" id="closeScheduleDownload">Cancelar</button>
   </div>
  </div>
