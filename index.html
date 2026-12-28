@@ -1739,11 +1739,11 @@ function renderIfrPanel(){
  const cards=rows.map((r,i)=>{
   const rank=r.vac?'—':`${eligible.indexOf(r)+1}º`;
   const tone=r.vac?'#64748b':eligible.indexOf(r)===0?'#15803d':'#173f68';
-  return `<label style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:12px;margin:7px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:${r.vac?'not-allowed':'pointer'};opacity:${r.vac?'.65':'1'}">
-   <input type="checkbox" value="${esc(r.id)}" ${r.vac?'disabled':''} style="width:18px;height:18px;margin:3px 0 0">
+  return `<label style="display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start;padding:12px;margin:7px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:${r.vac?'not-allowed':'pointer'};opacity:${r.vac?'.65':'1'}">
+   <input type="checkbox" value="${esc(r.id)}" ${r.vac?'disabled':''} style="width:22px;height:22px;margin:3px 0 0;accent-color:#15803d">
    <span style="min-width:0;display:block">
     <span style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-     <b style="font-size:14px">${esc(r.name)}</b>
+     <b style="font-size:15px">${esc(r.name)}</b>
      <b style="color:${tone};font-size:13px">${rank}${r.vac?' · FÉRIAS':''}</b>
     </span>
     <span style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px">
@@ -1763,10 +1763,20 @@ function renderIfrPanel(){
   </div>
  </div>
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-  <b>Selecione quem será escalado</b><button type="button" class="secondary" id="ifrSelectAll" style="padding:6px 10px">Selecionar disponíveis</button>
+  <b>Selecione os operadores para este IFR</b><button type="button" class="secondary" id="ifrSelectAll" style="padding:6px 10px">Selecionar disponíveis</button>
+ </div>
+ <div id="ifrSelectedSummary" style="margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)">
+  <b>Operadores selecionados</b><p class="small" style="margin:5px 0 0;color:var(--muted)">Nenhum operador selecionado.</p>
  </div>${cards||'<p class="small">Nenhum operador cadastrado.</p>'}`;
+ const updateSelected=()=>{
+  const chosen=[...box.querySelectorAll('input[type=checkbox]:checked')].map(c=>rows.find(r=>r.id===c.value)).filter(Boolean);
+  const summary=$('ifrSelectedSummary');
+  summary.innerHTML=`<b>Operadores selecionados (${chosen.length})</b>${chosen.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${chosen.map(r=>`<span style="display:inline-flex;padding:7px 10px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line);font-size:13px;font-weight:700">${esc(r.name)}</span>`).join('')}</div>`:'<p class="small" style="margin:5px 0 0;color:var(--muted)">Nenhum operador selecionado.</p>'}`;
+ };
+ box.querySelectorAll('input[type=checkbox]').forEach(c=>c.addEventListener('change',updateSelected));
  const selectAll=$('ifrSelectAll');
- if(selectAll)selectAll.onclick=()=>{box.querySelectorAll('input[type=checkbox]:not(:disabled)').forEach(c=>c.checked=true)};
+ if(selectAll)selectAll.onclick=()=>{box.querySelectorAll('input[type=checkbox]:not(:disabled)').forEach(c=>c.checked=true);updateSelected()};
+ updateSelected();
  renderIfrDashboard();
 }
 function registerIfrBatch(){
@@ -1845,7 +1855,7 @@ function renderIfrDashboard(){
  <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px"><small>Valor calculado · últimos 6 meses</small><div style="font-size:22px;font-weight:900;color:var(--me)">${ifrFormatMoney(totalValue)}</div><small>12h: ${ifrFormatMoney(twelve*900)} · 6h: ${ifrFormatMoney(six*420)}</small></div>
  <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px"><small>IFRs de 12 horas</small><div style="font-size:23px;font-weight:900">${fmt(twelve)}</div><small>${fmt(twelve*12)} horas</small></div>
  <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px"><small>IFRs de 6 horas</small><div style="font-size:23px;font-weight:900">${fmt(six)}</div><small>${fmt(six*6)} horas</small></div></div>
- <p class="small" style="margin:9px 2px 0;color:var(--muted)">Apuração móvel: de ${fmt(ifrWindowStart())} até hoje. Marcações futuras (${future}) aguardam a data e não entram na contagem. Valor calculado pelas quantidades: cada IFR de 12h = R$ 900,00 e cada IFR de 6h = R$ 420,00.</p>
+ <p class="small" style="margin:9px 2px 0;color:var(--muted)">Apuração móvel: de ${new Date(ifrWindowStart()+"T12:00:00").toLocaleDateString("pt-BR")} até hoje. Marcações futuras (${future}) aguardam a data e não entram na contagem. Valor calculado pelas quantidades: cada IFR de 12h = R$ 900,00 e cada IFR de 6h = R$ 420,00.</p>
 `;
 }
 function parseIfrWorkbook(buffer){
