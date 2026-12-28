@@ -1850,12 +1850,25 @@ function renderIfrDashboard(){
  const totalValue=(twelve*900)+(six*420);
  const fmt=n=>Number(n||0).toLocaleString('pt-BR');
  const future=ifrList().filter(r=>r.date>iso(new Date())).length;
+ const ranking=ifrRanking($('ifrRef')?.value||iso(new Date()));
+ const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ const escName=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  box.innerHTML=`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
  <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px"><small>Vantagem em horas · últimos 6 meses</small><div style="font-size:25px;font-weight:900;color:var(--sinal)">${fmt(hours)}h</div><small>${records.length} IFRs contabilizados</small></div>
  <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px"><small>Valor calculado · últimos 6 meses</small><div style="font-size:22px;font-weight:900;color:var(--me)">${ifrFormatMoney(totalValue)}</div><small>12h: ${ifrFormatMoney(twelve*900)} · 6h: ${ifrFormatMoney(six*420)}</small></div>
  <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px"><small>IFRs de 12 horas</small><div style="font-size:23px;font-weight:900">${fmt(twelve)}</div><small>${fmt(twelve*12)} horas</small></div>
  <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px"><small>IFRs de 6 horas</small><div style="font-size:23px;font-weight:900">${fmt(six)}</div><small>${fmt(six*6)} horas</small></div></div>
  <p class="small" style="margin:9px 2px 0;color:var(--muted)">Apuração móvel: de ${new Date(ifrWindowStart()+"T12:00:00").toLocaleDateString("pt-BR")} até hoje. Marcações futuras (${future}) aguardam a data e não entram na contagem. Valor calculado pelas quantidades: cada IFR de 12h = R$ 900,00 e cada IFR de 6h = R$ 420,00.</p>
+ <section style="margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)">
+  <b style="display:block;font-size:16px;margin-bottom:8px">Resumo individual por operador</b>
+  <div style="display:grid;gap:8px">${ranking.map((r,i)=>`<div style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>${i+1}º · ${escName(r.name)}</b><b>${r.hours}h</b></div>
+   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px;font-size:12px">
+    <span>12h: <b>${r.twelve}</b></span><span>6h: <b>${r.six}</b></span><span>Valor: <b>${money(r.value)}</b></span>
+   </div>
+   <small style="display:block;margin-top:5px;color:var(--muted)">Último IFR: ${r.last?fmt(r.last):'Sem registro'}${r.vac?' · Em férias':''}</small>
+  </div>`).join('')||'<p class="small">Nenhum operador cadastrado.</p>'}</div>
+ </section>
 `;
 }
 function parseIfrWorkbook(buffer){
