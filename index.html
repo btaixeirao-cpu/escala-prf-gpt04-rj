@@ -1736,42 +1736,44 @@ function renderIfrPanel(){
  const rows=ifrRanking($('ifrRef').value),eligible=rows.filter(r=>!r.vac);
  const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const cards=rows.map((r,i)=>{
-  const rank=r.vac?'—':`${eligible.indexOf(r)+1}º`;
-  const tone=r.vac?'#64748b':eligible.indexOf(r)===0?'#15803d':'#173f68';
-  return `<label style="display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start;padding:12px;margin:7px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:${r.vac?'not-allowed':'pointer'};opacity:${r.vac?'.65':'1'}">
-   <input type="checkbox" value="${esc(r.id)}" ${r.vac?'disabled':''} style="width:22px;height:22px;margin:3px 0 0;accent-color:#15803d">
-   <span style="min-width:0;display:block">
-    <span style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-     <b style="font-size:15px">${esc(r.name)}</b>
-     <b style="color:${tone};font-size:13px">${rank}${r.vac?' · FÉRIAS':''}</b>
-    </span>
-    <span style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px">
-     <span style="padding:7px;border-radius:8px;background:var(--card);font-size:12px"><small>Horas IFR</small><br><b>${r.hours}h</b></span>
-     <span style="padding:7px;border-radius:8px;background:var(--card);font-size:12px"><small>Valor acumulado</small><br><b>${money(r.value)}</b></span>
-     <span style="padding:7px;border-radius:8px;background:var(--card);font-size:12px"><small>IFR 12h / 6h</small><br><b>${r.twelve} / ${r.six}</b></span>
-     <span style="padding:7px;border-radius:8px;background:var(--card);font-size:12px"><small>Último IFR</small><br><b>${r.last?fmt(r.last):'Sem registro'}</b></span>
-    </span>
+ const cards=rows.map(r=>{
+  const position=r.vac?'—':`${eligible.indexOf(r)+1}º no ranking`;
+  const accent=r.vac?'#64748b':eligible.indexOf(r)===0?'#15803d':'#174f86';
+  return `<label class="ifr-operator-card" style="display:block;min-width:0;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);cursor:${r.vac?'not-allowed':'pointer'};opacity:${r.vac?'.65':'1'}">
+   <span style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+    <span style="min-width:0"><b style="display:block;font-size:16px;line-height:1.25">${esc(r.name)}</b><small style="display:block;margin-top:4px;color:${accent};font-weight:800">${position}${r.vac?' · EM FÉRIAS':''}</small></span>
+    <input aria-label="Selecionar ${esc(r.name)}" type="checkbox" value="${esc(r.id)}" ${r.vac?'disabled':''} style="flex:0 0 24px;width:24px;height:24px;margin:0;accent-color:#087c50">
    </span>
+   <span style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px">
+    <span style="display:block;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)"><small style="color:var(--muted)">Vantagem em horas</small><b style="display:block;font-size:22px;color:#174f86;margin-top:3px">${r.hours}h</b></span>
+    <span style="display:block;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)"><small style="color:var(--muted)">Valor acumulado</small><b style="display:block;font-size:17px;color:#087c50;margin-top:5px">${money(r.value)}</b></span>
+    <span style="display:block;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)"><small style="color:var(--muted)">IFR de 12 horas</small><b style="display:block;font-size:20px;margin-top:3px">${r.twelve}</b></span>
+    <span style="display:block;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)"><small style="color:var(--muted)">IFR de 6 horas</small><b style="display:block;font-size:20px;margin-top:3px">${r.six}</b></span>
+   </span>
+   <small style="display:block;margin-top:9px;color:var(--muted)">Último IFR: ${r.last?fmt(r.last):'Sem registro'}</small>
   </label>`;
  }).join('');
- box.innerHTML=`<div style="padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);margin-bottom:10px">
+ box.innerHTML=`<div style="padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);margin-bottom:12px">
   <b style="display:block;margin-bottom:4px">Ranking de operadores · menor carga primeiro</b>
-  <small>Apuração dos últimos 6 meses. IFR futuro não entra na pontuação até a data chegar.</small>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
-   <span class="pill">${eligible.length} disponíveis</span><span class="pill">${rows.filter(r=>r.vac).length} em férias</span>
-  </div>
+  <small>Apuração dos últimos 6 meses. Marcações futuras não pontuam antes da data.</small>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><span class="pill">${eligible.length} disponíveis</span><span class="pill">${rows.filter(r=>r.vac).length} em férias</span></div>
  </div>
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-  <b>Selecione os operadores para este IFR</b><button type="button" class="secondary" id="ifrSelectAll" style="padding:6px 10px">Selecionar disponíveis</button>
+  <b>Selecione pelo cartão do operador</b><button type="button" class="secondary" id="ifrSelectAll" style="padding:7px 10px">Selecionar disponíveis</button>
  </div>
- <div id="ifrSelectedSummary" style="margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)">
+ <div id="ifrSelectedSummary" style="margin:10px 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)">
   <b>Operadores selecionados</b><p class="small" style="margin:5px 0 0;color:var(--muted)">Nenhum operador selecionado.</p>
- </div>${cards||'<p class="small">Nenhum operador cadastrado.</p>'}`;
+ </div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px">${cards||'<p class="small">Nenhum operador cadastrado.</p>'}</div>`;
  const updateSelected=()=>{
   const chosen=[...box.querySelectorAll('input[type=checkbox]:checked')].map(c=>rows.find(r=>r.id===c.value)).filter(Boolean);
   const summary=$('ifrSelectedSummary');
   summary.innerHTML=`<b>Operadores selecionados (${chosen.length})</b>${chosen.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${chosen.map(r=>`<span style="display:inline-flex;padding:7px 10px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line);font-size:13px;font-weight:700">${esc(r.name)}</span>`).join('')}</div>`:'<p class="small" style="margin:5px 0 0;color:var(--muted)">Nenhum operador selecionado.</p>'}`;
+  box.querySelectorAll('.ifr-operator-card').forEach(card=>{
+   const checked=card.querySelector('input[type=checkbox]')?.checked;
+   card.style.border=checked?'2px solid #087c50':'1px solid var(--line)';
+   card.style.boxShadow=checked?'0 0 0 2px rgba(8,124,80,.10)':'none';
+  });
  };
  box.querySelectorAll('input[type=checkbox]').forEach(c=>c.addEventListener('change',updateSelected));
  const selectAll=$('ifrSelectAll');
