@@ -221,6 +221,7 @@ main button.secondary{background:transparent;border:1.5px solid var(--line-stron
   </div>
  </div>
 </div>
+<div id="workspaceIdentity" class="workspace-identity" aria-live="polite"><span class="workspace-kicker">AMBIENTE DE TRABALHO</span><strong id="workspaceTitle">Meu Espaço</strong><span id="workspaceDescription">Sua escala, agenda e informações pessoais.</span></div>
 <div id="authUserBar"><span id="authUserLabel"></span><button id="authSignout" type="button">Sair</button></div>
 <div id="roleModeBar" aria-label="Alternar ambiente">
  <div><strong id="roleModeIdentity">Conta autenticada</strong><div class="role-mode-caption" id="roleModeCaption">Escolha o ambiente de trabalho.</div></div>
@@ -470,6 +471,12 @@ function updateWorkspaceControls(){
  bar.style.display="flex";
  $("roleModeIdentity").textContent=`${authProfile.nome||authUser?.email||"Usuário"} · ${authUser?.email||""}`;
  $("roleModeCaption").textContent=`Ambiente atual: ${workspaceLabel(activeWorkspaceMode)}`;
+ const identity=$("workspaceIdentity"),title=$("workspaceTitle"),description=$("workspaceDescription");
+ document.body.classList.toggle("workspace-admin",activeWorkspaceMode==="admin");
+ document.body.classList.toggle("workspace-user",activeWorkspaceMode==="user");
+ document.body.classList.toggle("workspace-supervisor",activeWorkspaceMode==="supervisor");
+ if(title)title.textContent=activeWorkspaceMode==="admin"?"Central de Comando":activeWorkspaceMode==="supervisor"?"Painel de Supervisão":"Meu Espaço";
+ if(description)description.textContent=activeWorkspaceMode==="admin"?"Gestão da equipe, escala, aprovações e indicadores administrativos.":activeWorkspaceMode==="supervisor"?"Consulta e acompanhamento da escala.":"Sua escala, agenda, disponibilidade e informações pessoais.";
  bar.querySelectorAll("[data-workspace-mode]").forEach(btn=>{
   const mode=btn.dataset.workspaceMode;
   btn.style.display=allowed.includes(mode)?"inline-flex":"none";
@@ -576,6 +583,8 @@ async function setWorkspaceMode(mode){
   // Preserve a aba atual quando o modo do operador for reaplicado (ex.: após
   // atualização de sessão/sincronização). Não forçar Meu Plantão a cada refresh.
   const tabs=[...document.querySelectorAll(".tab[data-tab]")];
+  const availUserTab=tabs.find(b=>b.dataset.tab==="disponibilidade");
+  if(availUserTab){const label=availUserTab.querySelector("span:last-child")||availUserTab;if(label)label.textContent="Disponibilidade";}
   const currentPanel=document.querySelector(".panel.active")?.id;
   const keepTab=["individual","disponibilidade"].includes(currentPanel)?currentPanel:"individual";
   tabs.forEach(tab=>{
@@ -610,10 +619,12 @@ async function setWorkspaceMode(mode){
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="supervisao"));
   const sup=tabs.find(b=>b.dataset.tab==="supervisao");tabs.forEach(b=>b.classList.toggle("active",b===sup));
  }else{
-  tabs.forEach(b=>b.style.display="");
+  tabs.forEach(b=>b.style.display=b.dataset.tab==="individual"?"none":"");
   document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
   const first=$("gestao");if(first)first.classList.add("active");
   tabs.forEach(b=>b.classList.toggle("active",b.dataset.tab==="gestao"));
+  const availTab=tabs.find(b=>b.dataset.tab==="disponibilidade");
+  if(availTab){const label=availTab.querySelector("span:last-child")||availTab; if(label)label.textContent="Disponibilidade da equipe";}
  }
  $("adminApproval").style.display=mode==="admin"?"block":"none";
 
@@ -2824,5 +2835,22 @@ html[data-tema="escuro"]{--me:#4ade80}
 .personal-dashboard .schedule-operator-name.is-profile-operator,.personal-dashboard .schedule-profile-name{color:#86efac!important}
 #calendar .schedule-calendar-team .schedule-operator-name.is-profile-operator,#adminCalendar .schedule-calendar-team .schedule-operator-name.is-profile-operator,#personalMonthGrid .personal-shift-assignment .schedule-operator-name.is-profile-operator{color:#86efac!important}
 #leaveSubmit:disabled{opacity:.45;cursor:not-allowed}
+
+/* Ambientes separados: operador x administração */
+.workspace-identity{display:none;max-width:1250px;margin:12px auto 0;padding:13px 18px;border-radius:14px;gap:4px;flex-direction:column;border:1px solid var(--line);}
+.workspace-identity strong{font-size:20px;letter-spacing:.2px}.workspace-kicker{font-size:10px;font-weight:900;letter-spacing:1.5px;opacity:.8}.workspace-identity span:last-child{font-size:12px;opacity:.82}
+body.workspace-admin .workspace-identity{display:flex;background:linear-gradient(115deg,#172b3d,#243e55);border-color:#47647d;color:#f2f7fb;box-shadow:0 8px 22px #07132122}
+body.workspace-user .workspace-identity{display:flex;background:linear-gradient(115deg,#123b58,#1b5876);border-color:#36718f;color:#fff;box-shadow:0 8px 22px #07132122}
+body.workspace-admin header{border-bottom:4px solid #d6a91b}
+body.workspace-user header{border-bottom:4px solid #3b9bc5}
+body.workspace-admin #roleModeBar{background:#172b3d;border-color:#8d7422}
+body.workspace-user #roleModeBar{background:#123b58;border-color:#36718f}
+body.workspace-admin .tabs{border-color:#8d7422}
+body.workspace-user .tabs{border-color:#36718f}
+body.workspace-admin .tab[data-tab="individual"]{display:none!important}
+body.workspace-admin #individual{display:none!important}
+body.workspace-admin #gestao .admin-tools,body.workspace-admin #gestao .admin-section{border-color:#8d7422}
+body.workspace-user #authUserBar{border-color:#36718f}
+@media(max-width:650px){.workspace-identity{margin:8px 10px 0;padding:11px 14px}.workspace-identity strong{font-size:17px}}
 </style>
 </body></html>
