@@ -200,7 +200,7 @@ main button.secondary{background:transparent;border:1.5px solid var(--line-stron
 </style>
 <style>body:not(.modo-admin) #adminApproval,body:not(.modo-admin) #leaveRequestsAdmin{display:none!important}#restCard{border-left:6px solid #ffcc00}#restCard .actions{margin:8px 0}
 </style>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script></head>
 <body>
 
 <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
@@ -869,8 +869,8 @@ function initialPersonalCalendarDate(){const today=new Date();return new Date(to
 let personalCalendarDate=initialPersonalCalendarDate();
 function rememberPersonalCalendarDate(){} // seleção permanece apenas enquanto o aplicativo estiver aberto
 let personalCalendarMode="calendar";let personalEventSelectedDate="";let adminCalendarDate=new Date();adminCalendarDate.setDate(1);
-function load(){try{let x=JSON.parse(localStorage.getItem("escalaPRF_v1"))||fresh();x.availability=x.availability||{};x.missions=x.missions||[];x.reminders=x.reminders||[];x.monthlyTargets=x.monthlyTargets||{};return x}catch(e){return fresh()}}
-function fresh(){return {ops:defaultOps,vacations:[],shifts:[],availability:{},missions:[],reminders:[],monthlyTargets:{},config:{year:2027,start:"07:00",hours:16,credit:1.5}}}
+function load(){try{let x=JSON.parse(localStorage.getItem("escalaPRF_v1"))||fresh();x.availability=x.availability||{};x.missions=x.missions||[];x.reminders=x.reminders||[];x.monthlyTargets=x.monthlyTargets||{};x.ifrReports=x.ifrReports||[];return x}catch(e){return fresh()}}
+function fresh(){return {ops:defaultOps,vacations:[],shifts:[],availability:{},missions:[],reminders:[],monthlyTargets:{},ifrReports:[],config:{year:2027,start:"07:00",hours:16,credit:1.5}}}
 function setSyncStatus(message, color="#d7e8f5") { const el=$("syncStatus"); if(el){el.textContent=message;el.style.color=color;} }
 // Só um operador de férias por vez.
 function vacationClash(op,start,end){
@@ -1721,17 +1721,18 @@ function ifrBlock(op,day,hours,time='07:00'){
  return '';
 }
 function ifrRanking(ref){
- const from=date(ref);from.setDate(1);from.setMonth(from.getMonth()-6);
- from.setDate(Math.min(date(ref).getDate(),new Date(from.getFullYear(),from.getMonth()+1,0).getDate()));
+ const today=iso(new Date()),from=new Date();from.setHours(12,0,0,0);from.setMonth(from.getMonth()-6);
  const start=iso(from);
- return scaleOps().map(o=>{const past=ifrList().filter(r=>r.op===o.id&&r.date<ref),win=past.filter(r=>r.date>=start);
-  return {id:o.id,name:nameOf(o.id),hours:win.reduce((t,r)=>t+(Number(r.durationHours)||6),0),last:past.map(r=>r.date).sort().pop()||'',vac:isVacation(o.id,ref)}})
-  .sort((a,b)=>a.vac-b.vac||a.hours-b.hours||a.last.localeCompare(b.last)||a.name.localeCompare(b.name));
+ return scaleOps().map(o=>{
+  const counted=ifrList().filter(r=>r.op===o.id&&r.date>=start&&r.date<=today);
+  return {id:o.id,name:nameOf(o.id),hours:counted.reduce((t,r)=>t+(Number(r.durationHours)||6),0),last:counted.map(r=>r.date).sort().pop()||'',vac:isVacation(o.id,ref)};
+ }).sort((a,b)=>a.vac-b.vac||a.hours-b.hours||a.last.localeCompare(b.last)||a.name.localeCompare(b.name));
 }
 function renderIfrPanel(){
  const box=$('ifrRank');if(!box||!$('ifrRef').value)return;box.textContent='';let n=0;
  ifrRanking($('ifrRef').value).forEach(r=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=r.id;c.disabled=r.vac;c.style.width='auto';
   l.style.display='block';l.append(c,` ${r.vac?'—':++n+'º'} ${r.name} · ${r.hours}h · ${r.last?'último '+fmt(r.last):'sem registro'}${r.vac?' · férias':''}`);box.appendChild(l)});
+ renderIfrDashboard();
 }
 function registerIfrBatch(){
  const day=$('ifrRef').value,hours=Number($('ifrDur').value),ids=[...$('ifrRank').querySelectorAll('input:checked')].map(x=>x.value);
@@ -1739,41 +1740,161 @@ function registerIfrBatch(){
  const done=ids.filter(op=>adminRegister('ifr',op,{start:day,time:$('ifrHour').value||'07:00',hours})!==false);
  if(done.length)alert(`IFR registrado para ${done.length} operador(es).`);renderIfrPanel();
 }
+function ifrNormalize(s){
+ return String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+}
+function ifrResolveOperator(name){
+ const n=ifrNormalize(name);
+ return state.ops.find(o=>ifrNormalize(o.name)===n)||
+  state.ops.find(o=>ifrNormalize(o.name).includes(n)||n.includes(ifrNormalize(o.name)));
+}
+function ifrDateTime(value){
+ if(value instanceof Date&&!isNaN(value))return {date:iso(value),time:`${String(value.getHours()).padStart(2,'0')}:${String(value.getMinutes()).padStart(2,'0')}`};
+ const s=String(value??'').trim();
+ let m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::\d{2})?)?$/);
+ if(m)return {date:`${m[3]}-${m[2]}-${m[1]}`,time:`${String(m[4]||'07').padStart(2,'0')}:${m[5]||'00'}`};
+ m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{1,2}):(\d{2}))?/);
+ if(m)return {date:`${m[1]}-${m[2]}-${m[3]}`,time:`${String(m[4]||'07').padStart(2,'0')}:${m[5]||'00'}`};
+ return null;
+}
+function ifrDuration(value,entry,exit){
+ const n=Number(String(value??'').replace(',','.').match(/\d+(?:\.\d+)?/)?.[0]);
+ if([6,12].includes(n))return n;
+ const a=ifrDateTime(entry),b=ifrDateTime(exit);
+ if(a&&b){const start=new Date(`${a.date}T${a.time}:00`),end=new Date(`${b.date}T${b.time}:00`),h=Math.round((end-start)/3600000);if([6,12].includes(h))return h;}
+ return 0;
+}
 function parseIfrCsv(text){
- const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
- const rows=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim()),sep=(rows[0]||'').includes(';')?';':(rows[0]||'').includes('\t')?'\t':',';
- const ok=[],bad=[],seen=new Set(ifrList().map(r=>r.op+r.date));
- rows.forEach((line,i)=>{const [name,day,dur]=line.split(sep).map(x=>x.replace(/^"|"$/g,'').trim());
-  if(i===0&&norm(name)==='operador')return;
-  const m=String(day).match(/^(\d{2})\/(\d{2})\/(\d{4})$/),d=m?`${m[3]}-${m[2]}-${m[1]}`:day,op=state.ops.find(o=>norm(o.name)===norm(name)),hours=parseInt(dur,10);
-  const why=!op?'nome não reconhecido':!/^\d{4}-\d{2}-\d{2}$/.test(d)||isNaN(date(d))||iso(date(d))!==d?'data inválida':![6,12].includes(hours)?'duração deve ser 6 ou 12':seen.has(op.id+d)?'repetido':'';
-  if(why)bad.push(`Linha ${i+1}: ${name||''} — ${why}`);else{seen.add(op.id+d);ok.push({op:op.id,date:d,hours})}});
+ const norm=ifrNormalize;
+ const rows=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim());
+ const sep=(rows[0]||'').includes(';')?';':(rows[0]||'').includes('\t')?'\t':',';
+ const ok=[],bad=[],seen=new Set(ifrList().map(r=>r.op+r.date+(r.time||'07:00')));
+ rows.forEach((line,i)=>{
+  const cols=line.split(sep).map(x=>x.replace(/^"|"$/g,'').trim());
+  if(i===0&&norm(cols[0])==='operador')return;
+  const [name,day,dur]=cols,m=String(day).match(/^(\d{2})\/(\d{2})\/(\d{4})$/),d=m?`${m[3]}-${m[2]}-${m[1]}`:day;
+  const op=ifrResolveOperator(name),hours=parseInt(dur,10),time='07:00';
+  const why=!op?'nome não reconhecido':!/^\d{4}-\d{2}-\d{2}$/.test(d)||isNaN(date(d))||iso(date(d))!==d?'data inválida':![6,12].includes(hours)?'duração deve ser 6 ou 12':seen.has(op.id+d+time)?'repetido':'';
+  if(why)bad.push(`Linha ${i+1}: ${name||''} — ${why}`);else{seen.add(op.id+d+time);ok.push({op:op.id,date:d,time,hours,description:'Importado do histórico CSV.'})}
+ });
  return {ok,bad};
 }
+function ifrMoney(value){
+ if(typeof value==='number'&&Number.isFinite(value))return value;
+ const s=String(value??'').replace(/[^\d,.-]/g,'').trim();
+ if(!s)return null;
+ const normalized=s.includes(',')?s.replace(/\./g,'').replace(',','.'):s;
+ const n=Number(normalized);return Number.isFinite(n)?n:null;
+}
+function ifrFormatMoney(value){
+ return value==null?'Não informado':value.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+}
+function ifrWindowStart(reference=new Date()){
+ const end=new Date(reference.getFullYear(),reference.getMonth(),reference.getDate(),12);
+ const start=new Date(end);start.setMonth(start.getMonth()-6);
+ return iso(start);
+}
+function ifrCountedRecords(reference=new Date()){
+ const today=iso(reference),from=ifrWindowStart(reference);
+ return ifrList().filter(r=>r.date>=from&&r.date<=today);
+}
+function renderIfrDashboard(){
+ const box=$('ifrDashboard');if(!box)return;
+ const records=ifrCountedRecords(),six=records.filter(r=>Number(r.durationHours)===6).length,twelve=records.filter(r=>Number(r.durationHours)===12).length;
+ const hours=records.reduce((sum,r)=>sum+(Number(r.durationHours)||6),0);
+ const reports=state.ifrReports||[],latest=reports.slice().sort((a,b)=>String(b.importedAt).localeCompare(String(a.importedAt)))[0];
+ const hasValue=!!latest&&latest.totalValue!=null,fmt=n=>Number(n||0).toLocaleString('pt-BR');
+ const future=ifrList().filter(r=>r.date>iso(new Date())).length;
+ box.innerHTML=`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+ <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px"><small>Vantagem em horas · últimos 6 meses</small><div style="font-size:25px;font-weight:900;color:var(--sinal)">${fmt(hours)}h</div><small>${records.length} IFRs contabilizados</small></div>
+ <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px"><small>Valor do relatório oficial</small><div style="font-size:22px;font-weight:900;color:var(--me)">${hasValue?ifrFormatMoney(latest.totalValue):'Não informado'}</div><small>${latest?new Date(latest.importedAt).toLocaleDateString('pt-BR'):'Nenhum XLS importado'}</small></div>
+ <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px"><small>IFRs de 12 horas</small><div style="font-size:23px;font-weight:900">${fmt(twelve)}</div><small>${fmt(twelve*12)} horas</small></div>
+ <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px"><small>IFRs de 6 horas</small><div style="font-size:23px;font-weight:900">${fmt(six)}</div><small>${fmt(six*6)} horas</small></div></div>
+ <p class="small" style="margin:9px 2px 0;color:var(--muted)">Apuração móvel: de ${fmt(ifrWindowStart())} até hoje. Marcações futuras (${future}) aguardam a data e não entram na contagem. O valor financeiro considera somente o relatório XLS mais recente.</p>
+ ${latest?.invalidAccounting?'<p style="padding:10px;border-radius:8px;background:var(--warn-bg);color:var(--warn-ink)">⚠ O último relatório contém aviso de invalidade para contabilização. Valor financeiro não validado.</p>':''}`;
+}
+function parseIfrWorkbook(buffer){
+ if(!window.XLSX)throw new Error('Leitor Excel não carregado. Verifique sua conexão e tente novamente.');
+ const book=XLSX.read(buffer,{type:'array',cellDates:true});
+ const sheet=book.Sheets[book.SheetNames[0]];
+ const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:true});
+ const headerIndex=rows.findIndex(row=>row.some(c=>ifrNormalize(c)==='servidor')&&row.some(c=>ifrNormalize(c)==='entrada'));
+ if(headerIndex<0)throw new Error('Não encontrei o cabeçalho esperado: Servidor, Entrada, Saída e Tipo IFR.');
+ const headers=rows[headerIndex].map(ifrNormalize),idx={};
+ ['servidor','entrada','saida','tipo ifr','n sei om','finalidade'].forEach(k=>idx[k]=headers.indexOf(k));
+ if(idx.servidor<0||idx.entrada<0||idx.saida<0||idx['tipo ifr']<0)throw new Error('A planilha precisa conter as colunas Servidor, Entrada, Saída e Tipo IFR.');
+ const ok=[],bad=[],seen=new Set(ifrList().map(r=>r.op+r.date+(r.time||'07:00')));
+ rows.slice(headerIndex+1).forEach((row,i)=>{
+  if(!row.some(v=>String(v??'').trim()))return;
+  const name=row[idx.servidor],entry=ifrDateTime(row[idx.entrada]),exit=idx.saida>=0?row[idx.saida]:'',hours=ifrDuration(row[idx['tipo ifr']],row[idx.entrada],exit),op=ifrResolveOperator(name);
+  const why=!op?'servidor não encontrado no cadastro':!entry?'data/hora de entrada inválida':![6,12].includes(hours)?'duração não reconhecida (esperado 06h ou 12h)':seen.has(op.id+entry.date+entry.time)?'registro duplicado':'';
+  if(why)bad.push(`Linha ${headerIndex+i+2}: ${name||'(sem nome)'} — ${why}`);
+  else{
+   seen.add(op.id+entry.date+entry.time);
+   const sei=idx['n sei om']>=0?String(row[idx['n sei om']]??'').trim():'';
+   const purpose=idx.finalidade>=0?String(row[idx.finalidade]??'').trim():'';
+   ok.push({op:op.id,date:entry.date,time:entry.time,hours,description:`Importado do relatório XLS. Saída: ${String(exit??'')}${sei?` | SEI: ${sei}`:''}${purpose?` | Finalidade: ${purpose}`:''}`});
+  }
+ });
+ const totalRow=rows.find(row=>ifrNormalize(row[0]).startsWith('valor total'));
+ const reportedValue=totalRow?ifrMoney(totalRow[totalRow.length-1]):null;
+ const invalidAccounting=rows.some(row=>row.some(cell=>ifrNormalize(cell).includes('relatorio invalido para contabilizacao')));
+ const totalValue=invalidAccounting?null:reportedValue;
+ const declaredSix=rows.find(row=>ifrNormalize(row[0]).startsWith('total ifr 6 horas'));
+ const declaredTwelve=rows.find(row=>ifrNormalize(row[0]).startsWith('total ifr 12 horas'));
+ return {ok,bad,totalValue,reportedValue,invalidAccounting,declaredSix:declaredSix?Number(declaredSix[declaredSix.length-1])||null:null,declaredTwelve:declaredTwelve?Number(declaredTwelve[declaredTwelve.length-1])||null:null};
+}
 async function importIfrFile(file){
- const buf=await file.arrayBuffer();let text=new TextDecoder('utf-8').decode(buf);
- if(text.includes('\uFFFD'))text=new TextDecoder('windows-1252').decode(buf);
- const {ok,bad}=parseIfrCsv(text);
- if(!confirm(`${ok.length} IFR(s) prontos para importar.\n${bad.length} linha(s) ignorada(s).\n${bad.slice(0,8).join('\n')}\n\nGravar?`)||!ok.length)return;
+ const ext=(file.name.split('.').pop()||'').toLowerCase(),buf=await file.arrayBuffer();
+ let result;
+ if(['xls','xlsx'].includes(ext))result=parseIfrWorkbook(buf);
+ else{
+  let text=new TextDecoder('utf-8').decode(buf);
+  if(text.includes('\uFFFD'))text=new TextDecoder('windows-1252').decode(buf);
+  result=parseIfrCsv(text);
+ }
+ const {ok,bad}=result;
+ if(!ok.length){alert(`Nenhum IFR válido encontrado.\n${bad.slice(0,12).join('\n')}`);return;}
+ const isOfficial=['xls','xlsx'].includes(ext);
+ const officialKey=r=>`${r.op}|${r.date}`;
+ const manual=ifrList().filter(r=>!r.sourceXls&&!String(r.description||'').includes('Importado do relatório XLS.'));
+ const incomingKeys=new Set(ok.map(officialKey));
+ const manualConflicts=manual.filter(r=>incomingKeys.has(officialKey(r)));
+ const message=`${ok.length} IFR(s) válidos no relatório.\n${bad.length} linha(s) ignorada(s).\n${manualConflicts.length} marcação(ões) manual(is) serão substituídas pelo XLS por divergência de operador/data.\n\nO XLS será considerado a fonte oficial. Confirmar conciliação?`;
+ if(!confirm(message))return;
  const stamp='ifrimp'+Date.now();
- ok.forEach((r,i)=>state.reminders.push({id:stamp+'-'+i,op:r.op,category:'IFR',title:`IFR de ${r.hours} horas`,date:r.date,time:'07:00',durationHours:r.hours,description:'Importado do histórico.'}));
- audit('ausencia','Histórico de IFR importado',{quantidade:ok.length});save();renderIfrPanel();
+ if(isOfficial){
+  // Mantém marcações pessoais não conflitantes; remove versões oficiais antigas e manuais conflitantes.
+  state.reminders=state.reminders.filter(r=>{
+   if(r.category!=='IFR')return true;
+   if(r.sourceXls||String(r.description||'').includes('Importado do relatório XLS.'))return false;
+   return !incomingKeys.has(officialKey(r));
+  });
+  // O relatório XLS completo mais recente substitui o resumo financeiro anterior.
+  state.ifrReports=[{id:stamp,importedAt:new Date().toISOString(),count:ok.length,six:ok.filter(r=>r.hours===6).length,twelve:ok.filter(r=>r.hours===12).length,totalHours:ok.reduce((s,r)=>s+r.hours,0),totalValue:result.totalValue??null,reportedValue:result.reportedValue??null,invalidAccounting:!!result.invalidAccounting}];
+ }else{
+  state.reminders=state.reminders||[];
+ }
+ ok.forEach((r,i)=>state.reminders.push({id:stamp+'-'+i,op:r.op,category:'IFR',title:`IFR de ${r.hours} horas`,date:r.date,time:r.time||'07:00',durationHours:r.hours,sourceXls:isOfficial,description:isOfficial?(r.description||'Importado do relatório XLS oficial.'):(r.description||'Importado do histórico CSV.')}));
+ audit('ausencia',isOfficial?'Conciliação oficial de IFR por XLS':'Histórico de IFR importado',{quantidade:ok.length,formato:ext,substituidas:manualConflicts.length,linhasIgnoradas:bad.length});
+ save();renderIfrPanel();
+ alert(`Conciliação concluída.\n${ok.length} IFR(s) do relatório registrados como oficiais.\n${manualConflicts.length} marcação(ões) manual(is) ajustada(s).\n${bad.length} linha(s) ignorada(s).`);
 }
 function setupIfrPanel(){
  const home=$('adminHome');if(!home)return;
  if(!$('ifrPanel')){
   const d=document.createElement('details');d.className='card';d.id='ifrPanel';
-  d.innerHTML=`<summary><b>📊 Controle de IFR</b></summary><label>Data do novo IFR<input type="date" id="ifrRef"></label>
+  d.innerHTML=`<summary><b>📊 Controle de IFR</b></summary><div id="ifrDashboard" style="margin:12px 0"></div><label>Data do novo IFR<input type="date" id="ifrRef"></label>
 <p class="small">Menor carga nos 6 meses anteriores; no empate, IFR mais antigo.</p><div id="ifrRank"></div>
 <label>Duração<select id="ifrDur"><option value="6">6 horas</option><option value="12">12 horas</option></select></label><label>Horário<input type="time" id="ifrHour" value="07:00"></label>
 <button type="button" class="good" id="ifrBatch">Registrar IFR para os marcados</button>
-<p class="small">Importar histórico (CSV: Operador;Data;Duração)</p><input type="file" id="ifrFile" accept=".csv,.txt">
+<p class="small">Importar histórico IFR: planilha Excel (.xls/.xlsx) no padrão do relatório PRF ou CSV.</p><input type="file" id="ifrFile" accept=".xls,.xlsx,.csv,.txt,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
 <button type="button" class="secondary" id="ifrUndo">Desfazer última importação</button>`;
   home.appendChild(d);$('ifrRef').value=iso(new Date());
   $('ifrRef').onchange=renderIfrPanel;d.ontoggle=renderIfrPanel;$('ifrBatch').onclick=registerIfrBatch;
-  $('ifrFile').onchange=async e=>{if(e.target.files[0])await importIfrFile(e.target.files[0]);e.target.value=''};
+  $('ifrFile').onchange=async e=>{if(e.target.files[0])try{await importIfrFile(e.target.files[0])}catch(err){alert(err.message||'Erro ao ler o arquivo IFR.')}e.target.value=''};
   $('ifrUndo').onclick=()=>{const last=ifrList().map(r=>String(r.id).match(/^ifrimp\d+/)?.[0]).filter(Boolean).sort().pop();if(!last)return alert('Não há importação para desfazer.');
-   if(!confirm('Apagar os IFRs da última importação?'))return;state.reminders=state.reminders.filter(r=>!String(r.id).startsWith(last+'-'));save();renderIfrPanel()};
+   if(!confirm('Apagar os IFRs da última importação?'))return;state.reminders=state.reminders.filter(r=>!String(r.id).startsWith(last+'-'));state.ifrReports=(state.ifrReports||[]).filter(r=>r.id!==last);save();renderIfrPanel()};
  }
  renderIfrPanel();
 }
