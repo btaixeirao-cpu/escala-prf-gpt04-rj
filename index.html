@@ -276,7 +276,7 @@ main button.secondary{background:transparent;border:1.5px solid var(--line-stron
 <button class="tab active destaque-nav" data-tab="individual"><span class="nav-ico">⌂</span><span>Meu Plantão</span></button><button class="tab destaque-nav" data-tab="disponibilidade"><span class="nav-ico">◷</span><span>Disponibilidade</span></button><button class="tab" data-tab="gestao"><span class="nav-ico">▤</span><span>Gestão e Escala</span></button><button class="tab" data-tab="operadores"><span class="nav-ico">♙</span><span>Operadores</span></button><button class="tab" data-tab="config"><span class="nav-ico">⚙</span><span>Configurações</span></button><button class="tab" data-tab="supervisao"><span class="nav-ico">◈</span><span>Supervisão</span></button>
 </div>
 <section id="gestao" class="panel">
-<div class="card" id="monthlyQuotaAdminCard" style="margin-top:12px"><div class="row between"><div><h2>⚙️ Ajustar carga horária mensal</h2><p class="small">Defina ou restaure a meta mensal dos operadores. O cálculo automático desconta feriados nacionais e dias úteis de férias aprovadas. Esta área é exclusiva do administrador.</p></div><span class="pill" id="quotaStatus">Calculando…</span></div><div class="grid" style="margin-top:10px"><div><label for="quotaMonth">Mês</label><select id="quotaMonth"></select></div><div><label for="quotaYear">Ano</label><select id="quotaYear"></select></div><div><label for="quotaTarget">Meta mensal (horas)</label><input id="quotaTarget" type="number" min="0" max="400" step="0.5"></div></div><div class="actions" style="margin-top:8px"><button type="button" class="secondary" id="quotaAuto">Usar carga automática</button><button type="button" class="good" id="quotaSave">Salvar ajuste</button></div><div class="grid duty-counts" style="margin-top:12px"><div class="personal-tile"><strong id="quotaScheduled">0h</strong><span>Horas na escala</span></div><div class="personal-tile"><strong id="quotaShifts">0</strong><span>Plantões escalados</span></div><div class="personal-tile"><strong id="quotaRequired">0</strong><span>Plantões necessários</span></div><div class="personal-tile"><strong id="quotaRemaining">0</strong><span>Plantões que faltam</span></div></div><div id="quotaMessage" class="small" style="margin-top:12px;font-weight:700"></div><p class="small" style="margin-top:8px">Cada plantão contabiliza 16h de serviço + 1h30 de crédito = <b>17h30</b>. A meta e o saldo são recalculados quando a escala muda.</p></div>
+<div class="card" id="monthlyQuotaAdminCard" style="margin-top:12px"><div class="row between"><div><h2>⚙️ Ajustar carga horária mensal</h2><p class="small">Defina uma meta mensal geral, aplicada a todos os operadores. O sistema calcula automaticamente a carga-base e ajusta a meta individual de cada usuário conforme os dias úteis de férias aprovadas. Esta área é exclusiva do administrador.</p></div><span class="pill" id="quotaStatus">Calculando…</span></div><div class="grid" style="margin-top:10px"><div><label for="quotaMonth">Mês</label><select id="quotaMonth"></select></div><div><label for="quotaYear">Ano</label><select id="quotaYear"></select></div><div><label for="quotaTarget">Meta mensal (horas)</label><input id="quotaTarget" type="number" min="0" max="400" step="0.5"></div></div><div class="actions" style="margin-top:8px"><button type="button" class="secondary" id="quotaAuto">Usar carga automática</button><button type="button" class="good" id="quotaSave">Salvar ajuste</button></div><div class="grid duty-counts" style="margin-top:12px"><div class="personal-tile"><strong id="quotaScheduled">0h</strong><span>Horas na escala do operador selecionado</span></div><div class="personal-tile"><strong id="quotaShifts">0</strong><span>Plantões escalados</span></div><div class="personal-tile"><strong id="quotaRequired">0</strong><span>Plantões necessários</span></div><div class="personal-tile"><strong id="quotaRemaining">0</strong><span>Plantões que faltam</span></div></div><div id="quotaMessage" class="small" style="margin-top:12px;font-weight:700"></div><p class="small" style="margin-top:8px">Cada plantão contabiliza 16h de serviço + 1h30 de crédito = <b>17h30</b>. A meta e o saldo são recalculados quando a escala muda.</p></div>
 <div class="card schedule-primary"><div class="row between schedule-heading"><div class="row schedule-title-actions"><h2>📅 Escala do grupo</h2><button id="generate" class="secondary" type="button">Gerar anual</button><button id="generateMonth" class="generate-month-quick secondary" type="button" title="Gerar escala mensal">▦ Gerar mensal</button></div><div class="row"><button class="secondary" id="prevMonth">‹</button><select id="monthSelect" style="width:auto"></select><select id="yearSelect" style="width:auto"></select><button class="secondary" id="nextMonth">›</button></div></div><div class="row between" style="margin:10px 0 12px;gap:8px"><div class="row small"><span class="pill gold">Final de semana</span><span class="pill red">Feriado nacional</span><span class="pill">Plantão agendado</span></div><div class="actions"><button type="button" class="secondary" id="downloadSchedule">⬇ Baixar escala</button><button type="button" class="good" id="uploadSchedule">⬆ Enviar escala</button><input id="scheduleFile" type="file" accept=".csv,text/csv,.txt,text/plain" hidden></div></div><p class="small" style="margin:-4px 0 10px">Baixe a escala para compartilhar ou importe uma tabela externa no padrão: Data · Operadores · Inicio.</p><div class="calendar" id="calendar"></div><details class="schedule-note"><summary>Como usar a escala</summary><p class="small">Toque em qualquer dia para adicionar, editar ou remover um plantão. O gerador automático usa apenas segunda a sexta; fins de semana podem ser cadastrados manualmente. Os feriados nacionais cadastrados aparecem em vermelho.</p></details></div>
 <details class="more-personal"><summary>⚠ Dias em risco · antecipe faltas de equipe <span id="riskBadge" class="pill red" style="display:none"></span></summary><div class="details-content"><div class="card"><h2>Dias em risco</h2><p class="small">Mostra os dias úteis em que faltam operadores. Com menos de 3 disponíveis, o dia é ignorado pela escala. Também lista plantões já marcados com alguém indisponível (férias, missão, IFR ou indisponibilidade).</p><div class="grid"><div><label for="riskMonth">Mês</label><select id="riskMonth"></select></div><div><label for="riskYear">Ano</label><select id="riskYear"></select></div></div><div id="riskPanel" style="margin-top:12px"></div></div></div></details>
 <details class="more-personal" id="equilibrioDetails"><summary>⚖ Equilíbrio da carga · quem está acima ou abaixo</summary><div class="details-content"><div class="card"><h2>Equilíbrio da carga</h2><p class="small">Compara cada operador com a média do grupo em plantões, sábados, feriados e horas.</p><div class="grid"><div><label for="eqYear">Ano</label><select id="eqYear"></select></div><div><label for="eqPeriod">Período</label><select id="eqPeriod"><option value="year">Ano inteiro</option><option value="past">Já realizado (até hoje)</option><option value="future">Previsto (de hoje em diante)</option></select></div></div><div id="eqPanel" style="margin-top:12px"></div></div></div></details>
@@ -352,8 +352,13 @@ main button.secondary{background:transparent;border:1.5px solid var(--line-stron
  <div id="personalMonthGrid" class="calendar"></div><div id="personalAgendaList" style="display:none;margin-top:12px"></div>
 
 </div>
-<div class="card" id="weekCard"><h3>📲 Resumo semanal</h3>
-<select id="weekPick"><option value="0">Semana atual</option><option value="1" selected>Próxima semana</option></select>
+<div class="card" id="weekCard"><h3>📲 Resumo dos plantões</h3>
+<label for="weekPick">Período da escala</label>
+<select id="weekPick" style="width:100%;margin-top:6px">
+<option value="week">Escala da semana</option>
+<option value="month">Escala mensal</option>
+<option value="year">Escala anual</option>
+</select>
 <textarea id="weekText" rows="10" readonly style="width:100%;margin-top:8px"></textarea>
 <button type="button" class="good" id="weekSend" style="margin-top:8px">Enviar pelo WhatsApp</button></div>
 <div class="card" id="vacationCard"><div class="row between"><div><h2>🏖️ Minhas férias</h2><p class="small">Cadastre o período das suas férias. Elas bloqueiam seus plantões na escala assim que forem aprovadas.</p></div><button type="button" class="good vac-open">Cadastrar férias</button></div><div id="vacList" class="small" style="margin-top:8px">Carregando...</div></div>
@@ -1181,39 +1186,66 @@ function renderVacations(){$("vacationList").innerHTML=state.vacations.map((v,i)
 function removeVacation(i){const v=state.vacations[i];if(v)audit("ausencia","Férias removidas",{operador:v.op,periodo:fmt(v.start)+" a "+fmt(v.end)});state.vacations.splice(i,1);save();}
 function vacationDays(id,y,m){let set=new Set();state.vacations.filter(v=>v.op===id).forEach(v=>{let a=date(v.start),b=date(v.end);for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1))if(d.getFullYear()===y&&d.getMonth()===m)set.add(iso(d))});return set}
 function quotaKey(op,y,m){return `${op}:${y}-${String(m+1).padStart(2,'0')}`;}
-function automaticMonthlyTarget(y,m,op){const base=workingDays(y,m)*8;if(!op)return base;const vacationCredit=[...vacationDays(op,y,m)].filter(key=>{const d=date(key);return d.getDay()!==0&&d.getDay()!==6&&!holidays[key]}).length*8;return Math.max(0,base-vacationCredit);}
+function generalQuotaKey(y,m){return `geral:${y}-${String(m+1).padStart(2,'0')}`;}
+function automaticMonthlyTarget(y,m,op){
+ const base=workingDays(y,m)*8;
+ if(!op)return base;
+ const vacationCredit=[...vacationDays(op,y,m)].filter(key=>{
+  const d=date(key);return d.getDay()!==0&&d.getDay()!==6&&!holidays[key];
+ }).length*8;
+ return Math.max(0,base-vacationCredit);
+}
 function renderMonthlyQuota(){
- const op=$('individualOperator')?.value;if(!op)return;
+ const op=$('individualOperator')?.value;
  const month=Number($('quotaMonth')?.value??personalCalendarDate.getMonth()),year=Number($('quotaYear')?.value??personalCalendarDate.getFullYear());
- const key=quotaKey(op,year,month),saved=state.monthlyTargets?.[key],automatic=automaticMonthlyTarget(year,month,op),target=Number.isFinite(Number(saved))?Number(saved):automatic;
- const shifts=state.shifts.filter(x=>x.ops.includes(op)&&x.date.startsWith(`${year}-${String(month+1).padStart(2,'0')}`)).length;
+ const key=generalQuotaKey(year,month),saved=state.monthlyTargets?.[key];
+ const automatic=workingDays(year,month)*8;
+ const generalTarget=Number.isFinite(Number(saved))?Number(saved):automatic;
+ const vacationCredit=op?[...vacationDays(op,year,month)].filter(day=>{
+  const d=date(day);return d.getDay()!==0&&d.getDay()!==6&&!holidays[day];
+ }).length*8:0;
+ const target=Math.max(0,generalTarget-vacationCredit);
+ const shifts=op?state.shifts.filter(x=>x.ops.includes(op)&&x.date.startsWith(`${year}-${String(month+1).padStart(2,'0')}`)).length:0;
  const perShift=(Number(state.config.hours)||16)+(Number(state.config.credit)||1.5),scheduled=shifts*perShift,required=target>0?Math.ceil(target/perShift):0,remaining=Math.max(0,required-shifts),difference=scheduled-target;
- $('quotaTarget').value=target; $('quotaScheduled').textContent=`${scheduled.toFixed(1)}h`; $('quotaShifts').textContent=String(shifts); $('quotaRequired').textContent=String(required); $('quotaRemaining').textContent=String(remaining);
+ $('quotaTarget').value=generalTarget;
+ $('quotaScheduled').textContent=op?`${scheduled.toFixed(1)}h`:'—';
+ $('quotaShifts').textContent=op?String(shifts):'—';
+ $('quotaRequired').textContent=op?String(required):'—';
+ $('quotaRemaining').textContent=op?String(remaining):'—';
  const status=$('quotaStatus'),msg=$('quotaMessage');
- if(difference>=0){status.textContent=difference===0?'Meta alcançada':'Meta ultrapassada';status.className='pill '+(difference===0?'ok':'gold');msg.textContent=difference===0?'✅ Carga horária mensal alcançada.':`✅ Meta alcançada e ultrapassada em ${difference.toFixed(1)} horas.`;msg.style.color=difference===0?'#16834a':'#a66a00';}
- else{status.textContent='Meta pendente';status.className='pill red';msg.textContent=`⚠️ Ainda necessita escolher ${remaining} plantão${remaining===1?'':'ões'} para bater a meta da carga horária do mês. Faltam ${(target-scheduled).toFixed(1)} horas.`;msg.style.color='#b42318';}
+ status.textContent='Meta geral do grupo';status.className='pill ok';
+ msg.textContent=`Meta geral: ${generalTarget.toFixed(1)}h por operador. A carga individual será ajustada automaticamente conforme os dias úteis de férias aprovadas.`;
+ msg.style.color='';
  $('userQuotaMonth').textContent=new Date(year,month,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
  $('userQuotaTarget').textContent=`${target.toFixed(1)}h`;
  $('userQuotaScheduled').textContent=`${scheduled.toFixed(1)}h`;
  $('userQuotaShifts').textContent=String(shifts);
  $('userQuotaRequired').textContent=String(required);
  $('userQuotaRemaining').textContent=String(remaining);
- $('userQuotaStatus').textContent=status.textContent;
- $('userQuotaMessage').textContent=msg.textContent;
- const ttfo=monthlyWorkBreakdown(op,year,month);
+ const userStatus=difference>=0?'Meta alcançada':'Meta pendente';
+ $('userQuotaStatus').textContent=op?userStatus:'Aguardando operador';
+ $('userQuotaMessage').textContent=op?(difference>=0?'✅ Carga horária mensal alcançada.':`⚠️ Faltam ${(target-scheduled).toFixed(1)} horas (${remaining} plantões estimados) para atingir sua meta individual.`):'Selecione seu vínculo de operador para consultar a carga individual.';
+ const ttfo=op?monthlyWorkBreakdown(op,year,month):{ttfo:0,missing:24,otherService:0,ifr:0,total:0,count:0,excess:0};
  $('userTtfoDone').textContent=ttfo.ttfo.toFixed(1)+'h';$('userTtfoMissing').textContent=ttfo.missing.toFixed(1)+'h';$('userOtherService').textContent=ttfo.otherService.toFixed(1)+'h';$('userIfrCredit').textContent=ttfo.ifr.toFixed(1)+'h';$('userTotalCredited').textContent=ttfo.total.toFixed(1)+'h';
  $('userTtfoMessage').textContent=ttfo.missing>0?`Faltam ${ttfo.missing.toFixed(1)}h de TTFO para alcançar a meta de 24h (${ttfo.count} plantões × 3h).`:`Meta mensal de TTFO alcançada${ttfo.excess>0?`, com excedente de ${ttfo.excess.toFixed(1)}h`:''}.`;
- $('monthlyQuotaCard').style.display=''; 
- const manual=Object.prototype.hasOwnProperty.call(state.monthlyTargets||{},key);
+ $('monthlyQuotaCard').style.display='';
  const canEdit=hasAccessRole('admin');
- $('monthlyQuotaAdminCard').style.display=canEdit?'':'none'; $('quotaTarget').readOnly=!canEdit;
- $('quotaTarget').title=canEdit?'Ajuste permitido para administrador':'Somente o administrador pode alterar a carga horária mensal';
- $('quotaSave').style.display=canEdit?'':'none';
- $('quotaAuto').style.display=canEdit?'':'none';
- $('quotaAuto').textContent=manual?'Restaurar carga automática':'Carga automática ativa';
+ $('monthlyQuotaAdminCard').style.display=canEdit?'':'none';$('quotaTarget').readOnly=!canEdit;
+ $('quotaTarget').title=canEdit?'Ajuste da meta geral, aplicado a todos os operadores':'Somente o administrador pode alterar a carga horária mensal';
+ $('quotaSave').style.display=canEdit?'':'none';$('quotaAuto').style.display=canEdit?'':'none';
+ $('quotaAuto').textContent=Object.prototype.hasOwnProperty.call(state.monthlyTargets||{},key)?'Restaurar carga automática':'Carga automática ativa';
 }
-function saveMonthlyQuota(){if(!hasAccessRole('admin'))return alert('Somente o administrador pode alterar a carga horária mensal.');const op=$('individualOperator')?.value;if(!op)return;const m=Number($('quotaMonth').value),y=Number($('quotaYear').value),value=Number($('quotaTarget').value);if(!Number.isFinite(value)||value<0||value>400)return alert('Informe uma meta válida entre 0 e 400 horas.');state.monthlyTargets=state.monthlyTargets||{};state.monthlyTargets[quotaKey(op,y,m)]=value;save();renderMonthlyQuota();}
-function resetMonthlyQuota(){if(!hasAccessRole('admin'))return alert('Somente o administrador pode alterar a carga horária mensal.');const op=$('individualOperator')?.value;if(!op)return;const m=Number($('quotaMonth').value),y=Number($('quotaYear').value);delete (state.monthlyTargets||{})[quotaKey(op,y,m)];save();renderMonthlyQuota();}
+function saveMonthlyQuota(){
+ if(!hasAccessRole('admin'))return alert('Somente o administrador pode alterar a carga horária mensal.');
+ const m=Number($('quotaMonth').value),y=Number($('quotaYear').value),value=Number($('quotaTarget').value);
+ if(!Number.isFinite(value)||value<0||value>400)return alert('Informe uma meta válida entre 0 e 400 horas.');
+ state.monthlyTargets=state.monthlyTargets||{};state.monthlyTargets[generalQuotaKey(y,m)]=value;save();renderMonthlyQuota();
+}
+function resetMonthlyQuota(){
+ if(!hasAccessRole('admin'))return alert('Somente o administrador pode alterar a carga horária mensal.');
+ const m=Number($('quotaMonth').value),y=Number($('quotaYear').value);
+ delete (state.monthlyTargets||{})[generalQuotaKey(y,m)];save();renderMonthlyQuota();
+}
 function renderBank(){
  const month=Number($('bankMonthSelect')?.value??new Date().getMonth());
  const year=Number($('bankYearSelect')?.value??new Date().getFullYear());
@@ -1472,24 +1504,58 @@ function calcVacationEnd(start,days){
  d.setDate(d.getDate()+n-1);
  return iso(d);
 }
-// Resumo semanal para o grupo (segunda a domingo).
-function weekSummary(offset){
- const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7+7*offset);
- const first=iso(d),end=new Date(d);end.setDate(end.getDate()+6);const last=iso(end);
+// Resumo dos plantões para compartilhamento: semanal, mensal ou anual.
+function weekSummary(period='week'){
+ const today=new Date();today.setHours(12,0,0,0);
+ let first=new Date(today),last=new Date(today),label='';
+ if(period==='week'){
+  first.setDate(first.getDate()-(first.getDay()+6)%7);
+  last=new Date(first);last.setDate(last.getDate()+6);
+  label='Escala da semana';
+ }else if(period==='month'){
+  first=new Date(today.getFullYear(),today.getMonth(),1,12);
+  last=new Date(today.getFullYear(),today.getMonth()+1,0,12);
+  label='Escala mensal';
+ }else{
+  first=new Date(today.getFullYear(),0,1,12);
+  last=new Date(today.getFullYear(),11,31,12);
+  label='Escala anual';
+ }
+ const firstISO=iso(first),lastISO=iso(last);
  const days=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
- const lines=state.shifts.filter(s=>s.date>=first&&s.date<=last&&s.ops.length).sort((a,b)=>a.date.localeCompare(b.date)).map(s=>{
-  const start=s.start||state.config.start||'07:00',[hh,mm]=start.split(':').map(Number),total=(hh*60+mm+(Number(state.config.hours)||16)*60)%1440;
-  const stop=String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
-  return `*${days[date(s.date).getDay()]} ${fmt(s.date)}* (${start} às ${stop})\n${s.ops.map(nameOf).join(', ')}`;
- });
- return `*Escala de ${fmt(first)} a ${fmt(last)}*\n\n${lines.join('\n\n')||'Sem plantões nesta semana.'}`;
+ const monthNames=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+ const shifts=state.shifts.filter(sh=>sh.date>=firstISO&&sh.date<=lastISO&&sh.ops.length)
+  .sort((a,b)=>a.date.localeCompare(b.date));
+ const lines=[];
+ if(period==='year'){
+  let currentMonth=-1;
+  shifts.forEach(sh=>{
+   const dt=date(sh.date),mi=dt.getMonth();
+   if(mi!==currentMonth){lines.push('',`*${monthNames[mi].toUpperCase()}*`);currentMonth=mi;}
+   const start=sh.start||state.config.start||'07:00',[hh,mm]=start.split(':').map(Number);
+   const total=(hh*60+mm+(Number(state.config.hours)||16)*60)%1440;
+   const stop=String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
+   lines.push(`*${days[dt.getDay()]} ${fmt(sh.date)}* (${start} às ${stop})\n${sh.ops.map(nameOf).join(', ')}`);
+  });
+ }else{
+  shifts.forEach(sh=>{
+   const dt=date(sh.date),start=sh.start||state.config.start||'07:00',[hh,mm]=start.split(':').map(Number);
+   const total=(hh*60+mm+(Number(state.config.hours)||16)*60)%1440;
+   const stop=String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
+   lines.push(`*${days[dt.getDay()]} ${fmt(sh.date)}* (${start} às ${stop})\n${sh.ops.map(nameOf).join(', ')}`);
+  });
+ }
+ const periodLabel=period==='week'?`${fmt(firstISO)} a ${fmt(lastISO)}`:period==='month'?`${monthNames[today.getMonth()]} de ${today.getFullYear()}`:`Ano ${today.getFullYear()}`;
+ return `*${label} — ${periodLabel}*\n\n${lines.join('\n\n').trim()||'Sem plantões cadastrados neste período.'}`;
 }
 document.addEventListener('click',e=>{
  if(e.target.id!=='weekSend')return;
- const text=weekSummary(Number($('weekPick').value));$('weekText').value=text;
+ const text=weekSummary($('weekPick').value);$('weekText').value=text;
  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
 });
-document.addEventListener('change',e=>{if(e.target.id==='weekPick')$('weekText').value=weekSummary(Number(e.target.value))});
+document.addEventListener('change',e=>{
+ if(e.target.id==='weekPick')$('weekText').value=weekSummary(e.target.value);
+});
 // ===== Menu do administrador agrupado =====
 const moved=[];
 function moveTo(el,box){if(!el||!box)return;const mark=document.createComment('origem');el.before(mark);box.appendChild(el);moved.push([el,mark])}
@@ -1884,14 +1950,21 @@ $("monthSelect").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">$
 $("yearSelect").innerHTML=Array.from({length:15},(_,i)=>`<option>${new Date().getFullYear()-2+i}</option>`).join("");$("monthSelect").onchange=()=>{viewMonth=Number($("monthSelect").value);renderCalendar()};$("yearSelect").onchange=()=>{viewYear=Number($("yearSelect").value);renderCalendar()};
 $("prevMonth").onclick=()=>{viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--}renderCalendar()};$("nextMonth").onclick=()=>{viewMonth++;if(viewMonth>11){viewMonth=0;viewYear++}renderCalendar()};
 $("export").onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});download(blob,"backup_escala_prf.json")};
-$("downloadSchedule").onclick=downloadScheduleCsv;$("uploadSchedule").onclick=()=>$ ("scheduleFile").click();$("scheduleFile").onchange=handleScheduleUpload;
+$("downloadSchedule").onclick=()=>{$("scheduleDownloadModal").style.display="flex"};$("downloadMonthlySchedule").onclick=()=>downloadScheduleCsv("monthly");$("downloadAnnualSchedule").onclick=()=>downloadScheduleCsv("annual");$("closeScheduleDownload").onclick=()=>$("scheduleDownloadModal").style.display="none";$("scheduleDownloadModal").onclick=e=>{if(e.target.id==="scheduleDownloadModal")e.currentTarget.style.display="none"};$("uploadSchedule").onclick=()=>$ ("scheduleFile").click();$("scheduleFile").onchange=handleScheduleUpload;
 
 }
 
-function downloadScheduleCsv(){
- const rows=[["Data","Operadores","Inicio"],...state.shifts.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(sh=>[sh.date,names(sh.ops),sh.start||state.config.start])];
- const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
- download(new Blob(["\ufeff"+csv],{type:'text/csv;charset=utf-8'}),'escala_prf.csv');
+function downloadScheduleCsv(period='monthly'){
+ const year=viewYear,month=viewMonth;
+ const filtered=state.shifts.filter(sh=>{
+  const d=String(sh.date||'');
+  return period==='annual'?d.startsWith(String(year)):d.startsWith(`${year}-${String(month+1).padStart(2,'0')}`);
+ }).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const rows=[["Data","Operadores","Inicio"],...filtered.map(sh=>[sh.date,names(sh.ops),sh.start||state.config.start])];
+ const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\r\\n');
+ const periodName=period==='annual'?'anual':`mensal_${String(month+1).padStart(2,'0')}`;
+ download(new Blob(["\\ufeff"+csv],{type:'text/csv;charset=utf-8'}),`escala_prf_${periodName}_${year}.csv`);
+ $("scheduleDownloadModal").style.display="none";
 }
 function parseScheduleCsv(text){
  const delimiter=(text.split(/\r?\n/,1)[0].match(/;/g)||[]).length >= (text.split(/\r?\n/,1)[0].match(/,/g)||[]).length?';':',';
@@ -2263,7 +2336,7 @@ function setupExtras(){
 }
 function renderExtras(){
  renderNextShift();
- if($('weekText'))$('weekText').value=weekSummary(Number($('weekPick').value));
+ if($('weekText'))$('weekText').value=weekSummary($('weekPick').value);
  if(!extrasWired)setupExtras();
  renderRisk();renderBalance();renderVacList();renderExtraForm();renderSwapForm();
  if(!swapsLoadedOnce&&authUser&&authProfile?.ativo){swapsLoadedOnce=true;loadMySwaps();loadMyAvisos();loadMyVacRequests();loadMyExtras();if(hasAccessRole('admin')){renderSwapsAdmin();renderExtraAdmin()}}
@@ -3024,4 +3097,16 @@ html[data-tema="escuro"]{--me:#4ade80}
 #calendar .schedule-calendar-team .schedule-operator-name.is-profile-operator,#adminCalendar .schedule-calendar-team .schedule-operator-name.is-profile-operator,#personalMonthGrid .personal-shift-assignment .schedule-operator-name.is-profile-operator{color:#86efac!important}
 #leaveSubmit:disabled{opacity:.45;cursor:not-allowed}
 </style>
+<div id="scheduleDownloadModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.58);padding:20px;align-items:center;justify-content:center">
+ <div style="background:var(--card,#fff);color:var(--text,inherit);border-radius:14px;padding:20px;max-width:420px;width:100%;box-shadow:0 12px 40px #0004">
+  <h3 style="margin-top:0">Baixar escala</h3>
+  <p class="small">Escolha o período que deseja exportar.</p>
+  <p class="small" style="padding:10px;border-radius:8px;background:var(--soft,#f1f5f9)"><b>⚠ Atenção:</b> o arquivo representa a escala cadastrada no momento do download. Ela poderá sofrer alterações posteriormente. Consulte o sistema para verificar a versão atualizada.</p>
+  <div class="actions" style="flex-wrap:wrap">
+   <button type="button" id="downloadMonthlySchedule">Baixar mensal</button>
+   <button type="button" class="good" id="downloadAnnualSchedule">Baixar anual</button>
+   <button type="button" class="secondary" id="closeScheduleDownload">Cancelar</button>
+  </div>
+ </div>
+</div>
 </body></html>
