@@ -198,6 +198,7 @@ main button.secondary{background:transparent;border:1.5px solid var(--line-stron
 #pendingCard.has{background:#ffcc00;border-color:#ffcc00;color:#002b5c}
 @media(max-width:760px){header h1,header p{padding-right:56px}#themeToggle{right:12px!important;left:auto!important}}
 </style>
+<style>body:not(.modo-admin) #adminApproval,body:not(.modo-admin) #leaveRequestsAdmin{display:none!important}</style>
 </head>
 <body>
 
@@ -1560,6 +1561,25 @@ function refreshPending(){
 }
 setInterval(refreshPending,60000);
 document.addEventListener('visibilitychange',refreshPending);
+// Modo Usuário sem seletor; administrador sem a aba "Meu Plantão".
+function applyRoleView(admin){
+ document.body.classList.toggle('modo-admin',admin);
+ const sel=$('individualOperator'),me=authProfile?.operador_id,card=sel?.closest('#individual > .card');
+ const own=activeWorkspaceMode==='user'&&me&&[...sel.options].some(o=>o.value===String(me));
+ if(own&&sel.value!==String(me)){sel.value=String(me);sel.dispatchEvent(new Event('change',{bubbles:true}))}
+ if(card)card.hidden=!!own;
+ const tab=document.querySelector('.tab[data-tab="individual"]');if(tab)tab.hidden=admin;
+ const modal=$('personalEventModal');if(modal)document.body.appendChild(modal);
+ if(!admin)return;
+ if(!$('registerCard')){
+  const c=document.createElement('div');c.className='card';c.id='registerCard';
+  c.innerHTML='<h3>Registrar para um operador</h3><p class="small">Missão, IFR, férias ou lembrete.</p><label>Operador<select id="registerOp"></select></label><label>Data<input type="date" id="registerDate"></label><button type="button" class="good" id="registerGo" style="margin-top:10px">Registrar</button>';
+  $('ausencias').prepend(c);
+  $('registerGo').onclick=()=>{const d=$('registerDate').value,op=$('registerOp').value;if(!op||!d)return alert('Escolha o operador e a data.');
+   $('individualOperator').value=op;$('individualOperator').dispatchEvent(new Event('change',{bubbles:true}));openPersonalEvent(d)};
+ }
+ const r=$('registerOp'),keep=r.value;r.innerHTML=sel.innerHTML;r.value=keep||sel.value;
+}
 function historyBlocks(){return {avisosAdminDetails:$('avisosAdminDetails'),auditDetails:$('auditDetails'),scheduleHistory:$('scheduleHistoryList')?.closest('details')}}
 function showHistory(){Object.entries(historyBlocks()).forEach(([k,el])=>{if(!el)return;el.hidden=k!==$('histFilter').value;if(!el.hidden){el.open=true;$('auditRefresh')&&k==='auditDetails'&&$('auditRefresh').click();k==='avisosAdminDetails'&&$('avisosAdminRefresh')?.click()}})}
 function arrangeMenu(admin){
@@ -1602,8 +1622,8 @@ document.addEventListener('click',e=>{
 const openWorkspace=setWorkspaceMode;
 setWorkspaceMode=async function(mode){
  await openWorkspace(mode);
- try{const saved=sessionStorage.getItem('escalaAba'),admin=activeWorkspaceMode==='admin';arrangeMenu(admin);renderNextShift();sessionStorage.setItem('escalaModo',activeWorkspaceMode);
-  if(admin){if(saved&&$(saved))openPanel(saved);else openPanel('adminHome')}else{const t=document.querySelector(`.tab[data-tab="${saved}"]`);if(t&&!t.hidden&&t.style.display!=='none')t.click()}}catch(err){console.warn('menu',err)}
+ try{const saved=sessionStorage.getItem('escalaAba'),admin=activeWorkspaceMode==='admin';arrangeMenu(admin);applyRoleView(admin);renderNextShift();sessionStorage.setItem('escalaModo',activeWorkspaceMode);
+  if(admin){if(saved&&saved!=='individual'&&$(saved))openPanel(saved);else openPanel('adminHome')}else{const t=document.querySelector(`.tab[data-tab="${saved}"]`);if(t&&!t.hidden&&t.style.display!=='none')t.click()}}catch(err){console.warn('menu',err)}
 };
 function setup(){
  // Navegação registrada primeiro: evita que uma falha em outro controle
