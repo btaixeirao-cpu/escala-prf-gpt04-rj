@@ -188,6 +188,16 @@ main button.secondary{background:transparent;border:1.5px solid var(--line-stron
 .tabs{position:fixed;z-index:40;left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));margin:0}
 .tabs .tab{flex:1;flex-direction:column;align-items:center;min-width:0;padding:6px 2px;font-size:11px}}
 </style>
+
+<style id="admin-command-center-styles">
+.admin-welcome{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px;border-radius:18px;background:linear-gradient(120deg,#102a40,#1b4963);color:#fff;margin:4px 0 16px}.admin-welcome h2{margin:5px 0 6px;font-size:clamp(22px,4vw,30px)}.admin-welcome p{margin:0;color:#d4e3ed;font-size:13px}.admin-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#f2ca45}.admin-mark{display:grid;place-items:center;width:58px;height:58px;border-radius:17px;background:#ffffff18;color:#f4d15b;font-size:30px}.admin-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.admin-shortcuts button{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;padding:17px;border:1px solid var(--line);border-radius:14px;background:var(--card,white);color:var(--ink);cursor:pointer;min-height:106px;box-shadow:0 3px 12px #10243a08}.admin-shortcuts button:active{transform:scale(.99)}.admin-shortcuts b{font-size:14px}.admin-shortcuts small{font-size:12px;line-height:1.45;color:var(--muted,#65758a)}.admin-note{display:flex;flex-direction:column;gap:5px;margin:14px 0 20px;padding:14px 16px;border-left:3px solid #d8ad26;border-radius:10px;background:#f5f7fa;color:#26394b;font-size:12px}.admin-tool-list{display:grid;gap:8px;margin-top:12px}.admin-tool-list button{display:flex;justify-content:space-between;align-items:center;text-align:left}.admin-tool-list button span{font-size:20px}@media(max-width:650px){.admin-shortcuts{grid-template-columns:1fr 1fr;gap:8px}.admin-shortcuts button{padding:13px;min-height:112px}.admin-shortcuts b{font-size:12px}.admin-shortcuts small{font-size:11px}.admin-welcome{padding:18px}.admin-mark{width:48px;height:48px}}
+</style>
+<style>
+.admin-welcome h2{color:#fff!important}
+#pendingCard{display:block;width:100%;margin:0 0 12px;padding:14px;text-align:left;font-weight:700;border-radius:12px;border:1px solid var(--line-strong);background:transparent;color:var(--ink)}
+#pendingCard.has{background:#ffcc00;border-color:#ffcc00;color:#002b5c}
+@media(max-width:760px){header h1,header p{padding-right:56px}#themeToggle{right:12px!important;left:auto!important}}
+</style>
 </head>
 <body>
 
@@ -221,7 +231,6 @@ main button.secondary{background:transparent;border:1.5px solid var(--line-stron
   </div>
  </div>
 </div>
-<div id="workspaceIdentity" class="workspace-identity" aria-live="polite"><span class="workspace-kicker">AMBIENTE DE TRABALHO</span><strong id="workspaceTitle">Meu Espaço</strong><span id="workspaceDescription">Sua escala, agenda e informações pessoais.</span></div>
 <div id="authUserBar"><span id="authUserLabel"></span><button id="authSignout" type="button">Sair</button></div>
 <div id="roleModeBar" aria-label="Alternar ambiente">
  <div><strong id="roleModeIdentity">Conta autenticada</strong><div class="role-mode-caption" id="roleModeCaption">Escolha o ambiente de trabalho.</div></div>
@@ -471,12 +480,6 @@ function updateWorkspaceControls(){
  bar.style.display="flex";
  $("roleModeIdentity").textContent=`${authProfile.nome||authUser?.email||"Usuário"} · ${authUser?.email||""}`;
  $("roleModeCaption").textContent=`Ambiente atual: ${workspaceLabel(activeWorkspaceMode)}`;
- const identity=$("workspaceIdentity"),title=$("workspaceTitle"),description=$("workspaceDescription");
- document.body.classList.toggle("workspace-admin",activeWorkspaceMode==="admin");
- document.body.classList.toggle("workspace-user",activeWorkspaceMode==="user");
- document.body.classList.toggle("workspace-supervisor",activeWorkspaceMode==="supervisor");
- if(title)title.textContent=activeWorkspaceMode==="admin"?"Central de Comando":activeWorkspaceMode==="supervisor"?"Painel de Supervisão":"Meu Espaço";
- if(description)description.textContent=activeWorkspaceMode==="admin"?"Gestão da equipe, escala, aprovações e indicadores administrativos.":activeWorkspaceMode==="supervisor"?"Consulta e acompanhamento da escala.":"Sua escala, agenda, disponibilidade e informações pessoais.";
  bar.querySelectorAll("[data-workspace-mode]").forEach(btn=>{
   const mode=btn.dataset.workspaceMode;
   btn.style.display=allowed.includes(mode)?"inline-flex":"none";
@@ -583,8 +586,6 @@ async function setWorkspaceMode(mode){
   // Preserve a aba atual quando o modo do operador for reaplicado (ex.: após
   // atualização de sessão/sincronização). Não forçar Meu Plantão a cada refresh.
   const tabs=[...document.querySelectorAll(".tab[data-tab]")];
-  const availUserTab=tabs.find(b=>b.dataset.tab==="disponibilidade");
-  if(availUserTab){const label=availUserTab.querySelector("span:last-child")||availUserTab;if(label)label.textContent="Disponibilidade";}
   const currentPanel=document.querySelector(".panel.active")?.id;
   const keepTab=["individual","disponibilidade"].includes(currentPanel)?currentPanel:"individual";
   tabs.forEach(tab=>{
@@ -619,12 +620,10 @@ async function setWorkspaceMode(mode){
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="supervisao"));
   const sup=tabs.find(b=>b.dataset.tab==="supervisao");tabs.forEach(b=>b.classList.toggle("active",b===sup));
  }else{
-  tabs.forEach(b=>b.style.display=b.dataset.tab==="individual"?"none":"");
+  tabs.forEach(b=>b.style.display="");
   document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
-  const first=$("gestao");if(first)first.classList.add("active");
-  tabs.forEach(b=>b.classList.toggle("active",b.dataset.tab==="gestao"));
-  const availTab=tabs.find(b=>b.dataset.tab==="disponibilidade");
-  if(availTab){const label=availTab.querySelector("span:last-child")||availTab; if(label)label.textContent="Disponibilidade da equipe";}
+  const first=$("adminHome")||$("gestao");if(first)first.classList.add("active");
+  tabs.forEach(b=>b.classList.toggle("active",b.dataset.tab===(first?.id||"gestao")));
  }
  $("adminApproval").style.display=mode==="admin"?"block":"none";
 
@@ -1495,7 +1494,7 @@ function moveTo(el,box){if(!el||!box)return;const mark=document.createComment('o
 function openPanel(id){
  const real=document.querySelector(`.tab[data-tab="${id}"]:not([data-new])`);
  if(real)real.click();else{document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id))}
- const main=['individual','gestao','ausencias','aprovacoes'].includes(id)?id:'mais';
+ const main=id==='gestao'?'adminHome':['individual','adminHome','ausencias','aprovacoes'].includes(id)?id:'mais';
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===main));
  try{sessionStorage.setItem('escalaAba',id)}catch(e){}
  if(id==='ausencias')renderAbsences();
@@ -1517,12 +1516,14 @@ function renderAbsences(){
 function buildMenu(){
  if($('mais'))return;
  const main=document.querySelector('main'),panel=(id,html)=>{const s=document.createElement('section');s.id=id;s.className='panel';s.innerHTML=html;main.appendChild(s)};
- panel('ausencias','<div class="card"><h2>Ausências</h2><select id="absFilter"><option value="">Todos os tipos</option><option>Férias</option><option>Missão</option><option>IFR</option><option>Indisponibilidade</option></select><div id="absList"></div></div>');
- panel('aprovacoes','<div class="card"><h2>Pedidos para aprovar</h2></div>');
- panel('mais','<div class="card"><h2>Mais</h2><div class="actions">'+[['supervisao','Relatórios e envios'],['operadores','Operadores'],['disponibilidade','Disponibilidade'],['historico','Histórico'],['config','Configurações']].map(x=>`<button type="button" class="secondary" data-open="${x[0]}">${x[1]}</button>`).join('')+'</div></div>');
- panel('historico','<div class="card"><h2>Histórico</h2><select id="histFilter"><option value="avisosAdminDetails">Avisos de mudança</option><option value="auditDetails">Registro de alterações</option><option value="scheduleHistory">Atualizações da escala</option></select></div>');
+ panel('adminHome','<div class="admin-welcome"><div><span class="admin-eyebrow">ÁREA RESTRITA</span><h2>Central de Comando</h2><p>Administre a escala, a equipe e as solicitações em um só lugar.</p></div><span class="admin-mark">⚙</span></div><div class="admin-shortcuts"><button type="button" data-open="gestao"><b>📅 Escala e carga horária</b><small>Gerar, revisar e ajustar plantões e metas.</small></button><button type="button" data-open="aprovacoes"><b>✅ Aprovações</b><small>Cadastros, férias, afastamentos e trocas.</small></button><button type="button" data-open="ausencias"><b>🏖️ Ausências</b><small>Consultar férias, missões, IFR e bloqueios.</small></button><button type="button" data-open="operadores"><b>♙ Equipe</b><small>Cadastrar e administrar operadores.</small></button><button type="button" data-open="supervisao"><b>◈ Supervisão e relatórios</b><small>Relatórios e compartilhamento da escala.</small></button><button type="button" data-open="config"><b>⚙ Configurações</b><small>Parâmetros e regras operacionais.</small></button></div><div class="admin-note"><b>Fluxo recomendado</b><span>1. Confira as pendências · 2. Valide ausências · 3. Ajuste e publique a escala.</span></div>');
+ panel('ausencias','<div class="card"><h2>Ausências e impedimentos</h2><p class="small">Consulte férias, missões, IFR e indisponibilidades que afetam a escala.</p><select id="absFilter"><option value="">Todos os tipos</option><option>Férias</option><option>Missão</option><option>IFR</option><option>Indisponibilidade</option></select><div id="absList"></div></div>');
+ panel('aprovacoes','<div class="card"><h2>Central de aprovações</h2><p class="small">Analise solicitações antes de aplicar alterações à escala.</p></div>');
+ panel('mais','<div class="card"><h2>Outras ferramentas</h2><p class="small">Acesse recursos administrativos complementares.</p><div class="admin-tool-list">'+[['supervisao','Relatórios e supervisores'],['operadores','Cadastro de operadores'],['disponibilidade','Calendário de disponibilidade'],['historico','Histórico e auditoria'],['config','Parâmetros da escala']].map(x=>`<button type="button" class="secondary" data-open="${x[0]}">${x[1]} <span>›</span></button>`).join('')+'</div></div>');
+ panel('historico','<div class="card"><h2>Histórico e auditoria</h2><p class="small">Consulte avisos, registros de alterações e atualizações da escala.</p><select id="histFilter"><option value="avisosAdminDetails">Avisos de mudança</option><option value="auditDetails">Registro de alterações</option><option value="scheduleHistory">Atualizações da escala</option></select></div>');
  const bar=document.querySelector('.tab').parentElement;
- [['aprovacoes','✅','Aprovações'],['ausencias','🏖️','Ausências'],['mais','☰','Mais']].forEach(([id,i,n])=>{const b=document.createElement('button');b.type='button';b.className='tab';b.dataset.tab=id;b.dataset.new='1';b.innerHTML=`<span class="nav-ico">${i}</span><span>${n}</span>`;bar.appendChild(b)});
+ [['adminHome','▦','Início'],['aprovacoes','✓','Aprovações'],['ausencias','◷','Ausências'],['mais','☰','Mais']].forEach(([id,i,n])=>{const b=document.createElement('button');b.type='button';b.className='tab';b.dataset.tab=id;b.dataset.new='1';b.innerHTML=`<span class="nav-ico">${i}</span><span>${n}</span>`;bar.appendChild(b)});
+ bar.prepend(bar.querySelector('[data-tab="adminHome"]'));
  document.addEventListener('click',e=>{const t=e.target.closest('[data-new],[data-open]');if(t)openPanel(t.dataset.open||t.dataset.tab)});
  $('absFilter').onchange=renderAbsences;
  $('histFilter').onchange=showHistory;
@@ -1543,23 +1544,41 @@ function orderLayout(){
   byId('monthlyQuotaAdminCard'),()=>[...$('gestao').querySelectorAll(':scope > details')].find(d=>/Gestão geral/.test(d.querySelector('summary').textContent))]);
  if($('generate')&&$('generateMonth'))$('generateMonth').after($('generate'));
 }
+// Pendências no Início, atualizadas a cada minuto.
+function showPending(){
+ const home=$('adminHome'),box=$('aprovacoes');if(!home||!box)return;
+ let card=$('pendingCard');
+ if(!card){card=document.createElement('button');card.type='button';card.id='pendingCard';card.dataset.open='aprovacoes';home.querySelector('.admin-welcome').after(card);
+  new MutationObserver(showPending).observe(box,{childList:true,subtree:true})}
+ const n=[...box.querySelectorAll('button')].filter(b=>/^\W*aprovar/i.test(b.textContent)).length;
+ const text=n?`⚠ ${n} ${n>1?'pedidos aguardando':'pedido aguardando'} aprovação`:'Nenhuma aprovação pendente';
+ if(card.textContent!==text)card.textContent=text;card.classList.toggle('has',n>0);
+}
+function refreshPending(){
+ if(document.visibilityState!=='visible'||activeWorkspaceMode!=='admin'||!authProfile?.ativo)return;
+ renderPendingApprovals();renderLeaveRequestsAdmin();renderSwapsAdmin();renderExtraAdmin();
+}
+setInterval(refreshPending,60000);
+document.addEventListener('visibilitychange',refreshPending);
 function historyBlocks(){return {avisosAdminDetails:$('avisosAdminDetails'),auditDetails:$('auditDetails'),scheduleHistory:$('scheduleHistoryList')?.closest('details')}}
 function showHistory(){Object.entries(historyBlocks()).forEach(([k,el])=>{if(!el)return;el.hidden=k!==$('histFilter').value;if(!el.hidden){el.open=true;$('auditRefresh')&&k==='auditDetails'&&$('auditRefresh').click();k==='avisosAdminDetails'&&$('avisosAdminRefresh')?.click()}})}
 function arrangeMenu(admin){
  buildMenu();
  moved.splice(0).reverse().forEach(([el,mark])=>{mark.replaceWith(el);el.hidden=false});
  document.querySelectorAll('.tab[data-new]').forEach(t=>t.hidden=!admin);
- ['disponibilidade','operadores','config','supervisao'].forEach(id=>{const t=document.querySelector(`.tab[data-tab="${id}"]`);if(t)t.hidden=admin});
+ ['disponibilidade','operadores','config','supervisao','gestao'].forEach(id=>{const t=document.querySelector(`.tab[data-tab="${id}"]`);if(t)t.hidden=admin});
  const g=document.querySelector('.tab[data-tab="gestao"] span:last-child');if(g)g.textContent=admin?'Escala':'Gestão e Escala';
  if($('refreshAll'))$('refreshAll').hidden=true;
  if(!admin){orderLayout();return}
  moveTo($('vacationList')?.closest('.card'),$('ausencias'));
- ['leaveRequestsAdmin','swapsAdminDetails','extraAdminDetails'].forEach(id=>moveTo($(id),$('aprovacoes')));
+ ['adminApproval','leaveRequestsAdmin','swapsAdminDetails','extraAdminDetails'].forEach(id=>moveTo($(id),$('aprovacoes')));
  moveTo($('weekCard'),$('supervisao'));
  moveTo($('makeCallReport')?.closest('.card'),$('supervisao'));
  Object.values(historyBlocks()).forEach(el=>moveTo(el,$('historico')));
  showHistory();
  orderLayout();
+ showPending();
+ renderExtraAdmin();
 }
 // Cartão do próximo plantão.
 function renderNextShift(){
@@ -1584,7 +1603,7 @@ const openWorkspace=setWorkspaceMode;
 setWorkspaceMode=async function(mode){
  await openWorkspace(mode);
  try{const saved=sessionStorage.getItem('escalaAba'),admin=activeWorkspaceMode==='admin';arrangeMenu(admin);renderNextShift();sessionStorage.setItem('escalaModo',activeWorkspaceMode);
-  if(admin){if(saved&&$(saved))openPanel(saved)}else{const t=document.querySelector(`.tab[data-tab="${saved}"]`);if(t&&!t.hidden&&t.style.display!=='none')t.click()}}catch(err){console.warn('menu',err)}
+  if(admin){if(saved&&$(saved))openPanel(saved);else openPanel('adminHome')}else{const t=document.querySelector(`.tab[data-tab="${saved}"]`);if(t&&!t.hidden&&t.style.display!=='none')t.click()}}catch(err){console.warn('menu',err)}
 };
 function setup(){
  // Navegação registrada primeiro: evita que uma falha em outro controle
@@ -2538,37 +2557,7 @@ function setupExtraShift(){
 
 startAuth();
 </script>
-<!-- INSPETOR ORÁCULO: botão flutuante de voz -->
-<style id="oraculo-styles">
-#oraculo-fab{position:fixed;right:18px;top:14px;bottom:auto;left:auto;z-index:100000;width:54px;height:54px;border:0;border-radius:50%;background:linear-gradient(145deg,#2386d1,#14518a);color:#fff;font-size:26px;cursor:pointer;box-shadow:0 7px 24px #0005;display:flex;align-items:center;justify-content:center}
-#oraculo-panel{display:none;position:fixed;right:14px;top:78px;bottom:auto;z-index:100001;width:min(370px,calc(100vw - 28px));max-height:min(590px,calc(100dvh - 120px));overflow:hidden;background:var(--card,#fff);color:var(--text,#172536);border:1px solid var(--border,#d8e0e8);border-radius:19px;box-shadow:0 12px 40px #0005;font-family:inherit}
-#oraculo-panel.oraculo-open{display:flex;flex-direction:column}#oraculo-header{background:#173e60;color:#fff;padding:14px 15px;display:flex;align-items:center;gap:10px}
-#oraculo-header .avatar{width:39px;height:39px;border-radius:50%;background:#2b6389;display:grid;place-items:center;font-size:20px}#oraculo-header .heading{flex:1}#oraculo-header small{display:block;color:#c8dbea;font-size:11px}#oraculo-close{border:0;background:transparent;color:#fff;font-size:25px;cursor:pointer}
-#oraculo-content{padding:14px;overflow:auto}#oraculo-message{background:var(--surface-2,#eef3f7);padding:13px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;min-height:55px}#oraculo-transcript{margin-top:9px;color:var(--muted,#64748b);font-size:12px;min-height:17px;overflow-wrap:anywhere}
-#oraculo-mic{display:flex;align-items:center;justify-content:center;margin:15px auto 7px;width:68px;height:68px;border:0;border-radius:50%;background:#176b4b;color:#fff;font-size:27px;cursor:pointer}#oraculo-mic.listening{background:#b83232;animation:oraculo-pulse 1s infinite}#oraculo-mic:disabled{opacity:.55;cursor:wait}#oraculo-status{text-align:center;color:var(--muted,#64748b);font-size:11px}#oraculo-note{margin-top:12px;padding-top:10px;border-top:1px solid var(--border,#d8e0e8);color:var(--muted,#64748b);font-size:10px;line-height:1.4}
-@keyframes oraculo-pulse{50%{transform:scale(1.07);box-shadow:0 0 0 9px #b8323220}}
-/* Ajuste mobile: botão fixo no topo à direita, fora do conteúdo do cabeçalho. */
-@media(max-width:650px){
-  header:not(#oraculo-header){padding-right:88px!important;}
-  #oraculo-fab{position:fixed!important;top:calc(env(safe-area-inset-top, 0px) + 12px)!important;right:14px!important;bottom:auto!important;left:auto!important;width:54px!important;height:54px!important;z-index:100000!important;}
-  #oraculo-panel{position:fixed!important;top:calc(env(safe-area-inset-top, 0px) + 76px)!important;right:9px!important;bottom:auto!important;left:auto!important;width:calc(100vw - 18px)!important;max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 92px)!important;z-index:100001!important;}
-}
-@media(min-width:651px){#oraculo-fab{right:18px;bottom:20px;top:auto}#oraculo-panel{right:14px;bottom:94px;top:auto}}
-</style>
-<button id="oraculo-fab" type="button" aria-label="Abrir Inspetor Oráculo" aria-controls="oraculo-panel" aria-expanded="false" title="Falar com Inspetor Oráculo">🎙️</button>
-<section id="oraculo-panel" role="dialog" aria-label="Inspetor Oráculo" aria-modal="false">
-<header id="oraculo-header"><div class="avatar">🛡️</div><div class="heading"><strong>INSPETOR ORÁCULO</strong><small>Assistente virtual da Escala PRF</small></div><button id="oraculo-close" type="button" aria-label="Fechar">×</button></header>
-<div id="oraculo-content"><div id="oraculo-message" aria-live="polite">Olá! Sou o Inspetor Oráculo. Toque no microfone e faça sua pergunta ou solicite uma ação na escala.</div><div id="oraculo-transcript" aria-live="polite"></div><button id="oraculo-mic" type="button" aria-label="Começar comando de voz">🎙️</button><div id="oraculo-status">Toque no microfone para falar</div><div id="oraculo-note">O reconhecimento de voz exige navegador compatível, HTTPS e permissão do microfone. A conexão com a IA e a execução segura de comandos dependem da configuração do servidor.</div></div></section>
-<script id="oraculo-script">
-(()=>{const fab=document.getElementById('oraculo-fab'),panel=document.getElementById('oraculo-panel'),close=document.getElementById('oraculo-close'),mic=document.getElementById('oraculo-mic'),msg=document.getElementById('oraculo-message'),transcript=document.getElementById('oraculo-transcript'),status=document.getElementById('oraculo-status');if(!fab||!panel||!mic)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let busy=false,recognition=null;
-function toggle(open){panel.classList.toggle('oraculo-open',open);fab.setAttribute('aria-expanded',String(open));if(!open&&recognition)recognition.stop()}function speak(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';speechSynthesis.speak(u)}
-async function ask(text){transcript.textContent='Você: '+text;msg.textContent='Entendi. Encaminhando sua solicitação...';status.textContent='Aguardando resposta do servidor...';busy=true;mic.disabled=true;try{const r=await fetch('/api/oraculo',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});if(!r.ok)throw Error('Servidor indisponível');const d=await r.json();if(!d||typeof d.reply!=='string')throw Error('Resposta inválida');msg.textContent=d.reply;status.textContent='Resposta recebida';speak(d.reply)}catch(e){msg.textContent='Sua fala foi reconhecida, mas o Inspetor Oráculo ainda não está conectado ao servidor de inteligência artificial. É necessário configurar o endpoint seguro /api/oraculo.';status.textContent='Integração com a IA pendente'}finally{busy=false;mic.disabled=false}}
-fab.addEventListener('click',()=>toggle(!panel.classList.contains('oraculo-open')));close.addEventListener('click',()=>toggle(false));mic.addEventListener('click',()=>{if(busy)return;if(!SR){msg.textContent='Este navegador não oferece reconhecimento de voz compatível. Tente uma versão atualizada do Chrome.';status.textContent='Reconhecimento de voz indisponível';return}try{recognition=new SR();recognition.lang='pt-BR';recognition.continuous=false;recognition.interimResults=false;recognition.onstart=()=>{mic.classList.add('listening');status.textContent='Estou ouvindo... fale agora';transcript.textContent=''};recognition.onresult=e=>{const t=e.results?.[0]?.[0]?.transcript?.trim();if(t)ask(t);else status.textContent='Não consegui identificar sua fala. Tente novamente.'};recognition.onerror=e=>{status.textContent=e.error==='not-allowed'?'Permita o acesso ao microfone nas configurações do navegador.':'Não consegui ouvir. Tente novamente.'};recognition.onend=()=>mic.classList.remove('listening');recognition.start()}catch(e){mic.classList.remove('listening');status.textContent='Não foi possível iniciar o microfone.'}})
-})();
 
-
-</script>
-<!-- FIM DO INSPETOR ORÁCULO -->
 
 <style id="tema-prf-v2">
 /* ==========================================================================
@@ -2629,13 +2618,11 @@ html[data-tema="escuro"] a{color:#8fc0f5}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* ---- Cabeçalho: faixa amarela tracejada, como a linha do centro da pista ---- */
-header:not(#oraculo-header){background:var(--azul);color:#fff;border-bottom:0;box-shadow:none;padding:16px max(18px,calc((100% - 1250px)/2)) 24px}
-header:not(#oraculo-header):after{content:"";position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;height:6px;border:0;border-radius:0;box-shadow:none;background:repeating-linear-gradient(90deg,var(--gold) 0 30px,transparent 30px 46px);pointer-events:none}
+header{background:var(--azul);color:#fff;border-bottom:0;box-shadow:none;padding:16px max(18px,calc((100% - 1250px)/2)) 24px}
+header:after{content:"";position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;height:6px;border:0;border-radius:0;box-shadow:none;background:repeating-linear-gradient(90deg,var(--gold) 0 30px,transparent 30px 46px);pointer-events:none}
 .shield{filter:none}
 h1{font-family:var(--font-head);font-weight:700;font-size:clamp(21px,3.6vw,30px);letter-spacing:.3px;line-height:1.1}
-header:not(#oraculo-header) p{color:#c6d6e8}
-#oraculo-header{padding:14px 15px;border:0;box-shadow:none;overflow:visible}
-#oraculo-header:after{content:none}
+header p{color:#c6d6e8}
 .theme-toggle{position:absolute;z-index:3;right:84px;top:50%;transform:translateY(-50%);width:42px;height:42px;padding:0;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center}
 .theme-toggle:hover{background:rgba(255,255,255,.2)}
 @media(max-width:650px){.theme-toggle{right:76px;width:38px;height:38px;font-size:18px}}
@@ -2659,7 +2646,7 @@ header:not(#oraculo-header) p{color:#c6d6e8}
 .tab.destaque-nav.active .nav-ico{color:var(--gold-ink)}
 @media(max-width:650px){
  body{padding-bottom:92px}
- header:not(#oraculo-header){padding:14px 14px 20px}
+ header{padding:14px 14px 20px}
  .tabs{background:var(--azul);border:1px solid rgba(255,255,255,.16);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.38);backdrop-filter:none}
  .tab{color:#d3e2f2;font-size:12px}
  .tab .nav-ico{color:#9fbbd8}
@@ -2798,12 +2785,6 @@ html[data-tema="escuro"] #authMsg.error{color:#ff9aa0}html[data-tema="escuro"] #
 #operatorHome .op-event{border-bottom-color:var(--line)}
 #operatorHome .op-status{background:var(--ok-bg);color:var(--ok-ink);border-left:6px solid var(--green);border-radius:6px}
 
-/* ---- Inspetor Oráculo ---- */
-#oraculo-fab{background:var(--gold);color:var(--gold-ink);box-shadow:0 4px 16px rgba(0,0,0,.35)}
-#oraculo-panel{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-radius:12px}
-#oraculo-header{background:var(--azul)}
-#oraculo-header .avatar{background:rgba(255,255,255,.14)}
-#oraculo-message{background:var(--surface-2);color:var(--ink)}
 .pill.ok{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-line)}
 .pill.info{background:var(--surface-2);color:var(--sinal);border-color:var(--sinal)}
 html[data-tema="escuro"] .pill.info{color:#8fc0f5;border-color:#5b8fcb}
@@ -2835,22 +2816,5 @@ html[data-tema="escuro"]{--me:#4ade80}
 .personal-dashboard .schedule-operator-name.is-profile-operator,.personal-dashboard .schedule-profile-name{color:#86efac!important}
 #calendar .schedule-calendar-team .schedule-operator-name.is-profile-operator,#adminCalendar .schedule-calendar-team .schedule-operator-name.is-profile-operator,#personalMonthGrid .personal-shift-assignment .schedule-operator-name.is-profile-operator{color:#86efac!important}
 #leaveSubmit:disabled{opacity:.45;cursor:not-allowed}
-
-/* Ambientes separados: operador x administração */
-.workspace-identity{display:none;max-width:1250px;margin:12px auto 0;padding:13px 18px;border-radius:14px;gap:4px;flex-direction:column;border:1px solid var(--line);}
-.workspace-identity strong{font-size:20px;letter-spacing:.2px}.workspace-kicker{font-size:10px;font-weight:900;letter-spacing:1.5px;opacity:.8}.workspace-identity span:last-child{font-size:12px;opacity:.82}
-body.workspace-admin .workspace-identity{display:flex;background:linear-gradient(115deg,#172b3d,#243e55);border-color:#47647d;color:#f2f7fb;box-shadow:0 8px 22px #07132122}
-body.workspace-user .workspace-identity{display:flex;background:linear-gradient(115deg,#123b58,#1b5876);border-color:#36718f;color:#fff;box-shadow:0 8px 22px #07132122}
-body.workspace-admin header{border-bottom:4px solid #d6a91b}
-body.workspace-user header{border-bottom:4px solid #3b9bc5}
-body.workspace-admin #roleModeBar{background:#172b3d;border-color:#8d7422}
-body.workspace-user #roleModeBar{background:#123b58;border-color:#36718f}
-body.workspace-admin .tabs{border-color:#8d7422}
-body.workspace-user .tabs{border-color:#36718f}
-body.workspace-admin .tab[data-tab="individual"]{display:none!important}
-body.workspace-admin #individual{display:none!important}
-body.workspace-admin #gestao .admin-tools,body.workspace-admin #gestao .admin-section{border-color:#8d7422}
-body.workspace-user #authUserBar{border-color:#36718f}
-@media(max-width:650px){.workspace-identity{margin:8px 10px 0;padding:11px 14px}.workspace-identity strong{font-size:17px}}
 </style>
 </body></html>
