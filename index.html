@@ -198,7 +198,8 @@ main button.secondary{background:transparent;border:1.5px solid var(--line-stron
 #pendingCard.has{background:#ffcc00;border-color:#ffcc00;color:#002b5c}
 @media(max-width:760px){header h1,header p{padding-right:56px}#themeToggle{right:12px!important;left:auto!important}}
 </style>
-<style>body:not(.modo-admin) #adminApproval,body:not(.modo-admin) #leaveRequestsAdmin{display:none!important}</style>
+<style>body:not(.modo-admin) #adminApproval,body:not(.modo-admin) #leaveRequestsAdmin{display:none!important}#restCard{border-left:6px solid #ffcc00}#restCard .actions{margin:8px 0}
+</style>
 </head>
 <body>
 
@@ -341,7 +342,7 @@ main button.secondary{background:transparent;border:1.5px solid var(--line-stron
 <div class="row" style="margin-top:12px"><button class="secondary" id="clearAvailability">Limpar marcações deste mês</button><span class="small">Use os dois botões dentro de cada data. Sem marcação, o operador é considerado disponível.</span></div></div>
 </section>
 <section id="individual" class="panel active">
-<div class="card" id="nextShift" aria-live="polite"></div>
+<div class="card" id="nextShift" aria-live="polite"></div><div class="card" id="restCard" aria-live="polite" hidden></div>
 <div class="card"><h2>Meu Plantão</h2><p class="small">Visão individual da escala e dos compromissos.</p><div class="grid"><div><label>Selecionar operador</label><select id="individualOperator"></select></div></div><div class="actions" style="margin-top:12px"></div><span id="individualNext" hidden></span></div>
 <div class="card" id="monthlyQuotaCard" style="margin-top:12px"><div class="row between"><div><h2>⏱️ Carga horária do mês</h2><p class="small">Acompanhe a carga prevista e quantos plantões são necessários para atingir a meta mensal.</p></div><span class="pill" id="userQuotaStatus">Calculando…</span></div><div class="grid" style="margin-top:10px"><div><label>Mês de referência</label><strong id="userQuotaMonth">—</strong></div><div><label>Carga horária prevista (com desconto de férias)</label><strong id="userQuotaTarget">—</strong></div><div><label>Horas já escaladas</label><strong id="userQuotaScheduled">—</strong></div><div><label>Plantões escalados</label><strong id="userQuotaShifts">—</strong></div><div><label>Plantões necessários</label><strong id="userQuotaRequired">—</strong></div><div><label>Plantões que faltam</label><strong id="userQuotaRemaining">—</strong></div></div><div id="userQuotaMessage" class="small" style="margin-top:12px;font-weight:700"></div><div class="op-card" style="margin-top:12px"><h3>Treinamento físico (TTFO)</h3><div class="grid"><div><label>TTFO contabilizado</label><strong id="userTtfoDone">0h</strong></div><div><label>Meta mensal</label><strong>24h</strong></div><div><label>Horas que faltam</label><strong id="userTtfoMissing">24h</strong></div><div><label>Serviço fora do TTFO</label><strong id="userOtherService">0h</strong></div><div><label>Crédito EFI</label><strong id="userIfrCredit">0h</strong></div><div><label>Total contabilizado</label><strong id="userTotalCredited">0h</strong></div></div><div id="userTtfoMessage" class="small" style="margin-top:10px;font-weight:700"></div><p class="small">Cada plantão gera 3h de TTFO dentro das 16h de serviço. A meta mensal é 24h (8 plantões). O TTFO não é somado novamente à jornada.</p></div><p class="small" style="margin-top:8px">Cada plantão contabiliza 16h de serviço + 1h30 de crédito = <b>17h30</b>.</p></div>
 <div class="card" id="personalCalendarCard">
@@ -728,7 +729,7 @@ async function renderLeaveRequestsAdmin(){
 }
 async function decideLeaveRequest(id,approve,reason=""){
  const {data:req}=await supabaseClient.from("solicitacoes_ausencia").select("tipo,data_inicio,data_fim,detalhes,perfis(operador_id)").eq("id",id).maybeSingle();
- if(approve&&req?.tipo==="ifr"){const no=ifrBlock(req.perfis?.operador_id,req.data_inicio,Number(req.detalhes?.durationHours)||6);if(no){alert(no);return}}
+ if(approve&&req?.tipo==="ifr"){const no=ifrBlock(req.perfis?.operador_id,req.data_inicio,Number(req.detalhes?.durationHours)||6,req.detalhes?.time||'07:00');if(no){alert(no);return}}
  if(approve&&req?.tipo==="ferias"){await checkSharedState();const clash=vacationClash(req.perfis?.operador_id,req.data_inicio,req.data_fim);if(clash){alert(clash);return}}
  const {error}=await supabaseClient.rpc("solicitacoes_decidir",{p_id:id,p_aprovar:approve,p_motivo:reason||null});
  if(error){alert("Não foi possível concluir a decisão: "+error.message);return;}
@@ -872,7 +873,7 @@ function replaceVacationers(){
  const today=iso(new Date()),pending=[];
  [...state.shifts].sort((a,b)=>a.date.localeCompare(b.date)).forEach(sh=>{
   if(sh.date<today)return;
-  sh.ops.filter(id=>isUnavailableForShift(id,sh.date,sh.start||state.config.start,state.config.hours)||(state.availability[id]||{})[sh.date]==='unavailable').forEach(out=>{
+  sh.ops.filter(id=>(isUnavailableForShift(id,sh.date,sh.start||state.config.start,state.config.hours)&&!(!isUnavailable(id,sh.date)&&partialRest(id,sh)))||(state.availability[id]||{})[sh.date]==='unavailable').forEach(out=>{
    const wk=weekKey(sh.date),mk=sh.date.slice(0,7);
    const inWeek=id=>state.shifts.filter(x=>weekKey(x.date)===wk&&x.ops.includes(id)).length;
    const inMonth=id=>state.shifts.filter(x=>x.date.startsWith(mk)&&x.ops.includes(id)).length;
@@ -1351,7 +1352,7 @@ function openPersonalEvent(d){personalEventSelectedDate=d;let op=$('individualOp
 function startPersonalEvent(type){if(type==='vacation'){const d=personalEventSelectedDate;closePersonalEvent();document.querySelector('#individual .vac-open').click();const i=document.querySelector('#operatorVacationParcels .operator-vac-start');if(i&&d>=i.min){i.value=d;i.dispatchEvent(new Event('input',{bubbles:true}))}return;}$('personalEventForm').style.display='block';$('personalQuickActions').style.display='none';$('personalEventHeading').textContent='Adicionar à agenda';$('personalEventType').value=type;$('personalEventType').dispatchEvent(new Event('change'));$('personalEventStart').value=personalEventSelectedDate;$('personalEventEnd').value=personalEventSelectedDate;}
 function closePersonalEvent(){$('personalEventModal').classList.remove('open')}
 async function savePersonalEvent(){let op=$('individualOperator').value,type=$('personalEventType').value,start=$('personalEventStart').value||personalEventSelectedDate,end=$('personalEventEnd').value||start,title=$('personalEventTitle').value.trim(),time=$('personalEventTime').value||'09:00',desc=$('personalEventDescription').value.trim();if(!op||!start||!end||start>end)return alert('Confira o operador e o período.');state.availability[op]=state.availability[op]||{};if(['available','preferred','unavailable'].includes(type)){let d=new Date(start+'T12:00:00'),last=new Date(end+'T12:00:00');for(;d<=last;d.setDate(d.getDate()+1)){let key=iso(d);if(type==='unavailable')state.availability[op][key]='unavailable';else state.availability[op][key]=type;} }
- else if(['mission','vacation','ifr'].includes(type)){if(hasAccessRole('admin')){if(type==='mission'&&!title)return alert('Informe o nome da missão.');if(adminRegister(type,op,{title,description:desc,start,end:type==='ifr'?start:end,time,hours:Number($('personalIfrDuration').value||6)})===false)return;closePersonalEvent();alert('Registro incluído na agenda.');return;}if(!authUser)return alert('Entre na sua conta para enviar uma solicitação.');if(String(authProfile?.operador_id||'')!==String(op))return alert('Solicitações pessoais devem ser feitas no perfil do próprio operador.');if(type==='mission'&&!title)return alert('Informe o nome da missão.');const reqType=type==='mission'?'missao':type==='vacation'?'ferias':'ifr';const details=type==='mission'?{title,description:desc}:type==='ifr'?{time,durationHours:Number($('personalIfrDuration').value||6),description:desc}:{};const {error}=await supabaseClient.rpc('solicitacoes_criar',{p_tipo:reqType,p_data_inicio:start,p_data_fim:type==='ifr'?start:end,p_observacoes:desc||title||null,p_detalhes:details});if(error)return alert('Não foi possível enviar: '+error.message);closePersonalEvent();alert('Solicitação enviada para aprovação.');return;}
+ else if(['mission','vacation','ifr'].includes(type)){if(hasAccessRole('admin')){if(type==='mission'&&!title)return alert('Informe o nome da missão.');if(adminRegister(type,op,{title,description:desc,start,end:type==='ifr'?start:end,time,hours:Number($('personalIfrDuration').value||6)})===false)return;closePersonalEvent();alert('Registro incluído na agenda.');return;}if(!authUser)return alert('Entre na sua conta para enviar uma solicitação.');if(String(authProfile?.operador_id||'')!==String(op))return alert('Solicitações pessoais devem ser feitas no perfil do próprio operador.');if(type==='mission'&&!title)return alert('Informe o nome da missão.');if(type==='ifr'){const no=ifrBlock(op,start,Number($('personalIfrDuration').value||6),time);if(no)return alert(no)}const reqType=type==='mission'?'missao':type==='vacation'?'ferias':'ifr';const details=type==='mission'?{title,description:desc}:type==='ifr'?{time,durationHours:Number($('personalIfrDuration').value||6),description:desc}:{};const {error}=await supabaseClient.rpc('solicitacoes_criar',{p_tipo:reqType,p_data_inicio:start,p_data_fim:type==='ifr'?start:end,p_observacoes:desc||title||null,p_detalhes:details});if(error)return alert('Não foi possível enviar: '+error.message);closePersonalEvent();alert('Solicitação enviada para aprovação.');return;}
  else {if(!title)return alert('Informe o título do evento.');let category=type==='hearing'?'Audiência':type==='urgent'?'Urgência':'Outros';let item={id:'rd'+Date.now(),op,category,title,date:start,time,description:desc};state.reminders.push(item);}
  closePersonalEvent();if(['available','preferred','unavailable'].includes(type))save();else persistPersonal();let affected=[];for(let d=new Date(start+'T12:00:00'),last=new Date(end+'T12:00:00');d<=last;d.setDate(d.getDate()+1))affected.push(iso(d));if(hasAccessRole('admin')&&['available','preferred','unavailable'].includes(type))autoRecalculateFutureMonths(affected);else if(['available','preferred','unavailable'].includes(type))saveAvailabilityOnly(affected);alert('Registro incluído na agenda.');}
 function renderAdminCalendar(){if(!$('adminCalendar'))return;let sel=$('adminOperatorFilter');let filter=sel?.value||'all',y=Number($('adminYear')?.value||adminCalendarDate.getFullYear()),m=Number($('adminMonth')?.value??adminCalendarDate.getMonth());let first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();let html=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<div class="dow">${x}</div>`).join('');for(let i=0;i<offset;i++)html+='<div class="day muted"></div>';let all=[];state.ops.filter(o=>filter==='all'||o.id===filter).forEach(o=>personalEventsFor(o.id,y).filter(e=>e.kind!=='team-shift').forEach(e=>{if(e.kind==='ifr'){let r=(state.reminders||[]).find(x=>x.op===o.id&&x.category==='IFR'&&x.date===e.start&&('💰 IFR · '+(x.durationHours||6)+'h')===e.title);if(r){let until=ifrRestUntil(r);e={...e,end:iso(until)};}}all.push({...e,operator:o.name});}));for(let d=1;d<=days;d++){let key=iso(new Date(y,m,d)),items=all.filter(e=>e.start<=key&&e.end>=key),vacations=items.filter(e=>e.kind==='vacation'),marked=items.filter(e=>e.kind==='mission'||e.kind==='ifr');html+=`<div class="day"><div class="dayhead">${d}</div>${vacations.map(x=>`<span class="calendar-vacation-chip">🏖️ ${escapeHtml(x.operator)}</span>`).join('')}${marked.map(e=>`<span class="calendar-status-chip ${e.kind==='mission'?'mission-chip':'ifr-chip'}">${e.kind==='mission'?'🚔':'💰'} ${escapeHtml(e.operator)} · ${e.kind==='mission'?'MISSÃO':'IFR'}</span>`).join('')}${items.filter(e=>!['vacation','mission','ifr'].includes(e.kind)).map(e=>`<span class="assignment" style="background:${eventColor(e.kind)};color:${eventTextColor(e.kind)}">${escapeHtml(e.operator.split(' ')[0])}: ${escapeHtml(e.title)}</span>`).join('')}</div>`;}$('adminCalendar').innerHTML=html;$('adminAgenda').innerHTML=all.filter(e=>e.end>=iso(new Date())).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,40).map(e=>`<div class="event-line"><div><b>${fmt(e.start)}${e.end!==e.start?' a '+fmt(e.end):''} · ${escapeHtml(e.operator)} · ${escapeHtml(e.title)}</b><div class="small">${escapeHtml(e.detail)}</div></div></div>`).join('')||'<p class="small">Nenhum evento futuro.</p>'; }
@@ -1538,7 +1539,7 @@ function buildMenu(){
 function orderLayout(){
  const sort=(id,list)=>{const box=$(id);list.map(f=>f()).filter(e=>e&&e.parentElement===box).forEach(e=>box.appendChild(e))};
  const byId=id=>()=>$(id),up=(id,sel)=>()=>$(id)?.closest(sel);
- sort('individual',[up('individualOperator','#individual > .card'),byId('nextShift'),byId('avisosCard'),byId('personalCalendarCard'),up('changeShift','.card'),byId('extraCard'),byId('swapCard'),byId('myDutyDashboard'),byId('vacationCard'),byId('monthlyQuotaCard'),byId('weekCard'),()=>$('individual').querySelector(':scope > details')]);
+ sort('individual',[up('individualOperator','#individual > .card'),byId('nextShift'),byId('restCard'),byId('avisosCard'),byId('personalCalendarCard'),up('changeShift','.card'),byId('extraCard'),byId('swapCard'),byId('myDutyDashboard'),byId('vacationCard'),byId('monthlyQuotaCard'),byId('weekCard'),()=>$('individual').querySelector(':scope > details')]);
  const detail=id=>()=>$(id)?.closest('#gestao > details');
  sort('gestao',[up('generateMonth','#gestao > .card'),()=>[...$('gestao').querySelectorAll(':scope > details')].find(d=>/Dias em risco/.test(d.textContent)),
   ...[/Agenda do grupo/,/Plantões do mês/,/Equilíbrio da carga/,/Carga horária mensal/].map(rx=>()=>[...$('gestao').querySelectorAll(':scope > details')].find(d=>rx.test(d.querySelector('summary').textContent))),
@@ -1631,7 +1632,10 @@ function submitRegister(){
 const ifrList=()=>(state.reminders||[]).filter(r=>r.category==='IFR');
 const ifrSum=(op,test)=>ifrList().filter(r=>r.op===op&&test(r.date)).reduce((t,r)=>t+(Number(r.durationHours)||6),0);
 // Férias e limites: 75% no mês e 90% na semana, sobre a jornada de 40h.
-function ifrBlock(op,day,hours){
+function ifrBlock(op,day,hours,time='07:00'){
+ const s=new Date(`${day}T${time}:00`),e=new Date(s.getTime()+hours*3600000+12*3600000);
+ const near=ifrList().find(r=>r.op===op&&s<ifrRestUntil(r)&&reminderDateTime(r)<e);
+ if(near)return `${nameOf(op)}: é preciso respeitar 12h de repouso entre IFRs. Há IFR em ${fmt(near.date)}; novo serviço a partir de ${hm(ifrRestUntil(near))}.`;
  if(isVacation(op,day))return `${nameOf(op)} está de férias em ${fmt(day)}.`;
  const d=date(day),wk=weekKey(day),maxMonth=workingDays(d.getFullYear(),d.getMonth())*8*0.75;
  if(ifrSum(op,x=>weekKey(x)===wk)+hours>36)return `${nameOf(op)} passaria de 36h de IFR na semana.`;
@@ -1695,6 +1699,72 @@ function setupIfrPanel(){
  }
  renderIfrPanel();
 }
+// ===== Repouso de 12h após IFR =====
+const hm=d=>`${fmt(iso(d))} às ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+// Repouso que invade só o começo do plantão: devolve o horário de liberação.
+function partialRest(op,sh){
+ const s=new Date(`${sh.date}T${sh.start||state.config.start}:00`),e=new Date(s.getTime()+(Number(state.config.hours)||16)*3600000);
+ const hit=ifrList().filter(r=>r.op===op&&s<ifrRestUntil(r)&&e>reminderDateTime(r));
+ if(!hit.length||!hit.every(r=>s>=ifrEnd(r)&&ifrRestUntil(r)<e))return null;
+ return new Date(Math.max(...hit.map(r=>ifrRestUntil(r).getTime())));
+}
+function findSubstitute(sh){
+ const wk=weekKey(sh.date),mk=sh.date.slice(0,7),count=(id,f)=>state.shifts.filter(x=>f(x.date)&&x.ops.includes(id)).length;
+ const inW=id=>count(id,d=>weekKey(d)===wk),inM=id=>count(id,d=>d.startsWith(mk));
+ return scaleOps().filter(o=>!sh.ops.includes(o.id)&&!isUnavailableForShift(o.id,sh.date,sh.start||state.config.start,state.config.hours)&&((state.availability[o.id]||{})[sh.date]||'')!=='unavailable'&&inW(o.id)<2&&!hasMonthlyOvertimeLimit(o.id,mk,state.shifts,Number(state.config.hours)||16)).sort((a,b)=>inM(a.id)-inM(b.id)||inW(a.id)-inW(b.id))[0];
+}
+const restChoice=(op,day)=>(state.reminders||[]).find(r=>r.category==='Repouso'&&r.op===op&&r.date===day);
+function sendRestChoice(op,sh,kind,newDate,free){
+ if(kind!=='manter'&&sh.ops.length<=3&&!findSubstitute(sh))return alert('Não há substituto disponível e a equipe precisa de no mínimo 3 operadores. Mantenha o plantão ou fale com o administrador.');
+ if(kind==='remanejar'&&!newDate)return alert('Escolha o novo dia.');
+ const text={manter:`manter plantão, entrada a partir de ${hm(free)}`,remanejar:`remanejar para ${fmt(newDate||sh.date)}`,folgar:'folgar'}[kind];
+ state.reminders=state.reminders.filter(r=>r!==restChoice(op,sh.date));
+ state.reminders.push({id:'rest'+Date.now(),op,category:'Repouso',title:`Repouso IFR: ${text}`,date:sh.date,time:free.toTimeString().slice(0,5),description:`${kind}|${newDate||''}`});
+ persistPersonal();renderRest();alert('Escolha enviada ao administrador.');
+}
+function canMoveTo(op,x){return !x.ops.includes(op)&&!isUnavailableForShift(op,x.date,x.start||state.config.start,state.config.hours)&&((state.availability[op]||{})[x.date]||'')!=='unavailable'}
+function renderRest(){
+ const card=$('restCard'),op=$('individualOperator')?.value;
+ if(card){card.textContent='';const now=new Date(),today=iso(now);
+  const add=(tag,t,parent=card)=>{const e=document.createElement(tag);e.textContent=t;parent.appendChild(e);return e};
+  const next=ifrList().filter(r=>r.op===op&&ifrRestUntil(r)>now).sort((a,b)=>reminderDateTime(a)-reminderDateTime(b));
+  next.slice(0,3).forEach(r=>add('p',`⏱ IFR de ${fmt(r.date)}: você pode entrar em novo serviço (plantão ou IFR) a partir de ${hm(ifrRestUntil(r))}.`));
+  state.shifts.filter(x=>x.date>=today&&x.ops.includes(op)).sort((a,b)=>a.date.localeCompare(b.date)).forEach(sh=>{
+   const free=partialRest(op,sh);if(!free)return;const chosen=restChoice(op,sh.date);
+   const box=add('div','');add('b',`Plantão de ${fmt(sh.date)} começa antes do fim do repouso. Liberação: ${hm(free)}.`,box);
+   if(chosen){add('p',chosen.title+(chosen.status==='ok'?' (aprovado)':' (aguardando aprovação)'),box);return}
+   const sel=document.createElement('select');sel.add(new Option('Novo dia, se for remanejar',''));
+   state.shifts.filter(x=>x.date>today&&x.date.slice(0,7)===sh.date.slice(0,7)&&canMoveTo(op,x)).forEach(x=>sel.add(new Option(fmt(x.date),x.date)));
+   const bar=add('div','',box);bar.className='actions';
+   [['manter','Manter e entrar após o horário'],['remanejar','Remanejar para outro dia'],['folgar','Folgar']].forEach(([k,t])=>{const b=add('button',t,bar);b.type='button';b.className='secondary';b.onclick=()=>sendRestChoice(op,sh,k,sel.value,free)});
+   box.appendChild(sel);});
+  card.hidden=!card.childElementCount;
+ }
+ renderRestRequests();
+}
+function decideRest(r,ok){
+ const [kind,newDate]=String(r.description).split('|'),sh=state.shifts.find(x=>x.date===r.date&&x.ops.includes(r.op));
+ const drop=()=>state.reminders=state.reminders.filter(x=>x!==r);
+ if(!ok||!sh)drop();
+ else if(kind==='manter')r.status='ok';
+ else{
+  const target=state.shifts.find(x=>x.date===newDate),sub=findSubstitute(sh);
+  if(kind==='remanejar'&&(!target||!canMoveTo(r.op,target)))return alert('O dia escolhido não está mais disponível. Recuse o pedido para o operador escolher outro.');
+  if(!sub&&sh.ops.length<=3)return alert('Sem substituto: a equipe ficaria com menos de 3 operadores.');
+  sh.ops=sub?sh.ops.map(i=>i===r.op?sub.id:i):sh.ops.filter(i=>i!==r.op);sh.locked=true;
+  if(kind==='remanejar'){target.ops=[...target.ops,r.op];target.locked=true}
+  drop();
+ }
+ save();renderRest();
+}
+function renderRestRequests(){
+ const home=$('aprovacoes');if(!home||activeWorkspaceMode!=='admin')return;
+ let c=$('restRequests');if(!c){c=document.createElement('div');c.className='card';c.id='restRequests';home.appendChild(c)}
+ const list=(state.reminders||[]).filter(r=>r.category==='Repouso'&&r.status!=='ok'&&r.date>=iso(new Date()));
+ c.textContent='';c.hidden=!list.length;
+ list.forEach(r=>{const p=document.createElement('p');p.textContent=`${nameOf(r.op)} · ${fmt(r.date)} · ${r.title} `;
+  [['Aprovar',true,'good'],['Recusar',false,'danger']].forEach(([t,v,k])=>{const b=document.createElement('button');b.type='button';b.className=k;b.textContent=t;b.onclick=()=>decideRest(r,v);p.appendChild(b)});c.appendChild(p)});
+}
 function historyBlocks(){return {avisosAdminDetails:$('avisosAdminDetails'),auditDetails:$('auditDetails'),scheduleHistory:$('scheduleHistoryList')?.closest('details')}}
 function showHistory(){Object.entries(historyBlocks()).forEach(([k,el])=>{if(!el)return;el.hidden=k!==$('histFilter').value;if(!el.hidden){el.open=true;$('auditRefresh')&&k==='auditDetails'&&$('auditRefresh').click();k==='avisosAdminDetails'&&$('avisosAdminRefresh')?.click()}})}
 function arrangeMenu(admin){
@@ -1717,6 +1787,7 @@ function arrangeMenu(admin){
 }
 // Cartão do próximo plantão.
 function renderNextShift(){
+ renderRest();
  const box=$('nextShift');if(!box)return;const op=$('individualOperator')?.value,today=iso(new Date());
  const s=state.shifts.filter(x=>x.date>=today&&x.ops.includes(op)).sort((a,b)=>a.date.localeCompare(b.date))[0];
  box.textContent='';const add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;box.appendChild(e)};
@@ -2210,7 +2281,7 @@ function suggestOperatorFor(p){
 // Operador comum não chega aqui: ele envia pedido (solicitacoes_criar) para aprovação.
 function adminRegister(kind,op,f){
  const end=f.end||f.start;
- if(kind==='ifr'){const no=ifrBlock(op,f.start,Number(f.hours)||6);if(no){alert(no);return false}}
+ if(kind==='ifr'){const no=ifrBlock(op,f.start,Number(f.hours)||6,f.time||'07:00');if(no){alert(no);return false}}
  if(kind==='vacation'){const clash=vacationClash(op,f.start,end);if(clash){alert(clash);return false}}
  if(kind==='mission')state.missions.push({id:'ms'+Date.now(),op,title:f.title,start:f.start,end,description:f.description||''});
  else if(kind==='vacation')state.vacations.push({op,start:f.start,end});
