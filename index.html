@@ -200,7 +200,8 @@ main button.secondary{background:transparent;border:1.5px solid var(--line-stron
 </style>
 <style>body:not(.modo-admin) #adminApproval,body:not(.modo-admin) #leaveRequestsAdmin{display:none!important}#restCard{border-left:6px solid #ffcc00}#restCard .actions{margin:8px 0}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script></head>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><style>#gftDays label{display:flex;align-items:center;gap:4px;margin:0;white-space:nowrap;font-size:13px}#gftDays input{margin:0}</style>
+</head>
 <body>
 
 <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
@@ -2057,13 +2058,16 @@ function saveGft(){
  audit('escala','Escala da GFT atualizada',{mes:month,dias:state.gft[month].length});save();renderGft();return true;
 }
 function setupGft(){
- const home=$('gestao');if(!home)return;
+ const home=$('gestao'),month=$('generateMonth');if(!home||!month)return;
  if(!$('gftCard')){const d=document.createElement('details');d.className='card';d.id='gftCard';
   d.innerHTML=`<summary><b>🤝 Escala da GFT (evitar mesmos dias)</b></summary><label>Mês<input type="month" id="gftMonth"></label>
 <p class="small">Envie a escala deles (Excel ou CSV com datas) ou marque os dias em que a GFT trabalha.</p><input type="file" id="gftFile" accept=".xls,.xlsx,.csv,.txt">
 <div id="gftDays" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0"></div><p id="gftStatus" class="small"></p>
 <button type="button" class="secondary" id="gftSave">Salvar</button> <button type="button" class="good" id="gftGenerate">Salvar e gerar este mês</button>`;
-  const first=home.querySelector(':scope > .card');first?first.after(d):home.appendChild(d);
+  const row=month.parentElement,btn=document.createElement('button');
+  btn.type='button';btn.id='gftOpen';btn.className='secondary';btn.textContent='🤝 Escala GFT';
+  row.insertBefore(btn,month);row.after(d);d.hidden=true;
+  btn.onclick=()=>{d.hidden=!d.hidden;d.open=!d.hidden;if(!d.hidden)renderGft()};
   const n=new Date();$('gftMonth').value=iso(new Date(n.getFullYear(),n.getMonth()+1,1)).slice(0,7);
   $('gftMonth').onchange=renderGft;d.ontoggle=renderGft;$('gftSave').onclick=saveGft;
   $('gftFile').onchange=async e=>{try{if(e.target.files[0])await readGftFile(e.target.files[0])}catch(err){alert('Não consegui ler o arquivo. Marque os dias manualmente.')}e.target.value=''};
