@@ -967,7 +967,7 @@ function generate(mode='annual', monthOverride=null, silent=false){
   const dates=byWeek[wk],priority=dates.filter(x=>x.priority).sort((a,b)=>b.explicitCount-a.explicitCount),alternatives=dates.filter(x=>!x.priority);
   for(let i=alternatives.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[alternatives[i],alternatives[j]]=[alternatives[j],alternatives[i]]}
   let weekSlots=0;const existingWeek=shifts.filter(x=>weekKey(x.date)===wk).length;weekSlots=existingWeek;
-  for(const c of [...priority,...alternatives]){
+  for(const c of [...priority,...alternatives].sort((a,b)=>gftBusy(a.date)-gftBusy(b.date))){
    if(weekSlots>=3)break;const s=c.date,dt=date(s),mk=s.slice(0,7),target=Math.max(0,13-Math.floor(monthHolidays(y,dt.getMonth())/2));
    if((monthCount[mk]||0)>=target)continue;
    const available=ops.filter(o=>!isUnavailableForShift(o.id,s,state.config.start,state.config.hours)&&((state.availability[o.id]||{})[s]||'')!=='unavailable'&&!hasMonthlyOvertimeLimit(o.id,mk,shifts,Number(state.config.hours)||16));
@@ -987,7 +987,7 @@ function generate(mode='annual', monthOverride=null, silent=false){
    const eligible=ops.filter(o=>!isUnavailableForShift(o.id,key,state.config.start,state.config.hours)&&((state.availability[o.id]||{})[key]||'')!=='unavailable'&&!hasMonthlyOvertimeLimit(o.id,mk,shifts,Number(state.config.hours)||16));
    if(eligible.length>=3)candidates.push({date:key,wk,eligible});
   }
-  candidates.sort((a,b)=>b.eligible.length-a.eligible.length||a.date.localeCompare(b.date));
+  candidates.sort((a,b)=>gftBusy(a.date)-gftBusy(b.date)||b.eligible.length-a.eligible.length||a.date.localeCompare(b.date));
   for(const c of candidates){const sorted=c.eligible.map(o=>({o,week:opWeek[c.wk]?.[o.id]||shifts.filter(x=>weekKey(x.date)===c.wk&&x.ops.includes(o.id)).length,total:totalCount[o.id]||0,sat:satCount[o.id]||0})).sort((a,b)=>a.sat-b.sat||a.week-b.week||a.total-b.total);
    const chosen=sorted.filter(x=>x.week<2).slice(0,3).map(x=>x.o.id);if(chosen.length<3)continue;
    shifts.push({id:'sh'+Date.now()+Math.random().toString(16).slice(2),date:c.date,ops:chosen,start:state.config.start,saturday:true,notes:'Rodízio mensal automático'});
@@ -2023,6 +2023,54 @@ function renderRestRequests(){
  list.forEach(r=>{const p=document.createElement('p');p.textContent=`${nameOf(r.op)} · ${fmt(r.date)} · ${r.title} `;
   [['Aprovar',true,'good'],['Recusar',false,'danger']].forEach(([t,v,k])=>{const b=document.createElement('button');b.type='button';b.className=k;b.textContent=t;b.onclick=()=>decideRest(r,v);p.appendChild(b)});c.appendChild(p)});
 }
+// ===== Escala da GFT: dias a evitar (preferência, não bloqueio) =====
+const gftBusy=d=>((state.gft||{})[d.slice(0,7)]||[]).includes(d)?1:0;
+function gftDatesFrom(cells,month){
+ const out=new Set();
+ cells.forEach(v=>{if(v instanceof Date&&!isNaN(v)){const s=iso(new Date(v.getTime()+43200000));if(s.startsWith(month))out.add(s);return}
+  for(const m of String(v??'').matchAll(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b|\b(\d{4})-(\d{2})-(\d{2})\b/g)){
+   const s=m[1]?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:`${m[4]}-${m[5]}-${m[6]}`;if(s.startsWith(month)&&iso(date(s))===s)out.add(s)}});
+ return [...out].sort();
+}
+async function readGftFile(file){
+ const month=$('gftMonth').value;let cells=[];
+ if(/\.xlsx?$/i.test(file.name)){if(!window.XLSX)return alert('Leitor de Excel não carregou. Verifique a conexão.');
+  const book=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+  book.SheetNames.forEach(n=>XLSX.utils.sheet_to_json(book.Sheets[n],{header:1}).forEach(r=>cells.push(...r)));
+ }else cells=[await file.text()];
+ const found=gftDatesFrom(cells,month);
+ if(!found.length)return alert('Não encontrei datas desse mês no arquivo. Marque os dias manualmente.');
+ $('gftDays').querySelectorAll('input').forEach(c=>c.checked=found.includes(c.value));
+ alert(`${found.length} dia(s) encontrados. Confira as marcações e toque em Salvar.`);
+}
+function renderGft(){
+ const month=$('gftMonth').value,box=$('gftDays');if(!month||!box)return;
+ const [y,m]=month.split('-').map(Number),saved=(state.gft||{})[month]||[];box.textContent='';
+ for(let d=1;d<=new Date(y,m,0).getDate();d++){const s=`${month}-${String(d).padStart(2,'0')}`,l=document.createElement('label'),c=document.createElement('input');
+  c.type='checkbox';c.value=s;c.checked=saved.includes(s);c.style.width='auto';l.append(c,` ${d} ${['dom','seg','ter','qua','qui','sex','sáb'][date(s).getDay()]}`);box.appendChild(l)}
+ const same=state.shifts.filter(x=>x.date.startsWith(month)&&gftBusy(x.date));
+ $('gftStatus').textContent=!saved.length?'Escala da GFT ainda não salva para este mês.':same.length?`${same.length} plantão(ões) coincidem com a GFT: ${same.map(x=>fmt(x.date).slice(0,5)).sort().join(', ')}.`:'Nenhum plantão coincide com a GFT.';
+}
+function saveGft(){
+ const month=$('gftMonth').value;if(!month)return false;
+ state.gft=state.gft||{};state.gft[month]=[...$('gftDays').querySelectorAll('input:checked')].map(c=>c.value);
+ audit('escala','Escala da GFT atualizada',{mes:month,dias:state.gft[month].length});save();renderGft();return true;
+}
+function setupGft(){
+ const home=$('gestao');if(!home)return;
+ if(!$('gftCard')){const d=document.createElement('details');d.className='card';d.id='gftCard';
+  d.innerHTML=`<summary><b>🤝 Escala da GFT (evitar mesmos dias)</b></summary><label>Mês<input type="month" id="gftMonth"></label>
+<p class="small">Envie a escala deles (Excel ou CSV com datas) ou marque os dias em que a GFT trabalha.</p><input type="file" id="gftFile" accept=".xls,.xlsx,.csv,.txt">
+<div id="gftDays" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0"></div><p id="gftStatus" class="small"></p>
+<button type="button" class="secondary" id="gftSave">Salvar</button> <button type="button" class="good" id="gftGenerate">Salvar e gerar este mês</button>`;
+  const first=home.querySelector(':scope > .card');first?first.after(d):home.appendChild(d);
+  const n=new Date();$('gftMonth').value=iso(new Date(n.getFullYear(),n.getMonth()+1,1)).slice(0,7);
+  $('gftMonth').onchange=renderGft;d.ontoggle=renderGft;$('gftSave').onclick=saveGft;
+  $('gftFile').onchange=async e=>{try{if(e.target.files[0])await readGftFile(e.target.files[0])}catch(err){alert('Não consegui ler o arquivo. Marque os dias manualmente.')}e.target.value=''};
+  $('gftGenerate').onclick=()=>{if(!saveGft())return;const [y,m]=$('gftMonth').value.split('-').map(Number);generate('monthly',{year:y,month:m-1});renderGft()};
+ }
+ renderGft();
+}
 function historyBlocks(){return {avisosAdminDetails:$('avisosAdminDetails'),auditDetails:$('auditDetails'),scheduleHistory:$('scheduleHistoryList')?.closest('details')}}
 function showHistory(){Object.entries(historyBlocks()).forEach(([k,el])=>{if(!el)return;el.hidden=k!==$('histFilter').value;if(!el.hidden){el.open=true;$('auditRefresh')&&k==='auditDetails'&&$('auditRefresh').click();k==='avisosAdminDetails'&&$('avisosAdminRefresh')?.click()}})}
 function arrangeMenu(admin){
@@ -2066,7 +2114,7 @@ document.addEventListener('click',e=>{
 const openWorkspace=setWorkspaceMode;
 setWorkspaceMode=async function(mode){
  await openWorkspace(mode);
- try{const saved=sessionStorage.getItem('escalaAba'),admin=activeWorkspaceMode==='admin';arrangeMenu(admin);applyRoleView(admin);if(admin)setupIfrPanel();renderNextShift();sessionStorage.setItem('escalaModo',activeWorkspaceMode);
+ try{const saved=sessionStorage.getItem('escalaAba'),admin=activeWorkspaceMode==='admin';arrangeMenu(admin);applyRoleView(admin);if(admin){setupIfrPanel();setupGft()}renderNextShift();sessionStorage.setItem('escalaModo',activeWorkspaceMode);
   if(admin){if(saved&&saved!=='individual'&&$(saved))openPanel(saved);else openPanel('adminHome')}else{const t=document.querySelector(`.tab[data-tab="${saved}"]`);if(t&&!t.hidden&&t.style.display!=='none')t.click()}}catch(err){console.warn('menu',err)}
 };
 function setup(){
