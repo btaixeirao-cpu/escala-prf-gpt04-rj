@@ -870,8 +870,8 @@ function initialPersonalCalendarDate(){const today=new Date();return new Date(to
 let personalCalendarDate=initialPersonalCalendarDate();
 function rememberPersonalCalendarDate(){} // seleção permanece apenas enquanto o aplicativo estiver aberto
 let personalCalendarMode="calendar";let personalEventSelectedDate="";let adminCalendarDate=new Date();adminCalendarDate.setDate(1);
-function load(){try{let x=JSON.parse(localStorage.getItem("escalaPRF_v1"))||fresh();x.availability=x.availability||{};x.missions=x.missions||[];x.reminders=x.reminders||[];x.monthlyTargets=x.monthlyTargets||{};x.ifrReports=x.ifrReports||[];return x}catch(e){return fresh()}}
-function fresh(){return {ops:defaultOps,vacations:[],shifts:[],availability:{},missions:[],reminders:[],monthlyTargets:{},ifrReports:[],config:{year:2027,start:"07:00",hours:16,credit:1.5}}}
+function load(){try{let x=JSON.parse(localStorage.getItem("escalaPRF_v1"))||fresh();x.availability=x.availability||{};x.missions=x.missions||[];x.reminders=x.reminders||[];x.monthlyTargets=x.monthlyTargets||{};x.ifrReports=x.ifrReports||[];x.gft=x.gft||{};return x}catch(e){return fresh()}}
+function fresh(){return {ops:defaultOps,vacations:[],shifts:[],availability:{},missions:[],reminders:[],monthlyTargets:{},ifrReports:[],gft:{},config:{year:2027,start:"07:00",hours:16,credit:1.5}}}
 function setSyncStatus(message, color="#d7e8f5") { const el=$("syncStatus"); if(el){el.textContent=message;el.style.color=color;} }
 // Só um operador de férias por vez.
 function vacationClash(op,start,end){
@@ -968,7 +968,7 @@ function generate(mode='annual', monthOverride=null, silent=false){
   const dates=byWeek[wk],priority=dates.filter(x=>x.priority).sort((a,b)=>b.explicitCount-a.explicitCount),alternatives=dates.filter(x=>!x.priority);
   for(let i=alternatives.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[alternatives[i],alternatives[j]]=[alternatives[j],alternatives[i]]}
   let weekSlots=0;const existingWeek=shifts.filter(x=>weekKey(x.date)===wk).length;weekSlots=existingWeek;
-  for(const c of [...priority,...alternatives].sort((a,b)=>gftBusy(a.date)-gftBusy(b.date))){
+  for(const [candidateIndex,c] of [...priority,...alternatives].map((c,i)=>({c,i})).sort((a,b)=>gftBusy(a.c.date)-gftBusy(b.c.date)||a.i-b.i).map(x=>[x.i,x.c])){
    if(weekSlots>=3)break;const s=c.date,dt=date(s),mk=s.slice(0,7),target=Math.max(0,13-Math.floor(monthHolidays(y,dt.getMonth())/2));
    if((monthCount[mk]||0)>=target)continue;
    const available=ops.filter(o=>!isUnavailableForShift(o.id,s,state.config.start,state.config.hours)&&((state.availability[o.id]||{})[s]||'')!=='unavailable'&&!hasMonthlyOvertimeLimit(o.id,mk,shifts,Number(state.config.hours)||16));
@@ -2024,58 +2024,84 @@ function renderRestRequests(){
  list.forEach(r=>{const p=document.createElement('p');p.textContent=`${nameOf(r.op)} · ${fmt(r.date)} · ${r.title} `;
   [['Aprovar',true,'good'],['Recusar',false,'danger']].forEach(([t,v,k])=>{const b=document.createElement('button');b.type='button';b.className=k;b.textContent=t;b.onclick=()=>decideRest(r,v);p.appendChild(b)});c.appendChild(p)});
 }
-// ===== Escala da GFT: dias a evitar (preferência, não bloqueio) =====
+// ===== Escala da GFT: preferência para evitar coincidências, sem bloqueio absoluto =====
 const gftBusy=d=>((state.gft||{})[d.slice(0,7)]||[]).includes(d)?1:0;
-function gftDatesFrom(cells,month){
+function gftFirstDate(value,month){
+ const text=String(value??'');
+ const match=text.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b|\b(\d{4})-(\d{2})-(\d{2})\b/);
+ if(!match)return null;
+ const s=match[1]?`${match[3]}-${match[2].padStart(2,'0')}-${match[1].padStart(2,'0')}`:`${match[4]}-${match[5]}-${match[6]}`;
+ const parsed=date(s);
+ if(iso(parsed)!==s||!s.startsWith(month))return null;
+ return s;
+}
+function gftDatesFromRows(rows,month){
  const out=new Set();
- cells.forEach(v=>{if(v instanceof Date&&!isNaN(v)){const s=iso(new Date(v.getTime()+43200000));if(s.startsWith(month))out.add(s);return}
-  for(const m of String(v??'').matchAll(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b|\b(\d{4})-(\d{2})-(\d{2})\b/g)){
-   const s=m[1]?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:`${m[4]}-${m[5]}-${m[6]}`;if(s.startsWith(month)&&iso(date(s))===s)out.add(s)}});
+ for(const row of rows){
+  if(row instanceof Date&&!isNaN(row)){const s=iso(new Date(row.getTime()+43200000));if(s.startsWith(month))out.add(s);continue}
+  // Cada linha representa um plantão: somente a primeira data encontrada é considerada.
+  const line=Array.isArray(row)?row.map(v=>v instanceof Date?iso(new Date(v.getTime()+43200000)):String(v??'')).join(' '):String(row??'');
+  const s=gftFirstDate(line,month);if(s)out.add(s);
+ }
  return [...out].sort();
 }
 async function readGftFile(file){
- const month=$('gftMonth').value;let cells=[];
- if(/\.xlsx?$/i.test(file.name)){if(!window.XLSX)return alert('Leitor de Excel não carregou. Verifique a conexão.');
+ const month=$('gftMonth').value;let rows=[];
+ if(/\.xlsx?$/i.test(file.name)){
+  if(!window.XLSX)return alert('Leitor de Excel não carregou. Verifique a conexão.');
   const book=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
-  book.SheetNames.forEach(n=>XLSX.utils.sheet_to_json(book.Sheets[n],{header:1}).forEach(r=>cells.push(...r)));
- }else cells=[await file.text()];
- const found=gftDatesFrom(cells,month);
- if(!found.length)return alert('Não encontrei datas desse mês no arquivo. Marque os dias manualmente.');
+  book.SheetNames.forEach(n=>XLSX.utils.sheet_to_json(book.Sheets[n],{header:1,raw:true,defval:''}).forEach(r=>rows.push(r)));
+ }else rows=(await file.text()).split(/\r?\n/).filter(line=>line.trim());
+ const found=gftDatesFromRows(rows,month);
+ if(!found.length)return alert('Não encontrei datas de início para o mês selecionado. Confira o mês e o conteúdo.');
  $('gftDays').querySelectorAll('input').forEach(c=>c.checked=found.includes(c.value));
- alert(`${found.length} dia(s) encontrados. Confira as marcações e toque em Salvar.`);
+ $('gftStatus').textContent=`${found.length} data(s) de início identificada(s). Confira as marcações antes de salvar.`;
+}
+function parseGftPasted(){
+ const month=$('gftMonth').value;if(!month)return alert('Selecione o mês da escala GFT.');
+ const rows=$('gftPaste').value.split(/\r?\n/).filter(line=>line.trim());
+ const found=gftDatesFromRows(rows,month);
+ if(!found.length)return alert('Não encontrei datas de início para o mês selecionado. Confira o mês e o texto colado.');
+ $('gftDays').querySelectorAll('input').forEach(c=>c.checked=found.includes(c.value));
+ $('gftStatus').textContent=`${found.length} data(s) de início identificada(s): ${found.map(s=>fmt(s)).join(', ')}. Confira antes de salvar.`;
 }
 function renderGft(){
- const month=$('gftMonth').value,box=$('gftDays');if(!month||!box)return;
+ const month=$('gftMonth')?.value,box=$('gftDays');if(!month||!box)return;
  const [y,m]=month.split('-').map(Number),saved=(state.gft||{})[month]||[];box.textContent='';
  for(let d=1;d<=new Date(y,m,0).getDate();d++){const s=`${month}-${String(d).padStart(2,'0')}`,l=document.createElement('label'),c=document.createElement('input');
   c.type='checkbox';c.value=s;c.checked=saved.includes(s);c.style.width='auto';l.append(c,` ${d} ${['dom','seg','ter','qua','qui','sex','sáb'][date(s).getDay()]}`);box.appendChild(l)}
  const same=state.shifts.filter(x=>x.date.startsWith(month)&&gftBusy(x.date));
- $('gftStatus').textContent=!saved.length?'Escala da GFT ainda não salva para este mês.':same.length?`${same.length} plantão(ões) coincidem com a GFT: ${same.map(x=>fmt(x.date).slice(0,5)).sort().join(', ')}.`:'Nenhum plantão coincide com a GFT.';
+ $('gftStatus').textContent=!saved.length?'Nenhuma escala GFT salva para este mês.':same.length?`${same.length} plantão(ões) PRF coincidem com a GFT: ${same.map(x=>fmt(x.date).slice(0,5)).sort().join(', ')}.`:'Nenhum plantão PRF coincide com a GFT.';
 }
 function saveGft(){
  const month=$('gftMonth').value;if(!month)return false;
  state.gft=state.gft||{};state.gft[month]=[...$('gftDays').querySelectorAll('input:checked')].map(c=>c.value);
  audit('escala','Escala da GFT atualizada',{mes:month,dias:state.gft[month].length});save();renderGft();return true;
 }
-document.addEventListener('click',e=>{
- if(!e.target.closest('#gftOpen'))return;
- setupGft();const d=$('gftCard');if(!d)return;d.hidden=!d.hidden;d.open=!d.hidden;if(!d.hidden){renderGft();d.scrollIntoView({behavior:'smooth',block:'nearest'})}
-});
+function closeGft(){const modal=$('gftModal');if(modal)modal.style.display='none'}
 function setupGft(){
- const home=$('gestao'),month=$('generateMonth');if(!home||!month)return;
- if(!$('gftCard')){const d=document.createElement('details');d.className='card';d.id='gftCard';
-  d.innerHTML=`<summary><b>🤝 Escala da GFT (evitar mesmos dias)</b></summary><label>Mês<input type="month" id="gftMonth"></label>
-<p class="small">Envie a escala deles (Excel ou CSV com datas) ou marque os dias em que a GFT trabalha.</p><input type="file" id="gftFile" accept=".xls,.xlsx,.csv,.txt">
-<div id="gftDays" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0"></div><p id="gftStatus" class="small"></p>
-<button type="button" class="secondary" id="gftSave">Salvar</button> <button type="button" class="good" id="gftGenerate">Salvar e gerar este mês</button>`;
-  month.parentElement.after(d);d.hidden=true;
+ const home=$('gestao'),trigger=$('gftOpen');if(!home||!trigger)return;
+ if(!$('gftModal')){
+  const modal=document.createElement('div');modal.id='gftModal';modal.className='modal-overlay';modal.style.cssText='display:none;position:fixed;inset:0;z-index:10020;background:rgba(0,0,0,.68);padding:16px;align-items:center;justify-content:center;overflow:auto';
+  modal.innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-labelledby="gftTitle" style="width:min(680px,100%);max-height:90vh;overflow:auto"><div class="row between"><h2 id="gftTitle">🤝 Upload escala GFT</h2><button type="button" class="secondary" id="gftClose">Fechar</button></div>
+<label>Mês da escala GFT<input type="month" id="gftMonth"></label>
+<p class="small">Importe um CSV/Excel ou cole o texto da escala. O sistema considera exclusivamente a primeira data de cada linha (início do plantão) e ignora a data final e os horários.</p>
+<label>Arquivo CSV, TXT ou Excel<input type="file" id="gftFile" accept=".xls,.xlsx,.csv,.txt,text/csv,text/plain"></label>
+<label>Ou cole aqui as linhas da escala<textarea id="gftPaste" rows="6" placeholder="05/01/2027 09:00 06/01/2027 07:30&#10;07/01/2027 09:00 08/01/2027 07:30"></textarea></label>
+<div class="row"><button type="button" class="secondary" id="gftParse">Identificar datas do texto</button></div>
+<p class="small">Confira ou ajuste manualmente os dias identificados:</p><div id="gftDays" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0"></div><p id="gftStatus" class="small" aria-live="polite"></p>
+<div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button type="button" class="secondary" id="gftSave">Salvar escala GFT</button><button type="button" class="good" id="gftGenerate">Salvar e gerar escala PRF do mês</button></div>
+<p class="small">Os dias da GFT são uma preferência: o gerador tenta evitá-los, mas pode utilizá-los se não houver alternativa viável. As demais regras da escala continuam valendo.</p></div>`;
+  document.body.appendChild(modal);
   const n=new Date();$('gftMonth').value=iso(new Date(n.getFullYear(),n.getMonth()+1,1)).slice(0,7);
-  $('gftMonth').onchange=renderGft;d.ontoggle=renderGft;$('gftSave').onclick=saveGft;
-  $('gftFile').onchange=async e=>{try{if(e.target.files[0])await readGftFile(e.target.files[0])}catch(err){alert('Não consegui ler o arquivo. Marque os dias manualmente.')}e.target.value=''};
-  $('gftGenerate').onclick=()=>{if(!saveGft())return;const [y,m]=$('gftMonth').value.split('-').map(Number);generate('monthly',{year:y,month:m-1});renderGft()};
+  $('gftClose').onclick=closeGft;modal.addEventListener('click',e=>{if(e.target===modal)closeGft()});
+  $('gftMonth').onchange=renderGft;$('gftParse').onclick=parseGftPasted;$('gftSave').onclick=()=>{if(saveGft())closeGft()};
+  $('gftFile').onchange=async e=>{try{if(e.target.files[0])await readGftFile(e.target.files[0])}catch(err){console.error(err);alert('Não consegui ler o arquivo. Você pode colar o conteúdo no campo de texto.')}e.target.value=''};
+  $('gftGenerate').onclick=()=>{if(!saveGft())return;const [y,m]=$('gftMonth').value.split('-').map(Number);closeGft();generate('monthly',{year:y,month:m-1});};
  }
  renderGft();
 }
+$('gftOpen')?.addEventListener('click',()=>{setupGft();const modal=$('gftModal');if(modal){renderGft();modal.style.display='flex'}});
 function historyBlocks(){return {avisosAdminDetails:$('avisosAdminDetails'),auditDetails:$('auditDetails'),scheduleHistory:$('scheduleHistoryList')?.closest('details')}}
 function showHistory(){Object.entries(historyBlocks()).forEach(([k,el])=>{if(!el)return;el.hidden=k!==$('histFilter').value;if(!el.hidden){el.open=true;$('auditRefresh')&&k==='auditDetails'&&$('auditRefresh').click();k==='avisosAdminDetails'&&$('avisosAdminRefresh')?.click()}})}
 function arrangeMenu(admin){
