@@ -476,11 +476,12 @@ const isRecoveryLink = /type=recovery/.test(location.hash||"");
 const authStorage = {
   getItem:k=>{try{return localStorage.getItem(k)??sessionStorage.getItem(k)}catch(e){return null}},
   setItem:(k,v)=>{try{
-    const jaNaSessao=sessionStorage.getItem(k)!==null&&localStorage.getItem(k)===null;
+    // A escolha "Manter conectado" deve ser aplicada sempre, inclusive ao renovar
+    // tokens. Não manter uma sessão antiga presa ao sessionStorage após marcar a opção.
     const manter=document.getElementById("keepConnected")?.checked!==false;
-    if(manter&&!jaNaSessao){localStorage.setItem(k,v);sessionStorage.removeItem(k)}
+    if(manter){localStorage.setItem(k,v);sessionStorage.removeItem(k)}
     else{sessionStorage.setItem(k,v);localStorage.removeItem(k)}
-  }catch(e){}},
+  }catch(e){try{sessionStorage.setItem(k,v)}catch(_){} }},
   removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch(e){}}
 };
 // A sessão é persistida pelo Supabase apenas quando o usuário escolhe manter-se conectado.
