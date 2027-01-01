@@ -310,7 +310,8 @@ main button.secondary{background:transparent;border:1.5px solid var(--line-stron
   </details>
   <div class="actions" style="flex-wrap:wrap">
    <button type="button" class="secondary" id="gftOpen">🤝 Importar / atualizar escala GFT</button>
-   <button type="button" id="runScheduleSimulation">Gerar prévia</button>
+   <button type="button" id="runScheduleSimulation">Prévia mensal</button>
+   <button type="button" id="runAnnualSimulation">Prévia anual</button>
    <button type="button" class="secondary" id="clearScheduleSimulation">Descartar prévia</button>
    <button type="button" class="good" id="publishScheduleSimulation" disabled>Publicar esta prévia</button>
   </div>
@@ -329,7 +330,7 @@ main button.secondary{background:transparent;border:1.5px solid var(--line-stron
   <div class="small" style="margin-top:10px">Use o calendário para editar ou incluir plantões. As alterações manuais permanecem sujeitas às validações existentes.</div>
  </section>
 </div>
-<div class="card schedule-primary"><div class="row between schedule-heading"><div class="row schedule-title-actions"><h2>📅 Escala do grupo</h2><button id="generate" class="secondary" type="button">Gerar anual</button><button id="generateMonth" class="generate-month-quick secondary" type="button" title="Gerar escala mensal">▦ Gerar mensal</button></div><div class="row"><button class="secondary" id="prevMonth">‹</button><select id="monthSelect" style="width:auto"></select><select id="yearSelect" style="width:auto"></select><button class="secondary" id="nextMonth">›</button></div></div><div class="row between" style="margin:10px 0 12px;gap:8px"><div class="row small"><span class="pill gold">Final de semana</span><span class="pill red">Feriado nacional</span><span class="pill">Plantão agendado</span></div><div class="actions"><button type="button" class="secondary" id="downloadSchedule">⬇ Baixar escala</button><button type="button" class="good" id="uploadSchedule">⬆ Enviar escala</button><input id="scheduleFile" type="file" accept=".csv,text/csv,.txt,text/plain" hidden></div></div><p class="small" style="margin:-4px 0 10px">Baixe a escala para compartilhar ou importe uma tabela externa no padrão: Data · Operadores · Inicio.</p><div class="calendar" id="calendar"></div><details class="schedule-note"><summary>Como usar a escala</summary><p class="small">Toque em qualquer dia para adicionar, editar ou remover um plantão. O gerador automático usa apenas segunda a sexta; fins de semana podem ser cadastrados manualmente. Os feriados nacionais cadastrados aparecem em vermelho.</p></details></div>
+<div class="card schedule-primary"><div class="row between schedule-heading"><div class="row schedule-title-actions"><h2>📅 Escala do grupo</h2></div><div class="row"><button class="secondary" id="prevMonth">‹</button><select id="monthSelect" style="width:auto"></select><select id="yearSelect" style="width:auto"></select><button class="secondary" id="nextMonth">›</button></div></div><div class="row between" style="margin:10px 0 12px;gap:8px"><div class="row small"><span class="pill gold">Final de semana</span><span class="pill red">Feriado nacional</span><span class="pill">Plantão agendado</span></div><div class="actions"><button type="button" class="secondary" id="downloadSchedule">⬇ Baixar escala</button><button type="button" class="good" id="uploadSchedule">⬆ Enviar escala</button><input id="scheduleFile" type="file" accept=".csv,text/csv,.txt,text/plain" hidden></div></div><p class="small" style="margin:-4px 0 10px">Baixe a escala para compartilhar ou importe uma tabela externa no padrão: Data · Operadores · Inicio.</p><div class="calendar" id="calendar"></div><details class="schedule-note"><summary>Como usar a escala</summary><p class="small">Toque em qualquer dia para adicionar, editar ou remover um plantão. O gerador automático usa apenas segunda a sexta; fins de semana podem ser cadastrados manualmente. Os feriados nacionais cadastrados aparecem em vermelho.</p></details></div>
 <details class="more-personal"><summary>⚠ Dias em risco · antecipe faltas de equipe <span id="riskBadge" class="pill red" style="display:none"></span></summary><div class="details-content"><div class="card"><h2>Dias em risco</h2><p class="small">Mostra os dias úteis em que faltam operadores. Com menos de 3 disponíveis, o dia é ignorado pela escala. Também lista plantões já marcados com alguém indisponível (férias, missão, IFR ou indisponibilidade).</p><div class="grid"><div><label for="riskMonth">Mês</label><select id="riskMonth"></select></div><div><label for="riskYear">Ano</label><select id="riskYear"></select></div></div><div id="riskPanel" style="margin-top:12px"></div></div></div></details>
 <details class="more-personal" id="equilibrioDetails"><summary>⚖ Equilíbrio da carga · quem está acima ou abaixo</summary><div class="details-content"><div class="card"><h2>Equilíbrio da carga</h2><p class="small">Compara cada operador com a média do grupo em plantões, sábados, feriados e horas.</p><div class="grid"><div><label for="eqYear">Ano</label><select id="eqYear"></select></div><div><label for="eqPeriod">Período</label><select id="eqPeriod"><option value="year">Ano inteiro</option><option value="past">Já realizado (até hoje)</option><option value="future">Previsto (de hoje em diante)</option></select></div></div><div id="eqPanel" style="margin-top:12px"></div></div></div></details>
 
@@ -1672,10 +1673,10 @@ function orderLayout(){
  const byId=id=>()=>$(id),up=(id,sel)=>()=>$(id)?.closest(sel);
  sort('individual',[up('individualOperator','#individual > .card'),byId('nextShift'),byId('restCard'),byId('avisosCard'),byId('personalCalendarCard'),up('changeShift','.card'),byId('extraCard'),byId('swapCard'),byId('myDutyDashboard'),byId('vacationCard'),byId('monthlyQuotaCard'),byId('weekCard'),()=>$('individual').querySelector(':scope > details')]);
  const detail=id=>()=>$(id)?.closest('#gestao > details');
- sort('gestao',[up('generateMonth','#gestao > .card'),()=>[...$('gestao').querySelectorAll(':scope > details')].find(d=>/Dias em risco/.test(d.textContent)),
+ sort('gestao',[()=>$('gestao').querySelector(':scope > .schedule-primary'),()=>[...$('gestao').querySelectorAll(':scope > details')].find(d=>/Dias em risco/.test(d.textContent)),
   ...[/Agenda do grupo/,/Plantões do mês/,/Equilíbrio da carga/,/Carga horária mensal/].map(rx=>()=>[...$('gestao').querySelectorAll(':scope > details')].find(d=>rx.test(d.querySelector('summary').textContent))),
   byId('monthlyQuotaAdminCard'),()=>[...$('gestao').querySelectorAll(':scope > details')].find(d=>/Gestão geral/.test(d.querySelector('summary').textContent))]);
- if($('generate')&&$('generateMonth'))$('generateMonth').after($('generate'));
+ 
 }
 // Pendências no Início, atualizadas a cada minuto.
 function showPending(){
@@ -2142,14 +2143,14 @@ function setupGft(){
 <label>Ou cole aqui as linhas da escala<textarea id="gftPaste" rows="6" placeholder="05/01/2027 09:00 06/01/2027 07:30&#10;07/01/2027 09:00 08/01/2027 07:30"></textarea></label>
 <div class="row"><button type="button" class="secondary" id="gftParse">Identificar datas do texto</button></div>
 <p class="small">Confira ou ajuste manualmente os dias identificados:</p><div id="gftDays" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0"></div><p id="gftStatus" class="small" aria-live="polite"></p>
-<div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button type="button" class="secondary" id="gftSave">Salvar escala GFT</button><button type="button" class="good" id="gftGenerate">Salvar e gerar escala PRF do mês</button></div>
+<div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button type="button" class="good" id="gftSave">Salvar escala GFT</button></div>
 <p class="small">Os dias da GFT são uma preferência: o gerador tenta evitá-los, mas pode utilizá-los se não houver alternativa viável. As demais regras da escala continuam valendo.</p></div>`;
   document.body.appendChild(modal);
   const n=new Date();$('gftMonth').value=iso(new Date(n.getFullYear(),n.getMonth()+1,1)).slice(0,7);
   $('gftClose').onclick=closeGft;modal.addEventListener('click',e=>{if(e.target===modal)closeGft()});
   $('gftMonth').onchange=renderGft;$('gftParse').onclick=parseGftPasted;$('gftSave').onclick=()=>{if(saveGft())closeGft()};
   $('gftFile').onchange=async e=>{try{if(e.target.files[0])await readGftFile(e.target.files[0])}catch(err){console.error(err);alert('Não consegui ler o arquivo. Você pode colar o conteúdo no campo de texto.')}e.target.value=''};
-  $('gftGenerate').onclick=()=>{if(!saveGft())return;const [y,m]=$('gftMonth').value.split('-').map(Number);closeGft();generate('monthly',{year:y,month:m-1});};
+  
  }
  renderGft();
 }
@@ -2245,7 +2246,7 @@ function setup(){
  if($('supervisorMonth'))$('supervisorMonth').onchange=renderSupervisor;
  if($('exportSupervisor'))$('exportSupervisor').onclick=()=>download(new Blob(["\\ufeff"+($('supervisorReport')?.value||'')],{type:'text/csv;charset=utf-8'}),'relatorio_supervisao_prf.csv');
  $('personalPrev').onclick=()=>{personalCalendarDate.setMonth(personalCalendarDate.getMonth()-1);rememberPersonalCalendarDate();if($('quotaMonth')){$('quotaMonth').value=personalCalendarDate.getMonth();$('quotaYear').value=personalCalendarDate.getFullYear()}renderPersonalCalendar();renderMonthlyQuota()};$('personalNext').onclick=()=>{personalCalendarDate.setMonth(personalCalendarDate.getMonth()+1);rememberPersonalCalendarDate();if($('quotaMonth')){$('quotaMonth').value=personalCalendarDate.getMonth();$('quotaYear').value=personalCalendarDate.getFullYear()}renderPersonalCalendar();renderMonthlyQuota()};$('personalToday').onclick=()=>{let today=new Date();personalCalendarDate=new Date(today.getFullYear(),today.getMonth(),1);rememberPersonalCalendarDate();if($('quotaMonth')){$('quotaMonth').value=personalCalendarDate.getMonth();$('quotaYear').value=personalCalendarDate.getFullYear()}renderPersonalCalendar();renderMonthlyQuota()};$('personalCalendarMode').onclick=()=>{personalCalendarMode=personalCalendarMode==='calendar'?'agenda':'calendar';renderPersonalCalendar()};$('personalEventClose').onclick=closePersonalEvent;$('personalEventCancel').onclick=()=>{if($('personalEventForm').style.display!=='none'){ $('personalEventForm').style.display='none';$('personalQuickActions').style.display='block';$('personalEventHeading').textContent='Resumo do dia';}else closePersonalEvent();};$('personalEventSave').onclick=savePersonalEvent;$('personalEventType').onchange=()=>{$('personalEventFields').style.display=['available','preferred','unavailable'].includes($('personalEventType').value)?'none':'block';$('personalIfrFields').style.display=$('personalEventType').value==='ifr'?'block':'none';if(['available','preferred','unavailable'].includes($('personalEventType').value))$('personalEventTitle').value=''};
- $('adminOperatorFilter').onchange=renderAdminCalendar;$('adminMonth').onchange=renderAdminCalendar;$('adminYear').onchange=renderAdminCalendar;
+ ['adminOperatorFilter','adminMonth','adminYear'].forEach(id=>{if($(id))$(id).onchange=renderAdminCalendar});
  // A navegação já foi registrada no início de setup().
 $("availOperator").onchange=renderAvailability;$("availMonth").onchange=renderAvailability;$("availYear").onchange=renderAvailability;$("individualOperator").onchange=()=>{renderIndividual();renderPersonalCalendar();renderMonthlyQuota()};
  if($("quotaMonth")){const now=new Date();$("quotaMonth").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2020,i,1).toLocaleDateString("pt-BR",{month:"long"})}</option>`).join("");$("quotaYear").innerHTML=Array.from({length:7},(_,i)=>`<option value="${now.getFullYear()-2+i}">${now.getFullYear()-2+i}</option>`).join("");$("quotaMonth").value=personalCalendarDate.getMonth();$("quotaYear").value=personalCalendarDate.getFullYear();$("quotaMonth").onchange=renderMonthlyQuota;$("quotaYear").onchange=renderMonthlyQuota;$("quotaSave").onclick=saveMonthlyQuota;$("quotaAuto").onclick=resetMonthlyQuota;} $("clearAvailability").onclick=()=>{let id=$("availOperator").value,y=Number($("availYear").value),m=Number($("availMonth").value);if(!id)return;Object.keys(state.availability[id]||{}).forEach(d=>{let dt=date(d);if(dt.getFullYear()===y&&dt.getMonth()===m)delete state.availability[id][d]});saveAvailabilityOnly();renderAvailability()};
@@ -2267,8 +2268,8 @@ function wireAdminVacationRow(row){
 function adminVacationRanges(){return [...$("adminVacationParcels").querySelectorAll(".vacation-parcel")].map(r=>({start:r.querySelector(".admin-vac-start").value,end:r.querySelector(".admin-vac-end").value,days:Number(r.querySelector(".admin-vac-days").value)}))}
 $("adminAddVacationParcel").onclick=addAdminVacationParcel;wireAdminVacationRow($("adminVacationParcels").querySelector(".vacation-parcel"));
 $("addVacation").onclick=()=>{const op=$("vacOperator").value,ranges=adminVacationRanges();if(!op||!ranges.length||ranges.some(r=>!r.start||!r.end||!Number.isInteger(r.days)||r.days<1||r.days>120||r.end!==calcVacationEnd(r.start,r.days)))return alert("Informe o operador, a data inicial e uma quantidade inteira de dias (1 a 120). Confira o fim calculado de cada parcela.");for(let i=0;i<ranges.length;i++){const r=ranges[i];if(ranges.some((x,j)=>j!==i&&x.start<=r.end&&x.end>=r.start))return alert("Existem parcelas com datas sobrepostas.");if((state.vacations||[]).some(v=>v.op===op&&v.start<=r.end&&v.end>=r.start))return alert("Uma das parcelas se sobrepõe a férias já cadastradas.")}const clash=ranges.map(r=>vacationClash(op,r.start,r.end)).find(Boolean);if(clash)return alert(clash);ranges.forEach(r=>{audit("ausencia","Férias cadastradas",{operador:op,periodo:fmt(r.start)+" a "+fmt(r.end),dias:r.days});state.vacations.push({op,start:r.start,end:r.end})});save();const affected=[];ranges.forEach(r=>{for(let d=new Date(r.start+"T12:00:00"),last=new Date(r.end+"T12:00:00");d<=last;d.setDate(d.getDate()+1))affected.push(iso(d))});$("adminVacationParcels").innerHTML=`<div class="vacation-parcel grid" data-parcel="0"><div><label>Início da parcela 1</label><input type="date" class="admin-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="admin-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="admin-vac-end" readonly></div></div>`;wireAdminVacationRow($("adminVacationParcels").querySelector(".vacation-parcel"));renderVacList()};
-$("generate").onclick=()=>{if(confirm('Gerar a escala do ano inteiro?'))generate('annual')};
-$("generateMonth").onclick=()=>generate('monthly',{year:Number($('monthlyGenerateYear').value),month:Number($('monthlyGenerateMonth').value)});$("bankMonthSelect").onchange=renderBank;$("bankYearSelect").onchange=renderBank;$("saveConfig").onclick=()=>{state.config.year=Number($("baseYear").value);state.config.start=$("defaultStart").value;state.config.hours=Number($("shiftHours").value);state.config.credit=Number($("shiftCredit").value);audit("escala","Parâmetros da escala alterados",{inicio:state.config.start,horas:state.config.hours});viewYear=new Date().getFullYear();viewMonth=new Date().getMonth();save();alert("Parâmetros salvos.")};
+
+$("bankMonthSelect").onchange=renderBank;$("bankYearSelect").onchange=renderBank;$("saveConfig").onclick=()=>{state.config.year=Number($("baseYear").value);state.config.start=$("defaultStart").value;state.config.hours=Number($("shiftHours").value);state.config.credit=Number($("shiftCredit").value);audit("escala","Parâmetros da escala alterados",{inicio:state.config.start,horas:state.config.hours});viewYear=new Date().getFullYear();viewMonth=new Date().getMonth();save();alert("Parâmetros salvos.")};
 $("monthSelect").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2020,i,1).toLocaleDateString("pt-BR",{month:"long"})}</option>`).join("");
 $("yearSelect").innerHTML=Array.from({length:15},(_,i)=>`<option>${new Date().getFullYear()-2+i}</option>`).join("");$("monthSelect").onchange=()=>{viewMonth=Number($("monthSelect").value);renderCalendar()};$("yearSelect").onchange=()=>{viewYear=Number($("yearSelect").value);renderCalendar()};
 $("prevMonth").onclick=()=>{viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--}renderCalendar()};$("nextMonth").onclick=()=>{viewMonth++;if(viewMonth>11){viewMonth=0;viewYear++}renderCalendar()};
@@ -2325,9 +2326,9 @@ function download(blob,name){let a=document.createElement("a"),u=URL.createObjec
 
 function init(){setup();$("baseYear").value=state.config.year;$("defaultStart").value=state.config.start;$("shiftHours").value=state.config.hours;$("shiftCredit").value=state.config.credit;viewYear=new Date().getFullYear();viewMonth=new Date().getMonth();$("yearSelect").value=viewYear;
  const today=new Date(),cy=today.getFullYear(),cm=today.getMonth(),months=Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2020,i,1).toLocaleDateString('pt-BR',{month:'long'})}</option>`).join(''),years=Array.from({length:15},(_,i)=>`<option value="${cy-2+i}">${cy-2+i}</option>`).join('');
- $('adminOperatorFilter').innerHTML='<option value="all">Todos os operadores</option>'+state.ops.map(o=>`<option value="${o.id}">${escapeHtml(o.name)}</option>`).join('');
- ['adminMonth','monthlyGenerateMonth','bankMonthSelect'].forEach(id=>{$(id).innerHTML=months;$(id).value=String(cm)});
- ['adminYear','monthlyGenerateYear','bankYearSelect'].forEach(id=>{$(id).innerHTML=years;$(id).value=String(cy)});
+ if($('adminOperatorFilter'))$('adminOperatorFilter').innerHTML='<option value="all">Todos os operadores</option>'+state.ops.map(o=>`<option value="${o.id}">${escapeHtml(o.name)}</option>`).join('');
+ ['adminMonth','monthlyGenerateMonth','bankMonthSelect'].forEach(id=>{if(!$(id))return;$(id).innerHTML=months;$(id).value=String(cm)});
+ ['adminYear','monthlyGenerateYear','bankYearSelect'].forEach(id=>{if(!$(id))return;$(id).innerHTML=years;$(id).value=String(cy)});
  $('monthSelect').value=String(cm);$('yearSelect').value=String(cy);render()}
 function applyRemoteRow(row){
  if(!row || !row.data || !Array.isArray(row.data.ops)) return false;
@@ -3159,7 +3160,8 @@ function setupExtraShift(){
 }
 /* ===== FIM DOS NOVOS RECURSOS ===== */
 
-startAuth();
+// Só inicia depois que a página inteira foi lida (há janelas declaradas após este script).
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startAuth,{once:true});else startAuth();
 
 </script>
 <style id="schedule-workspace-style">
@@ -3178,7 +3180,7 @@ startAuth();
 <script id="schedule-workspace-controller">
 (function(){
  const $=id=>document.getElementById(id);
- let simulatedShifts=null,simulatedMonth="",previewSaturdayCount=0,previewSundayCount=0;
+ let simulatedShifts=null,simulatedMonth="",simulatedMonths=[],simulatedSource=null,previewSaturdayCount=0,previewSundayCount=0;
  function fillSimulationSelectors(){
   const ms=$("simulationMonth"),ys=$("simulationYear");if(!ms||!ys)return;
   if(!ms.options.length){for(let m=0;m<12;m++){const o=document.createElement("option");o.value=m;o.textContent=new Date(2020,m,1).toLocaleDateString("pt-BR",{month:"long"});ms.appendChild(o)}}
@@ -3253,36 +3255,52 @@ startAuth();
    </div>
    <p class="small" style="margin:8px 0 0">Contagem por data distinta com plantão cadastrado, não por quantidade de operadores. A comparação não bloqueia coincidências.</p>`;
  }
- function generatePreview(){
+ const pad=m=>String(m+1).padStart(2,"0");
+ function discardPreview(text){
+  simulatedShifts=null;simulatedMonth="";simulatedMonths=[];simulatedSource=null;$("publishScheduleSimulation").disabled=true;
+  $("simulationCalendarWrap").hidden=true;$("simulationResult").textContent=text;
+ }
+ function showPreviewMonth(){
+  if(!simulatedShifts)return;
+  const y=Number($("simulationYear").value),m=Number($("simulationMonth").value),key=`${y}-${pad(m)}`;
+  if(!simulatedMonths.includes(key)){$("simulationCalendarWrap").hidden=true;return}
+  const list=simulatedShifts.filter(s=>s.date.startsWith(key));
+  renderSimulationCalendar(y,m,list,simulatedSource);renderGftWeekendComparison(key,list,simulatedSource);
+ }
+ function generatePreview(annual){
   if(typeof state==="undefined"||typeof generate!=="function"){alert("O gerador da escala não está disponível.");return}
-  const y=Number($("simulationYear").value),m=Number($("simulationMonth").value),month=`${y}-${String(m+1).padStart(2,"0")}`;
+  const y=Number($("simulationYear").value),now=new Date(),current=iso(now).slice(0,7);
+  let m=Number($("simulationMonth").value);
+  const months=(annual?[...Array(12).keys()]:[m]).map(i=>`${y}-${pad(i)}`).filter(k=>k>=current);
+  if(!months.length){alert("O período escolhido está no passado.");return}
   const originalState=JSON.parse(JSON.stringify(state)),originalSave=save,originalAudit=audit,originalAviso=avisoBulk;
   let ok=false,generated=[];
   try{
-   save=function(){};audit=function(){};
-   ok=generate("monthly",{year:y,month:m},true);
-   if(ok){addSelectedWeekendShifts(y,m,originalState,previewSaturdayCount,previewSundayCount);generated=state.shifts.filter(s=>s.date.startsWith(month)).map(s=>JSON.parse(JSON.stringify(s)));}
+   save=function(){};audit=function(){};state.config.year=y;
+   ok=annual?generate("annual",null,true):generate("monthly",{year:y,month:m},true);
+   if(ok){months.forEach(k=>addSelectedWeekendShifts(y,Number(k.slice(5))-1,originalState,previewSaturdayCount,previewSundayCount));
+    generated=state.shifts.filter(s=>months.includes(s.date.slice(0,7))).map(s=>JSON.parse(JSON.stringify(s)));}
   }catch(err){console.error(err);ok=false}
   finally{state=originalState;save=originalSave;audit=originalAudit;avisoBulk=originalAviso;try{render()}catch(err){console.warn(err)}}
-  if(!ok){$("simulationResult").textContent="Não foi possível gerar a simulação. Verifique operadores e disponibilidade.";simulatedShifts=null;$("publishScheduleSimulation").disabled=true;return}
-  simulatedShifts=generated;simulatedMonth=month;renderSimulationCalendar(y,m,generated,originalState);renderGftWeekendComparison(month,generated,originalState);
-  const overlap=generated.filter(s=>(originalState.gft?.[month]||[]).includes(s.date)).length;
-  const roster={};generated.forEach(s=>s.ops.forEach(id=>roster[id]=(roster[id]||0)+1));
-  const lines=Object.entries(roster).map(([id,n])=>`${(originalState.ops.find(o=>o.id===id)||{}).name||id}: ${n} plantão(ões)`).join(" · ");
-  $("simulationResult").innerHTML=`<b>Prévia gerada para ${month}.</b><div class="simulation-summary"><div class="simulation-metric"><b>${generated.length}</b><span>Plantões propostos</span></div><div class="simulation-metric"><b>${overlap}</b><span>Coincidências com GFT</span></div><div class="simulation-metric"><b>${generated.filter(s=>s.ops.length<3).length}</b><span>Plantões abaixo do mínimo</span></div></div><p style="margin-top:12px"><b>Distribuição:</b> ${lines||"Nenhum operador escalado."}</p><p class="small">A prévia está isolada e ainda não alterou a escala publicada. Revise o calendário e as regras antes de publicar.</p>`;
-  $("publishScheduleSimulation").disabled=false;
+  if(!ok){discardPreview("Não foi possível gerar a simulação. Verifique operadores e disponibilidade.");return}
+  simulatedShifts=generated;simulatedMonths=months;simulatedMonth=annual?String(y):months[0];simulatedSource=originalState;
+  if(!months.includes(`${y}-${pad(m)}`))$("simulationMonth").value=String(Number(months[0].slice(5))-1);
+  const gftDays=months.flatMap(k=>originalState.gft?.[k]||[]),overlap=generated.filter(s=>gftDays.includes(s.date)).length,short=generated.filter(s=>s.ops.length<3).length;
+  $("simulationResult").innerHTML=`<b>Prévia ${annual?"anual de "+y:"de "+months[0].slice(5)+"/"+y} gerada.</b><div class="simulation-summary"><div class="simulation-metric"><b>${generated.length}</b><span>Plantões</span></div><div class="simulation-metric"><b>${overlap}</b><span>Coincidem com a GFT</span></div><div class="simulation-metric"><b>${short}</b><span>Equipes incompletas</span></div></div>${annual?'<p class="small">Troque o <b>mês da prévia</b> acima para conferir cada mês.</p>':''}`;
+  showPreviewMonth();$("publishScheduleSimulation").disabled=false;
  }
  function publishPreview(){
-  if(!simulatedShifts||!simulatedMonth)return;
-  if(!confirm(`Publicar a simulação de ${simulatedMonth}? Os plantões existentes desse mês serão atualizados, preservando plantões anteriores à data atual, feriados e plantões protegidos/travados.`))return;
-  const today=iso(new Date()),month=simulatedMonth;
-  const keep=state.shifts.filter(s=>!s.date.startsWith(month)||s.date<today||!!holidayFor(s.date)||!!s.locked);
-  const ids=new Set(keep.map(s=>s.id));const additions=simulatedShifts.filter(s=>!ids.has(s.id));
+  if(!simulatedShifts||!simulatedMonths.length)return;
+  const label=simulatedMonths.length>1?`o ano de ${simulatedMonth} (${simulatedMonths.length} meses)`:`o mês ${simulatedMonth}`;
+  if(!confirm(`Publicar a prévia para ${label}? Plantões já realizados, feriados e plantões travados serão preservados.`))return;
+  const today=iso(new Date()),months=simulatedMonths;
+  const keep=state.shifts.filter(s=>!months.includes(s.date.slice(0,7))||s.date<today||!!holidayFor(s.date)||!!s.locked);
+  const ids=new Set(keep.map(s=>s.id));const additions=simulatedShifts.filter(s=>!ids.has(s.id)&&s.date>=today);
   state.shifts=[...keep,...additions].sort((a,b)=>a.date.localeCompare(b.date));
   state.scheduleHistory=state.scheduleHistory||[];
-  state.scheduleHistory.push({at:new Date().toISOString(),mode:"monthly",months:[month],automatic:false,changes:[{month,previous:0,generated:additions.length}],note:"Publicação a partir de simulação"});
-  audit("escala","Publicação de simulação",{mes:month,plantoes:additions.length});
-  save();simulatedShifts=null;$("publishScheduleSimulation").disabled=true;
+  state.scheduleHistory.push({at:new Date().toISOString(),mode:months.length>1?"annual":"monthly",months:[...months],automatic:false,changes:months.map(k=>({month:k,previous:0,generated:additions.filter(s=>s.date.startsWith(k)).length})),note:"Publicação a partir de simulação"});
+  audit("escala","Publicação de simulação",{periodo:simulatedMonth,plantoes:additions.length});
+  save();discardPreview("Prévia publicada.");
   alert("Simulação publicada. A escala oficial continua editável pelo administrador.");
   show("published");if(typeof render==="function")render();
  }
@@ -3294,8 +3312,11 @@ startAuth();
   $("previewSundayPlus")?.addEventListener("click",()=>{previewSundayCount=Math.min(5,previewSundayCount+1);updateWeekendCounters()});
   $("showSimulation")?.addEventListener("click",()=>show("simulation"));
   $("showPublished")?.addEventListener("click",()=>show("published"));
-  $("runScheduleSimulation")?.addEventListener("click",generatePreview);
-  $("clearScheduleSimulation")?.addEventListener("click",()=>{simulatedShifts=null;simulatedMonth="";$("simulationResult").textContent="Prévia descartada."; $("simulationCalendarWrap").hidden=true; $("previewGftWeekendCompare").innerHTML="<b>🤝 Comparativo de finais de semana · GPT 04 × GFT</b><p class=\"small\">Gere a prévia para conferir os finais de semana das duas equipes.</p>"; $("publishScheduleSimulation").disabled=true});
+  $("runScheduleSimulation")?.addEventListener("click",()=>generatePreview(false));
+  $("runAnnualSimulation")?.addEventListener("click",()=>generatePreview(true));
+  $("simulationMonth")?.addEventListener("change",showPreviewMonth);
+  $("simulationYear")?.addEventListener("change",showPreviewMonth);
+  $("clearScheduleSimulation")?.addEventListener("click",()=>discardPreview("Prévia descartada."));
   $("publishScheduleSimulation")?.addEventListener("click",publishPreview);
  });
 })();
