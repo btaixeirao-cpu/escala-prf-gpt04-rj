@@ -109,21 +109,21 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 
 .vacation-parcels{display:grid;gap:10px;margin-top:10px}.vacation-parcel{padding:10px;border:1px solid var(--line,#d0d5dd);border-radius:10px;margin:0}.vacation-parcel .grid{margin:0}.vacation-parcel .remove-vac-parcel{align-self:end}
 
-/* Escala: equipe em tópicos, um operador por linha; usuário do perfil em azul */
+/* Escala: equipe em tópicos, um operador por linha; usuário do perfil em verde */
 .schedule-operator-list{list-style:disc;margin:4px 0 2px;padding-left:19px;display:grid;gap:2px;text-align:left}
 .schedule-operator-name{display:list-item;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
-.schedule-operator-name.is-profile-operator{color:#123f91;font-weight:900}
+.schedule-operator-name.is-profile-operator{color:#22c55e;font-weight:800}
 .schedule-calendar-team{display:block;white-space:normal;line-height:1.2;margin-top:4px;padding:4px 5px}
 .schedule-calendar-team .schedule-operator-list{gap:1px;padding-left:14px;margin:0}
 .schedule-calendar-team .schedule-operator-name{font-size:9px}
 #operatorHome .schedule-operator-list{color:#e6edf5;margin-top:5px}
-#operatorHome .schedule-operator-name.is-profile-operator{color:#7db5ff!important;font-weight:900}
-.schedule-profile-name{color:#7db5ff!important;font-weight:900}
+#operatorHome .schedule-operator-name.is-profile-operator{color:#4ade80}
+.schedule-profile-name{color:#4ade80!important;font-weight:850}
 /* Calendário principal: nomes em tópicos, um por linha, com destaque do perfil logado */
 #calendar .schedule-calendar-team{display:block!important;white-space:normal!important;padding:5px 6px!important;overflow:visible}
 #calendar .schedule-calendar-team .schedule-operator-list{display:block!important;list-style:disc!important;margin:2px 0 2px!important;padding-left:15px!important;text-align:left}
 #calendar .schedule-calendar-team .schedule-operator-name{display:list-item!important;white-space:normal!important;line-height:1.2!important;font-size:10px!important;overflow-wrap:anywhere}
-#calendar .schedule-calendar-team .schedule-operator-name.is-profile-operator{color:#123f91!important;font-weight:900!important;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+#calendar .schedule-calendar-team .schedule-operator-name.is-profile-operator{color:#087b43!important;font-weight:900!important;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 @media(max-width:650px){#calendar .schedule-calendar-team .schedule-operator-name{font-size:9px!important;line-height:1.18!important}#calendar .schedule-calendar-team .schedule-operator-list{padding-left:13px!important}}
 
 .calendar-vacation-list{display:flex;flex-direction:column;gap:2px;margin-top:4px}.calendar-vacation-chip{display:block;white-space:normal;overflow-wrap:anywhere;background:#fee2e2!important;color:#b91c1c!important;border:1px solid #fca5a5;border-radius:5px;padding:3px 4px;margin-top:3px;font-size:9px;font-weight:800;line-height:1.15}
@@ -3577,74 +3577,4 @@ html[data-tema="escuro"]{--me:#4ade80}
   </div>
  </div>
 </div>
-
-<style id="prf-elevated-visual-style">
-:root{--prf-shadow:0 5px 14px rgba(20,42,66,.12),inset 0 1px 0 rgba(255,255,255,.9);--prf-shadow-strong:0 7px 18px rgba(20,42,66,.16),inset 0 1px 0 rgba(255,255,255,.95)}
-html[data-tema="claro"] body,body{background:var(--bg,#f3f6fa)}
-.card,.schedule-workspace-pane,.op-card,.admin-shortcuts button{border-radius:17px;box-shadow:var(--prf-shadow);transition:box-shadow .18s ease,transform .18s ease,border-color .18s ease}
-.card{border:1px solid var(--line,#dce4ed)}
-button,.schedule-workspace-tab{border-radius:12px;min-height:40px;box-shadow:0 3px 7px rgba(16,36,58,.16),inset 0 1px 0 rgba(255,255,255,.24);transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
-button:active,.schedule-workspace-tab:active{transform:translateY(1px);box-shadow:0 1px 3px rgba(16,36,58,.16)}
-button.secondary{background:linear-gradient(180deg,#fff,#e8edf3);border:1px solid #c8d1dc;color:#18324b;box-shadow:0 3px 7px rgba(16,36,58,.13),inset 0 1px 0 #fff}
-button:not(.secondary):not(.danger):not(.good){background:linear-gradient(180deg,#205783,#123b62);border:1px solid #37698e}
-button.good{background:linear-gradient(180deg,#21936c,#08734f);border:1px solid #5ab394}
-button.danger{background:linear-gradient(180deg,#c85a60,#a8323b);border:1px solid #dc9297}
-.schedule-workspace-tabs{padding:6px;border-radius:16px;background:linear-gradient(180deg,#e8edf3,#dce4ec);border:1px solid #c8d2de;box-shadow:inset 0 2px 5px rgba(25,46,68,.12),0 3px 8px rgba(25,46,68,.08)}
-.schedule-workspace-tab{background:linear-gradient(180deg,#fff,#e9eef4);border:1px solid #cbd5df;color:#33485c}
-.schedule-workspace-tab.active{background:linear-gradient(180deg,#1c4c77,#10395f);border-color:#47779e;box-shadow:0 3px 8px rgba(13,45,75,.22),inset 0 -3px 0 #f4c542}
-.schedule-workspace-pane{background:var(--card,#fff);box-shadow:var(--prf-shadow-strong);padding:16px}
-.schedule-workspace-intro{border:1px solid rgba(120,145,170,.15);background:var(--soft,#f1f5f9);border-radius:13px}
-input,select,textarea{border-radius:11px!important;box-shadow:inset 0 1px 3px rgba(20,42,66,.08),0 2px 4px rgba(20,42,66,.05)}
-#previewWeekendToggle{border-radius:13px;box-shadow:var(--prf-shadow)}
-@media(max-width:650px){.card,.schedule-workspace-pane{border-radius:16px}.schedule-workspace-tabs{gap:7px}.schedule-workspace-tab{min-height:50px}.actions button{min-height:42px}}
-html[data-tema="escuro"] .schedule-workspace-tabs{background:linear-gradient(180deg,#172b3e,#0d1e2e);border-color:#29445d;box-shadow:inset 0 2px 5px #0005,0 3px 8px #0003}
-html[data-tema="escuro"] .schedule-workspace-tab,html[data-tema="escuro"] button.secondary{background:linear-gradient(180deg,#243e55,#172d42);border-color:#3a5872;color:#eaf2f8}
-html[data-tema="escuro"] button:not(.secondary):not(.danger):not(.good){background:linear-gradient(180deg,#1b5278,#103650)}
-</style>
-
-<style id="prf-contrast-refinement">
-/* Contraste tipográfico refinado — identidade PRF */
-:root{--ink:#142b42;--muted:#40566b;--line-strong:#9aabba}
-body{color:#142b42}
-body p,body .small,body small,body .muted,body .hint,body .description{color:#40566b}
-h1,h2,h3,h4,h5,h6,strong,b,label,legend,th{color:#142b42}
-input,select,textarea{color:#142b42!important;background-color:#fff}
-input::placeholder,textarea::placeholder{color:#526579;opacity:1}
-button.secondary,.schedule-workspace-tab{color:#18324b}
-button:not(.secondary):not(.danger):not(.good){color:#fff}
-button.good,button.danger{color:#fff}
-.pill,.badge{font-weight:700}
-.calendar .day,.calendar .day small{color:#263b50}
-.calendar .dayhead{color:#142b42}
-.schedule-calendar-team{color:#fff}
-.schedule-calendar-team b,.schedule-calendar-team small,.schedule-calendar-team .schedule-operator-name{color:#fff}
-.schedule-workspace-intro,.schedule-workspace-intro p{color:#263b50}
-:disabled{opacity:.72}
-html[data-tema="escuro"]{--ink:#f0f5fa;--muted:#c0cedb;--line-strong:#536b80}
-html[data-tema="escuro"] body{color:#f0f5fa}
-html[data-tema="escuro"] body p,html[data-tema="escuro"] body .small,html[data-tema="escuro"] body small,html[data-tema="escuro"] body .muted,html[data-tema="escuro"] body .hint,html[data-tema="escuro"] body .description{color:#c0cedb}
-html[data-tema="escuro"] h1,html[data-tema="escuro"] h2,html[data-tema="escuro"] h3,html[data-tema="escuro"] h4,html[data-tema="escuro"] h5,html[data-tema="escuro"] h6,html[data-tema="escuro"] strong,html[data-tema="escuro"] b,html[data-tema="escuro"] label,html[data-tema="escuro"] legend,html[data-tema="escuro"] th{color:#f0f5fa}
-html[data-tema="escuro"] input,html[data-tema="escuro"] select,html[data-tema="escuro"] textarea{color:#f0f5fa!important;background-color:#172b3e}
-html[data-tema="escuro"] input::placeholder,html[data-tema="escuro"] textarea::placeholder{color:#b5c5d4}
-html[data-tema="escuro"] .calendar .day,html[data-tema="escuro"] .calendar .day small{color:#d8e3ed}
-html[data-tema="escuro"] .calendar .dayhead{color:#f0f5fa}
-html[data-tema="escuro"] .schedule-workspace-intro,html[data-tema="escuro"] .schedule-workspace-intro p{color:#d8e3ed}
-@media(prefers-color-scheme:dark){html:not([data-tema="claro"]){--ink:#f0f5fa;--muted:#c0cedb;--line-strong:#536b80}html:not([data-tema="claro"]) body{color:#f0f5fa}html:not([data-tema="claro"]) body p,html:not([data-tema="claro"]) body .small,html:not([data-tema="claro"]) body small{color:#c0cedb}html:not([data-tema="claro"]) h1,html:not([data-tema="claro"]) h2,html:not([data-tema="claro"]) h3,html:not([data-tema="claro"]) label{color:#f0f5fa}}
-</style>
 </body></html>
-<style id="prf-white-text-contrast-fix">
-/* Contraste reforçado nos cartões azuis e cabeçalho PRF */
-header, header h1, header p, header .brand, header .brand * { color:#fff !important; }
-header #syncStatus { color:#e8f3ff !important; }
-.admin-welcome, .admin-welcome h2, .admin-welcome p { color:#fff !important; }
-.admin-shortcuts button,
-.admin-shortcuts button b,
-.admin-shortcuts button small,
-.admin-shortcuts button span,
-.admin-shortcuts button strong { color:#fff !important; }
-.admin-shortcuts button small { opacity:1 !important; color:#e8f2fc !important; }
-.admin-shortcuts button { background:linear-gradient(145deg,#245f87,#123b61) !important; border-color:#8db5d1 !important; text-shadow:0 1px 1px #09243b; }
-.admin-shortcuts button:focus-visible { outline:3px solid #ffd43b !important; outline-offset:3px; }
-.admin-note, .admin-note b, .admin-note span { color:#172b40 !important; }
-[data-tema="escuro"] .admin-note, [data-tema="escuro"] .admin-note b, [data-tema="escuro"] .admin-note span { color:#172b40 !important; }
-</style>
