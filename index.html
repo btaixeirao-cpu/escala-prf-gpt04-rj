@@ -278,10 +278,47 @@ main button.secondary{background:transparent;border:1.5px solid var(--line-stron
 </div>
 <section id="gestao" class="panel">
 <div class="card" id="monthlyQuotaAdminCard" style="margin-top:12px"><div class="row between"><div><h2>⚙️ Ajustar carga horária mensal</h2><p class="small">Defina uma meta mensal geral, aplicada a todos os operadores. O sistema calcula automaticamente a carga-base e ajusta a meta individual de cada usuário conforme os dias úteis de férias aprovadas. Esta área é exclusiva do administrador.</p></div><span class="pill" id="quotaStatus">Calculando…</span></div><div class="grid" style="margin-top:10px"><div><label for="quotaMonth">Mês</label><select id="quotaMonth"></select></div><div><label for="quotaYear">Ano</label><select id="quotaYear"></select></div><div><label for="quotaTarget">Meta mensal (horas)</label><input id="quotaTarget" type="number" min="0" max="400" step="0.5"></div></div><div class="actions" style="margin-top:8px"><button type="button" class="secondary" id="quotaAuto">Usar carga automática</button><button type="button" class="good" id="quotaSave">Salvar ajuste</button></div><div class="grid duty-counts" style="margin-top:12px"><div class="personal-tile"><strong id="quotaScheduled">0h</strong><span>Horas na escala do operador selecionado</span></div><div class="personal-tile"><strong id="quotaShifts">0</strong><span>Plantões escalados</span></div><div class="personal-tile"><strong id="quotaRequired">0</strong><span>Plantões necessários</span></div><div class="personal-tile"><strong id="quotaRemaining">0</strong><span>Plantões que faltam</span></div></div><div id="quotaMessage" class="small" style="margin-top:12px;font-weight:700"></div><p class="small" style="margin-top:8px">Cada plantão contabiliza 16h de serviço + 1h30 de crédito = <b>17h30</b>. A meta e o saldo são recalculados quando a escala muda.</p></div>
-<div class="card schedule-primary"><div class="row between schedule-heading"><div class="row schedule-title-actions"><h2>📅 Escala do grupo</h2><button id="generate" class="secondary" type="button">Gerar anual</button><button type="button" class="good" id="gftOpen" style="font-weight:800;white-space:nowrap">⬆ Upload escala GFT</button><button id="generateMonth" class="generate-month-quick secondary" type="button" title="Gerar escala mensal">▦ Gerar mensal</button></div><div class="row"><button class="secondary" id="prevMonth">‹</button><select id="monthSelect" style="width:auto"></select><select id="yearSelect" style="width:auto"></select><button class="secondary" id="nextMonth">›</button></div></div><div class="row between" style="margin:10px 0 12px;gap:8px"><div class="row small"><span class="pill gold">Final de semana</span><span class="pill red">Feriado nacional</span><span class="pill">Plantão agendado</span></div><div class="actions"><button type="button" class="secondary" id="downloadSchedule">⬇ Baixar escala</button><button type="button" class="good" id="uploadSchedule">⬆ Enviar escala</button><input id="scheduleFile" type="file" accept=".csv,text/csv,.txt,text/plain" hidden></div></div><p class="small" style="margin:-4px 0 10px">Baixe a escala para compartilhar ou importe uma tabela externa no padrão: Data · Operadores · Inicio.</p><div class="calendar" id="calendar"></div><details class="schedule-note"><summary>Como usar a escala</summary><p class="small">Toque em qualquer dia para adicionar, editar ou remover um plantão. O gerador automático usa apenas segunda a sexta; fins de semana podem ser cadastrados manualmente. Os feriados nacionais cadastrados aparecem em vermelho.</p></details></div>
+
+<div class="card" id="groupScheduleWorkspace">
+ <div class="row between" style="align-items:center;gap:12px;flex-wrap:wrap">
+  <div><h2 style="margin:0">📅 Escala do grupo</h2><p class="small" style="margin:5px 0 0">Separe o planejamento da escala oficial vigente.</p></div>
+  <span class="pill gold">Área administrativa</span>
+ </div>
+ <div class="schedule-workspace-tabs" role="tablist" aria-label="Ambientes da escala">
+  <button type="button" class="schedule-workspace-tab active" id="showSimulation" aria-selected="true">🧪 Prévia da escala</button>
+  <button type="button" class="schedule-workspace-tab" id="showPublished" aria-selected="false">📅 Escala publicada</button>
+ </div>
+ <section id="simulationWindow" class="schedule-workspace-pane">
+  <div class="schedule-workspace-intro"><b>Ambiente de planejamento</b><p class="small">Gere e avalie uma proposta sem alterar a escala oficial. A prévia fica disponível nesta sessão até ser publicada ou descartada.</p></div>
+  <div class="grid" style="margin:12px 0">
+   <label>Mês da prévia<select id="simulationMonth"></select></label>
+   <label>Ano da prévia<select id="simulationYear"></select></label>
+  </div>
+  <div class="actions" style="flex-wrap:wrap">
+   <button type="button" class="secondary" id="gftOpen">🤝 Importar / atualizar escala GFT</button>
+   <button type="button" id="runScheduleSimulation">Gerar prévia</button>
+   <button type="button" class="secondary" id="clearScheduleSimulation">Descartar prévia</button>
+   <button type="button" class="good" id="publishScheduleSimulation" disabled>Publicar esta prévia</button>
+  </div>
+  <div id="simulationResult" class="small" aria-live="polite" style="margin-top:14px">Nenhuma prévia gerada.</div>
+  <div id="simulationCalendarWrap" hidden style="margin-top:16px">
+   <h3 style="margin:0 0 8px">📅 Visualização da prévia da escala</h3>
+   <div class="row small" style="gap:7px;flex-wrap:wrap;margin-bottom:10px">
+    <span class="pill">🟦 Plantão proposto</span><span class="pill" style="background:#fee2e2;color:#991b1b">🚫 Indisponibilidade</span><span class="pill" style="background:#ffedd5;color:#9a3412">🏖️ Férias</span><span class="pill" style="background:#dbeafe;color:#1d4ed8">⭐ Preferência</span><span class="pill gold">Final de semana</span><span class="pill red">Feriado</span>
+   </div>
+   <div class="calendar" id="simulationCalendar"></div>
+   <p class="small" style="margin-top:8px">A visualização é somente de consulta. Férias e indisponibilidades são exibidas para conferência; não alteram a escala publicada.</p>
+  </div>
+ </section>
+ <section id="publishedWindow" class="schedule-workspace-pane" hidden>
+  <div class="schedule-workspace-intro"><b>Escala oficial vigente</b><p class="small">A publicação não congela a escala. O administrador continua podendo editar operadores, datas e horários no calendário abaixo. Toda alteração segue as regras e o histórico do sistema.</p></div>
+  <div class="small" style="margin-top:10px">Use o calendário para editar ou incluir plantões. As alterações manuais permanecem sujeitas às validações existentes.</div>
+ </section>
+</div>
+<div class="card schedule-primary"><div class="row between schedule-heading"><div class="row schedule-title-actions"><h2>📅 Escala do grupo</h2><button id="generate" class="secondary" type="button">Gerar anual</button><button id="generateMonth" class="generate-month-quick secondary" type="button" title="Gerar escala mensal">▦ Gerar mensal</button></div><div class="row"><button class="secondary" id="prevMonth">‹</button><select id="monthSelect" style="width:auto"></select><select id="yearSelect" style="width:auto"></select><button class="secondary" id="nextMonth">›</button></div></div><div class="row between" style="margin:10px 0 12px;gap:8px"><div class="row small"><span class="pill gold">Final de semana</span><span class="pill red">Feriado nacional</span><span class="pill">Plantão agendado</span></div><div class="actions"><button type="button" class="secondary" id="downloadSchedule">⬇ Baixar escala</button><button type="button" class="good" id="uploadSchedule">⬆ Enviar escala</button><input id="scheduleFile" type="file" accept=".csv,text/csv,.txt,text/plain" hidden></div></div><p class="small" style="margin:-4px 0 10px">Baixe a escala para compartilhar ou importe uma tabela externa no padrão: Data · Operadores · Inicio.</p><div class="calendar" id="calendar"></div><details class="schedule-note"><summary>Como usar a escala</summary><p class="small">Toque em qualquer dia para adicionar, editar ou remover um plantão. O gerador automático usa apenas segunda a sexta; fins de semana podem ser cadastrados manualmente. Os feriados nacionais cadastrados aparecem em vermelho.</p></details></div>
 <details class="more-personal"><summary>⚠ Dias em risco · antecipe faltas de equipe <span id="riskBadge" class="pill red" style="display:none"></span></summary><div class="details-content"><div class="card"><h2>Dias em risco</h2><p class="small">Mostra os dias úteis em que faltam operadores. Com menos de 3 disponíveis, o dia é ignorado pela escala. Também lista plantões já marcados com alguém indisponível (férias, missão, IFR ou indisponibilidade).</p><div class="grid"><div><label for="riskMonth">Mês</label><select id="riskMonth"></select></div><div><label for="riskYear">Ano</label><select id="riskYear"></select></div></div><div id="riskPanel" style="margin-top:12px"></div></div></div></details>
 <details class="more-personal" id="equilibrioDetails"><summary>⚖ Equilíbrio da carga · quem está acima ou abaixo</summary><div class="details-content"><div class="card"><h2>Equilíbrio da carga</h2><p class="small">Compara cada operador com a média do grupo em plantões, sábados, feriados e horas.</p><div class="grid"><div><label for="eqYear">Ano</label><select id="eqYear"></select></div><div><label for="eqPeriod">Período</label><select id="eqPeriod"><option value="year">Ano inteiro</option><option value="past">Já realizado (até hoje)</option><option value="future">Previsto (de hoje em diante)</option></select></div></div><div id="eqPanel" style="margin-top:12px"></div></div></div></details>
-<details class="more-personal"><summary>Agenda do grupo · calendário da equipe</summary><div class="details-content"><div class="card"><h2>Calendário da equipe</h2><p class="small">Consulte a escala e os compromissos de todos os operadores.</p><div class="grid"><div><label>Operador</label><select id="adminOperatorFilter"><option value="all">Todos os operadores</option></select></div><div><label>Mês</label><select id="adminMonth"></select></div><div><label>Ano</label><select id="adminYear"></select></div></div><div class="calendar" id="adminCalendar" style="margin-top:12px"></div><div id="adminAgenda" style="margin-top:12px"></div></div></div></details>
+
 <details class="more-personal"><summary>Gestão geral · geração e backup da escala</summary><div class="details-content"><div class="card admin-tools"><div class="row between"><div><h2>Gestão Geral</h2><p class="small">Área de administração: visão consolidada e geração da escala.</p></div><span class="pill gold">ADMINISTRAÇÃO</span></div><p class="small" style="margin:8px 0 0">Planeja o ano inteiro. Meses anteriores são preservados; o mês vigente exige sua aprovação e meses futuros podem ser atualizados automaticamente.</p><div class="grid" style="margin-top:12px"><div><label for="monthlyGenerateMonth">Mês para geração mensal</label><select id="monthlyGenerateMonth"></select></div><div><label for="monthlyGenerateYear">Ano</label><select id="monthlyGenerateYear"></select></div></div><p class="small" style="margin:7px 0 0">Recalcula somente o mês escolhido. No mês vigente, pede aprovação antes de aplicar.</p></div></div></details>
 <button type="button" class="secondary" id="refreshAll">🔄 Atualizar tudo</button>
 <details class="more-personal" id="swapsAdminDetails"><summary>🔁 Trocas de plantão · aprovação <span id="swapsAdminCount" class="small"></span></summary><div class="details-content"><div class="card"><div class="row between"><h2>Trocas de plantão</h2><button type="button" class="secondary" hidden id="swapsAdminRefresh">Atualizar</button></div><p class="small">Pedidos já aceitos pelo colega aguardam sua decisão. Ao aprovar, o sistema confere as regras e troca os operadores na escala; os plantões trocados ficam travados contra recálculo automático.</p><div id="swapsAdminList">Abra para carregar.</div></div></div></details>
@@ -3108,6 +3145,98 @@ function setupExtraShift(){
 /* ===== FIM DOS NOVOS RECURSOS ===== */
 
 startAuth();
+
+</script>
+<style id="schedule-workspace-style">
+#groupScheduleWorkspace{margin-bottom:14px}
+.schedule-workspace-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 12px}
+.schedule-workspace-tab{min-height:48px;border:1px solid var(--line,#d7dee8);border-radius:12px;background:var(--soft,#f3f6fa);color:var(--ink,#18324f);font-weight:800;padding:10px 14px}
+.schedule-workspace-tab.active{background:#173b67;color:#fff;border-color:#173b67;box-shadow:inset 0 -3px 0 #f4c542}
+.schedule-workspace-pane{padding:14px;border:1px solid var(--line,#d7dee8);border-radius:14px;background:var(--card,#fff)}
+.schedule-workspace-intro{padding:12px 14px;border-radius:10px;background:var(--soft,#f3f6fa)}
+.schedule-workspace-intro p{margin:5px 0 0}
+#simulationResult .simulation-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#simulationResult .simulation-metric{padding:12px;border:1px solid var(--line,#d7dee8);border-radius:10px;background:var(--soft,#f7f9fc)}
+#simulationResult .simulation-metric b{display:block;font-size:20px}
+@media(max-width:600px){.schedule-workspace-tabs{grid-template-columns:1fr}.schedule-workspace-tab{width:100%}#simulationResult .simulation-summary{grid-template-columns:1fr 1fr}}
+</style>
+<script id="schedule-workspace-controller">
+(function(){
+ const $=id=>document.getElementById(id);
+ let simulatedShifts=null,simulatedMonth="";
+ function fillSimulationSelectors(){
+  const ms=$("simulationMonth"),ys=$("simulationYear");if(!ms||!ys)return;
+  if(!ms.options.length){for(let m=0;m<12;m++){const o=document.createElement("option");o.value=m;o.textContent=new Date(2020,m,1).toLocaleDateString("pt-BR",{month:"long"});ms.appendChild(o)}}
+  if(!ys.options.length){const now=new Date();for(let y=now.getFullYear();y<=now.getFullYear()+3;y++){const o=document.createElement("option");o.value=y;o.textContent=y;ys.appendChild(o)}}
+  const now=new Date();ms.value=String(now.getMonth());ys.value=String(now.getFullYear());
+ }
+ function show(which){
+  const sim=which==="simulation";
+  $("simulationWindow").hidden=!sim;$("publishedWindow").hidden=sim;
+  $("showSimulation").classList.toggle("active",sim);$("showPublished").classList.toggle("active",!sim);
+  $("showSimulation").setAttribute("aria-selected",String(sim));$("showPublished").setAttribute("aria-selected",String(!sim));
+  const cal=document.querySelector("#gestao .schedule-primary");if(cal)cal.style.display=sim?"none":"";
+  if(!sim)cal?.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ function renderSimulationCalendar(year,month,shifts,sourceState){
+  const box=$("simulationCalendar"),wrap=$("simulationCalendarWrap");
+  if(!box||!wrap)return;
+  const first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate();
+  let out=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(x=>`<div class="dow">${x}</div>`).join("");
+  for(let i=0;i<offset;i++)out+='<div class="day muted"></div>';
+  for(let d=1;d<=days;d++){
+   const key=`${year}-${String(month+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+   const dt=date(key),holiday=holidayFor(key),weekend=dt.getDay()===0||dt.getDay()===6;
+   const shift=shifts.find(s=>s.date===key);
+   const vacation=(sourceState.vacations||[]).filter(v=>v.start<=key&&v.end>=key).map(v=>sourceState.ops.find(o=>String(o.id)===String(v.op))).filter(Boolean);
+   const unavailable=(sourceState.ops||[]).filter(o=>String(((sourceState.availability||{})[o.id]||{})[key]||"")==="unavailable");
+   const preferred=(sourceState.ops||[]).filter(o=>String(((sourceState.availability||{})[o.id]||{})[key]||"")==="preferred");
+   out+=`<div class="day ${holiday?"holiday":weekend?"weekend":""}"><div class="dayhead"><span>${d}</span>${holiday?"🔴":weekend?"🟡":""}</div>${holiday?`<small>${escapeHtml(holiday)}</small>`:""}${shift?`<div class="assignment schedule-calendar-team"><b>🟦 Plantão</b>${scheduleNamesHtml(shift.ops)}<small>${escapeHtml(shift.start||sourceState.config.start)}–${endTime(shift.start||sourceState.config.start,Number(sourceState.config.hours)||16)}</small></div>`:""}${vacation.length?`<div class="calendar-vacation-list">${vacation.map(o=>`<span class="calendar-vacation-chip">🏖️ ${escapeHtml(o.name)}</span>`).join("")}</div>`:""}${unavailable.length?`<span class="assignment" style="display:block;background:#fee2e2;color:#991b1b;white-space:normal">🚫 ${unavailable.map(o=>escapeHtml(o.name)).join(", ")}</span>`:""}${preferred.length?`<span class="assignment" style="display:block;background:#dbeafe;color:#1d4ed8;white-space:normal">⭐ ${preferred.map(o=>escapeHtml(o.name)).join(", ")}</span>`:""}</div>`;
+  }
+  box.innerHTML=out;wrap.hidden=false;
+ }
+ function generatePreview(){
+  if(typeof state==="undefined"||typeof generate!=="function"){alert("O gerador da escala não está disponível.");return}
+  const y=Number($("simulationYear").value),m=Number($("simulationMonth").value),month=`${y}-${String(m+1).padStart(2,"0")}`;
+  const originalState=JSON.parse(JSON.stringify(state)),originalSave=save,originalAudit=audit,originalAviso=avisoBulk;
+  let ok=false,generated=[];
+  try{
+   save=function(){};audit=function(){};
+   ok=generate("monthly",{year:y,month:m},true);
+   if(ok)generated=state.shifts.filter(s=>s.date.startsWith(month)).map(s=>JSON.parse(JSON.stringify(s)));
+  }catch(err){console.error(err);ok=false}
+  finally{state=originalState;save=originalSave;audit=originalAudit;avisoBulk=originalAviso;try{render()}catch(err){console.warn(err)}}
+  if(!ok){$("simulationResult").textContent="Não foi possível gerar a simulação. Verifique operadores e disponibilidade.";simulatedShifts=null;$("publishScheduleSimulation").disabled=true;return}
+  simulatedShifts=generated;simulatedMonth=month;renderSimulationCalendar(y,m,generated,originalState);
+  const overlap=generated.filter(s=>(originalState.gft?.[month]||[]).includes(s.date)).length;
+  const roster={};generated.forEach(s=>s.ops.forEach(id=>roster[id]=(roster[id]||0)+1));
+  const lines=Object.entries(roster).map(([id,n])=>`${(originalState.ops.find(o=>o.id===id)||{}).name||id}: ${n} plantão(ões)`).join(" · ");
+  $("simulationResult").innerHTML=`<b>Prévia gerada para ${month}.</b><div class="simulation-summary"><div class="simulation-metric"><b>${generated.length}</b><span>Plantões propostos</span></div><div class="simulation-metric"><b>${overlap}</b><span>Coincidências com GFT</span></div><div class="simulation-metric"><b>${generated.filter(s=>s.ops.length<3).length}</b><span>Plantões abaixo do mínimo</span></div></div><p style="margin-top:12px"><b>Distribuição:</b> ${lines||"Nenhum operador escalado."}</p><p class="small">A prévia está isolada e ainda não alterou a escala publicada. Revise o calendário e as regras antes de publicar.</p>`;
+  $("publishScheduleSimulation").disabled=false;
+ }
+ function publishPreview(){
+  if(!simulatedShifts||!simulatedMonth)return;
+  if(!confirm(`Publicar a simulação de ${simulatedMonth}? Os plantões existentes desse mês serão atualizados, preservando plantões anteriores à data atual, feriados e plantões protegidos/travados.`))return;
+  const today=iso(new Date()),month=simulatedMonth;
+  const keep=state.shifts.filter(s=>!s.date.startsWith(month)||s.date<today||!!holidayFor(s.date)||!!s.locked);
+  const ids=new Set(keep.map(s=>s.id));const additions=simulatedShifts.filter(s=>!ids.has(s.id));
+  state.shifts=[...keep,...additions].sort((a,b)=>a.date.localeCompare(b.date));
+  state.scheduleHistory=state.scheduleHistory||[];
+  state.scheduleHistory.push({at:new Date().toISOString(),mode:"monthly",months:[month],automatic:false,changes:[{month,previous:0,generated:additions.length}],note:"Publicação a partir de simulação"});
+  audit("escala","Publicação de simulação",{mes:month,plantoes:additions.length});
+  save();simulatedShifts=null;$("publishScheduleSimulation").disabled=true;
+  alert("Simulação publicada. A escala oficial continua editável pelo administrador.");
+  show("published");if(typeof render==="function")render();
+ }
+ document.addEventListener("DOMContentLoaded",function(){
+  fillSimulationSelectors();show("published");
+  $("showSimulation")?.addEventListener("click",()=>show("simulation"));
+  $("showPublished")?.addEventListener("click",()=>show("published"));
+  $("runScheduleSimulation")?.addEventListener("click",generatePreview);
+  $("clearScheduleSimulation")?.addEventListener("click",()=>{simulatedShifts=null;simulatedMonth="";$("simulationResult").textContent="Simulação descartada."; $("simulationCalendarWrap").hidden=true; $("publishScheduleSimulation").disabled=true});
+  $("publishScheduleSimulation")?.addEventListener("click",publishPreview);
+ });
+})();
 </script>
 
 
