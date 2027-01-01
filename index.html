@@ -118,7 +118,7 @@ table{color:#eaf1f7}th{background:#142d43;color:#e4edf5}td,th{border-bottom:1px 
 .schedule-calendar-team .schedule-operator-name{font-size:9px}
 #operatorHome .schedule-operator-list{color:#e6edf5;margin-top:5px}
 #operatorHome .schedule-operator-name.is-profile-operator{color:#7db5ff!important;font-weight:900}
-.schedule-profile-name{color:#123f91!important;font-weight:900}
+.schedule-profile-name{color:#7db5ff!important;font-weight:900}
 /* Calendário principal: nomes em tópicos, um por linha, com destaque do perfil logado */
 #calendar .schedule-calendar-team{display:block!important;white-space:normal!important;padding:5px 6px!important;overflow:visible}
 #calendar .schedule-calendar-team .schedule-operator-list{display:block!important;list-style:disc!important;margin:2px 0 2px!important;padding-left:15px!important;text-align:left}
@@ -476,12 +476,11 @@ const isRecoveryLink = /type=recovery/.test(location.hash||"");
 const authStorage = {
   getItem:k=>{try{return localStorage.getItem(k)??sessionStorage.getItem(k)}catch(e){return null}},
   setItem:(k,v)=>{try{
-    // A escolha "Manter conectado" deve ser aplicada sempre, inclusive ao renovar
-    // tokens. Não manter uma sessão antiga presa ao sessionStorage após marcar a opção.
+    const jaNaSessao=sessionStorage.getItem(k)!==null&&localStorage.getItem(k)===null;
     const manter=document.getElementById("keepConnected")?.checked!==false;
-    if(manter){localStorage.setItem(k,v);sessionStorage.removeItem(k)}
+    if(manter&&!jaNaSessao){localStorage.setItem(k,v);sessionStorage.removeItem(k)}
     else{sessionStorage.setItem(k,v);localStorage.removeItem(k)}
-  }catch(e){try{sessionStorage.setItem(k,v)}catch(_){} }},
+  }catch(e){}},
   removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch(e){}}
 };
 // A sessão é persistida pelo Supabase apenas quando o usuário escolhe manter-se conectado.
@@ -1658,8 +1657,8 @@ function buildMenu(){
  [['adminHome','▦','Início'],['aprovacoes','✓','Aprovações'],['ausencias','◷','Ausências'],['mais','☰','Mais']].forEach(([id,i,n])=>{const b=document.createElement('button');b.type='button';b.className='tab';b.dataset.tab=id;b.dataset.new='1';b.innerHTML=`<span class="nav-ico">${i}</span><span>${n}</span>`;bar.appendChild(b)});
  bar.prepend(bar.querySelector('[data-tab="adminHome"]'));
  document.addEventListener('click',e=>{const t=e.target.closest('[data-new],[data-open]');if(t)openPanel(t.dataset.open||t.dataset.tab)});
- if($('absFilter'))$('\1').onchange=renderAbsences;
- if($('histFilter'))$('\1').onchange=showHistory;
+ $('absFilter').onchange=renderAbsences;
+ $('histFilter').onchange=showHistory;
  new MutationObserver(()=>{const n=[...$('aprovacoes').querySelectorAll('button')].filter(b=>/^\W*aprovar/i.test(b.textContent)).length,s=document.querySelector('.tab[data-tab="aprovacoes"] span:last-child'),t='Aprovações'+(n?` (${n})`:'');if(s.textContent!==t)s.textContent=t}).observe($('aprovacoes'),{childList:true,subtree:true});
  // Meu Plantão: um só botão para alterar o plantão
  const extra=$('extraCard'),swap=$('swapCard');
@@ -1724,8 +1723,8 @@ function setupRegister(){
   const list=$('absList').closest('.card'),d=document.createElement('details');d.innerHTML='<summary><b>Ausências e impedimentos</b></summary>';
   [...list.children].filter(e=>e.tagName!=='H2').forEach(e=>d.appendChild(e));list.textContent='';list.appendChild(d);
   const v=document.createElement('div');v.className='card';v.innerHTML='<details id="vacationListBox"><summary><b>Férias dos operadores</b></summary></details>';list.after(v);
-  if($('registerType'))$('\1').onchange=showRegisterFields;
-  if($('registerOp'))$('\1').onchange=showRegisterFields;
+  $('registerType').onchange=showRegisterFields;
+  $('registerOp').onchange=showRegisterFields;
   $('registerGo').onclick=submitRegister;
  }
  const r=$('registerOp'),keep=r.value;r.innerHTML=$('individualOperator').innerHTML;if(keep)r.value=keep;
@@ -2003,8 +2002,8 @@ function setupIfrPanel(){
 <p class="small">Importar histórico IFR: planilha Excel (.xls/.xlsx) no padrão do relatório PRF ou CSV.</p><input type="file" id="ifrFile" accept=".xls,.xlsx,.csv,.txt,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
 <button type="button" class="secondary" id="ifrUndo">Desfazer última importação</button>`;
   home.appendChild(d);$('ifrRef').value=iso(new Date());
-  if($('ifrRef'))$('\1').onchange=renderIfrPanel;d.ontoggle=renderIfrPanel;$('ifrBatch').onclick=registerIfrBatch;
-  if($('ifrFile'))$('\1').onchange=async e=>{if(e.target.files[0])try{await importIfrFile(e.target.files[0])}catch(err){alert(err.message||'Erro ao ler o arquivo IFR.')}e.target.value=''};
+  $('ifrRef').onchange=renderIfrPanel;d.ontoggle=renderIfrPanel;$('ifrBatch').onclick=registerIfrBatch;
+  $('ifrFile').onchange=async e=>{if(e.target.files[0])try{await importIfrFile(e.target.files[0])}catch(err){alert(err.message||'Erro ao ler o arquivo IFR.')}e.target.value=''};
   $('ifrUndo').onclick=()=>{const last=ifrList().map(r=>String(r.id).match(/^ifrimp\d+/)?.[0]).filter(Boolean).sort().pop();if(!last)return alert('Não há importação para desfazer.');
    if(!confirm('Apagar os IFRs da última importação?'))return;state.reminders=state.reminders.filter(r=>!String(r.id).startsWith(last+'-'));state.ifrReports=(state.ifrReports||[]).filter(r=>r.id!==last);save();renderIfrPanel()};
  }
@@ -2147,8 +2146,8 @@ function setupGft(){
   document.body.appendChild(modal);
   const n=new Date();$('gftMonth').value=iso(new Date(n.getFullYear(),n.getMonth()+1,1)).slice(0,7);
   $('gftClose').onclick=closeGft;modal.addEventListener('click',e=>{if(e.target===modal)closeGft()});
-  if($('gftMonth'))$('\1').onchange=renderGft;$('gftParse').onclick=parseGftPasted;$('gftSave').onclick=()=>{if(saveGft())closeGft()};
-  if($('gftFile'))$('\1').onchange=async e=>{try{if(e.target.files[0])await readGftFile(e.target.files[0])}catch(err){console.error(err);alert('Não consegui ler o arquivo. Você pode colar o conteúdo no campo de texto.')}e.target.value=''};
+  $('gftMonth').onchange=renderGft;$('gftParse').onclick=parseGftPasted;$('gftSave').onclick=()=>{if(saveGft())closeGft()};
+  $('gftFile').onchange=async e=>{try{if(e.target.files[0])await readGftFile(e.target.files[0])}catch(err){console.error(err);alert('Não consegui ler o arquivo. Você pode colar o conteúdo no campo de texto.')}e.target.value=''};
   $('gftGenerate').onclick=()=>{if(!saveGft())return;const [y,m]=$('gftMonth').value.split('-').map(Number);closeGft();generate('monthly',{year:y,month:m-1});};
  }
  renderGft();
@@ -2232,26 +2231,26 @@ function setup(){
  if($('cancelSupervisionWhatsapp'))$('cancelSupervisionWhatsapp').onclick=()=>{$('supervisionWhatsappRecipients').style.display='none';$('supervisionWhatsappLinks').innerHTML='';};
  if($('generateMonthlyReport'))$('generateMonthlyReport').onclick=()=>{$('reportType').value='monthly';generateSupervisionReport('monthly')};
  if($('generateAnnualReport'))$('generateAnnualReport').onclick=()=>{$('reportType').value='annual';generateSupervisionReport('annual')};
- if($('reportType'))if($('reportType'))$('\1').onchange=()=>generateSupervisionReport($('reportType').value);
- if($('reportMonth'))if($('reportMonth'))$('\1').onchange=()=>{if($('reportType').value==='monthly')generateSupervisionReport('monthly')};
- if($('reportYear'))if($('reportYear'))$('\1').onchange=()=>generateSupervisionReport($('reportType').value||'monthly');
+ if($('reportType'))$('reportType').onchange=()=>generateSupervisionReport($('reportType').value);
+ if($('reportMonth'))$('reportMonth').onchange=()=>{if($('reportType').value==='monthly')generateSupervisionReport('monthly')};
+ if($('reportYear'))$('reportYear').onchange=()=>generateSupervisionReport($('reportType').value||'monthly');
  if($('downloadReportCsv'))$('downloadReportCsv').onclick=exportSupervisionCsv;
  if($('downloadReportPdf'))$('downloadReportPdf').onclick=exportSupervisionPdf;
  if($('sendReportWhatsapp'))$('sendReportWhatsapp').onclick=sendSupervisionWhatsapp;
  initSupervisionReports();
 
  if($('refreshSupervisor'))$('refreshSupervisor').onclick=renderSupervisor;
- if($('supervisorYear'))if($('supervisorYear'))$('\1').onchange=renderSupervisor;
- if($('supervisorMonth'))if($('supervisorMonth'))$('\1').onchange=renderSupervisor;
+ if($('supervisorYear'))$('supervisorYear').onchange=renderSupervisor;
+ if($('supervisorMonth'))$('supervisorMonth').onchange=renderSupervisor;
  if($('exportSupervisor'))$('exportSupervisor').onclick=()=>download(new Blob(["\\ufeff"+($('supervisorReport')?.value||'')],{type:'text/csv;charset=utf-8'}),'relatorio_supervisao_prf.csv');
- $('personalPrev').onclick=()=>{personalCalendarDate.setMonth(personalCalendarDate.getMonth()-1);rememberPersonalCalendarDate();if($('quotaMonth')){$('quotaMonth').value=personalCalendarDate.getMonth();$('quotaYear').value=personalCalendarDate.getFullYear()}renderPersonalCalendar();renderMonthlyQuota()};$('personalNext').onclick=()=>{personalCalendarDate.setMonth(personalCalendarDate.getMonth()+1);rememberPersonalCalendarDate();if($('quotaMonth')){$('quotaMonth').value=personalCalendarDate.getMonth();$('quotaYear').value=personalCalendarDate.getFullYear()}renderPersonalCalendar();renderMonthlyQuota()};$('personalToday').onclick=()=>{let today=new Date();personalCalendarDate=new Date(today.getFullYear(),today.getMonth(),1);rememberPersonalCalendarDate();if($('quotaMonth')){$('quotaMonth').value=personalCalendarDate.getMonth();$('quotaYear').value=personalCalendarDate.getFullYear()}renderPersonalCalendar();renderMonthlyQuota()};$('personalCalendarMode').onclick=()=>{personalCalendarMode=personalCalendarMode==='calendar'?'agenda':'calendar';renderPersonalCalendar()};$('personalEventClose').onclick=closePersonalEvent;$('personalEventCancel').onclick=()=>{if($('personalEventForm').style.display!=='none'){ $('personalEventForm').style.display='none';$('personalQuickActions').style.display='block';$('personalEventHeading').textContent='Resumo do dia';}else closePersonalEvent();};$('personalEventSave').onclick=savePersonalEvent;if($('personalEventType'))$('\1').onchange=()=>{$('personalEventFields').style.display=['available','preferred','unavailable'].includes($('personalEventType').value)?'none':'block';$('personalIfrFields').style.display=$('personalEventType').value==='ifr'?'block':'none';if(['available','preferred','unavailable'].includes($('personalEventType').value))$('personalEventTitle').value=''};
- if($('adminOperatorFilter'))$('\1').onchange=renderAdminCalendar;if($('adminMonth'))$('\1').onchange=renderAdminCalendar;if($('adminYear'))$('\1').onchange=renderAdminCalendar;
+ $('personalPrev').onclick=()=>{personalCalendarDate.setMonth(personalCalendarDate.getMonth()-1);rememberPersonalCalendarDate();if($('quotaMonth')){$('quotaMonth').value=personalCalendarDate.getMonth();$('quotaYear').value=personalCalendarDate.getFullYear()}renderPersonalCalendar();renderMonthlyQuota()};$('personalNext').onclick=()=>{personalCalendarDate.setMonth(personalCalendarDate.getMonth()+1);rememberPersonalCalendarDate();if($('quotaMonth')){$('quotaMonth').value=personalCalendarDate.getMonth();$('quotaYear').value=personalCalendarDate.getFullYear()}renderPersonalCalendar();renderMonthlyQuota()};$('personalToday').onclick=()=>{let today=new Date();personalCalendarDate=new Date(today.getFullYear(),today.getMonth(),1);rememberPersonalCalendarDate();if($('quotaMonth')){$('quotaMonth').value=personalCalendarDate.getMonth();$('quotaYear').value=personalCalendarDate.getFullYear()}renderPersonalCalendar();renderMonthlyQuota()};$('personalCalendarMode').onclick=()=>{personalCalendarMode=personalCalendarMode==='calendar'?'agenda':'calendar';renderPersonalCalendar()};$('personalEventClose').onclick=closePersonalEvent;$('personalEventCancel').onclick=()=>{if($('personalEventForm').style.display!=='none'){ $('personalEventForm').style.display='none';$('personalQuickActions').style.display='block';$('personalEventHeading').textContent='Resumo do dia';}else closePersonalEvent();};$('personalEventSave').onclick=savePersonalEvent;$('personalEventType').onchange=()=>{$('personalEventFields').style.display=['available','preferred','unavailable'].includes($('personalEventType').value)?'none':'block';$('personalIfrFields').style.display=$('personalEventType').value==='ifr'?'block':'none';if(['available','preferred','unavailable'].includes($('personalEventType').value))$('personalEventTitle').value=''};
+ $('adminOperatorFilter').onchange=renderAdminCalendar;$('adminMonth').onchange=renderAdminCalendar;$('adminYear').onchange=renderAdminCalendar;
  // A navegação já foi registrada no início de setup().
-if($("availOperator"))$("availOperator").onchange=renderAvailability;if($("availMonth"))$("availMonth").onchange=renderAvailability;if($("availYear"))$("availYear").onchange=renderAvailability;if($("individualOperator"))$("individualOperator").onchange=()=>{renderIndividual();renderPersonalCalendar();renderMonthlyQuota()};
- if($("quotaMonth")){const now=new Date();$("quotaMonth").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2020,i,1).toLocaleDateString("pt-BR",{month:"long"})}</option>`).join("");$("quotaYear").innerHTML=Array.from({length:7},(_,i)=>`<option value="${now.getFullYear()-2+i}">${now.getFullYear()-2+i}</option>`).join("");$("quotaMonth").value=personalCalendarDate.getMonth();$("quotaYear").value=personalCalendarDate.getFullYear();if($("quotaMonth"))$("quotaMonth").onchange=renderMonthlyQuota;if($("quotaYear"))$("quotaYear").onchange=renderMonthlyQuota;$("quotaSave").onclick=saveMonthlyQuota;$("quotaAuto").onclick=resetMonthlyQuota;} $("clearAvailability").onclick=()=>{let id=$("availOperator").value,y=Number($("availYear").value),m=Number($("availMonth").value);if(!id)return;Object.keys(state.availability[id]||{}).forEach(d=>{let dt=date(d);if(dt.getFullYear()===y&&dt.getMonth()===m)delete state.availability[id][d]});saveAvailabilityOnly();renderAvailability()};
+$("availOperator").onchange=renderAvailability;$("availMonth").onchange=renderAvailability;$("availYear").onchange=renderAvailability;$("individualOperator").onchange=()=>{renderIndividual();renderPersonalCalendar();renderMonthlyQuota()};
+ if($("quotaMonth")){const now=new Date();$("quotaMonth").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2020,i,1).toLocaleDateString("pt-BR",{month:"long"})}</option>`).join("");$("quotaYear").innerHTML=Array.from({length:7},(_,i)=>`<option value="${now.getFullYear()-2+i}">${now.getFullYear()-2+i}</option>`).join("");$("quotaMonth").value=personalCalendarDate.getMonth();$("quotaYear").value=personalCalendarDate.getFullYear();$("quotaMonth").onchange=renderMonthlyQuota;$("quotaYear").onchange=renderMonthlyQuota;$("quotaSave").onclick=saveMonthlyQuota;$("quotaAuto").onclick=resetMonthlyQuota;} $("clearAvailability").onclick=()=>{let id=$("availOperator").value,y=Number($("availYear").value),m=Number($("availMonth").value);if(!id)return;Object.keys(state.availability[id]||{}).forEach(d=>{let dt=date(d);if(dt.getFullYear()===y&&dt.getMonth()===m)delete state.availability[id][d]});saveAvailabilityOnly();renderAvailability()};
 $('addMission').onclick=async()=>{let op=$('individualOperator').value,title=$('missionTitle').value.trim(),start=$('missionStart').value,end=$('missionEnd').value,description=$('missionDescription').value.trim();if(!op||!title||!start||!end||start>end)return alert('Informe o nome da missão e um período válido.');const clear=()=>{$('missionTitle').value='';$('missionDescription').value='';$('missionStart').value='';$('missionEnd').value='';};if(hasAccessRole('admin')){adminRegister('mission',op,{title,description,start,end});clear();alert('Missão cadastrada. O operador ficará indisponível em todo o período.');return;}if(!authUser)return alert('Entre na sua conta para solicitar uma missão.');if(String(authProfile?.operador_id||'')!==String(op))return alert('Solicitações devem ser feitas no perfil do próprio operador.');const {error}=await supabaseClient.rpc('solicitacoes_criar',{p_tipo:'missao',p_data_inicio:start,p_data_fim:end,p_observacoes:'Pedido de missão: '+title,p_detalhes:{title,description}});if(error)return alert('Não foi possível enviar a missão: '+error.message);clear();alert('Pedido de missão enviado para aprovação.');};
 $('addReminder').onclick=()=>{let op=$('individualOperator').value,title=$('reminderTitle').value.trim(),dateValue=$('reminderDate').value,time=$('reminderTime').value||'09:00';if(!op||!title||!dateValue)return alert('Informe o título e a data do lembrete.');state.reminders=state.reminders||[];let id='rd'+Date.now();state.reminders.push({id,op,category:$('reminderCategory').value,title,date:dateValue,time,description:$('reminderDescription').value.trim()});$('reminderTitle').value='';$('reminderDescription').value='';$('reminderDate').value='';persistPersonal();if('Notification' in window&&Notification.permission==='default')alert('Lembrete salvo. Ative as notificações do navegador para receber o aviso 1 dia antes.');};
-$('ifr6').onclick=()=>{document.querySelectorAll('.ifr-choice button').forEach(b=>b.classList.remove('selected'));$('ifr6').classList.add('selected');updateIfrPreview()};$('ifr12').onclick=()=>{document.querySelectorAll('.ifr-choice button').forEach(b=>b.classList.remove('selected'));$('ifr12').classList.add('selected');updateIfrPreview()};if($('ifrDate'))$('\1').onchange=updateIfrPreview;if($('ifrTime'))$('\1').onchange=updateIfrPreview;$('addIfr').onclick=registerIfr;
+$('ifr6').onclick=()=>{document.querySelectorAll('.ifr-choice button').forEach(b=>b.classList.remove('selected'));$('ifr6').classList.add('selected');updateIfrPreview()};$('ifr12').onclick=()=>{document.querySelectorAll('.ifr-choice button').forEach(b=>b.classList.remove('selected'));$('ifr12').classList.add('selected');updateIfrPreview()};$('ifrDate').onchange=updateIfrPreview;$('ifrTime').onchange=updateIfrPreview;$('addIfr').onclick=registerIfr;
 $("showAddOperator").onclick=()=>{const form=$("newOperatorForm"),opening=form.style.display==="none";form.style.display=opening?"block":"none";if(opening)setTimeout(()=>$ ("newName").focus(),0)};
 $("cancelAddOperator").onclick=()=>{$("newOperatorForm").style.display="none";["newName","newMatricula","newEmail","newCpf","newPhone","newBirthDate"].forEach(id=>$(id).value="")};
 $("addOperator").onclick=()=>{let n=$("newName").value.trim();if(!n)return alert("Informe o nome completo.");let email=$("newEmail").value.trim();if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return alert("Confira o formato do e-mail.");let phones=[...new Set($("newPhone").value.split(/[;,\n]+/).map(x=>x.replace(/\D/g,"")).filter(Boolean))];let birthDate=$("newBirthDate").value;if(birthDate&&birthDate>iso(new Date()))return alert("A data de nascimento não pode ser futura.");audit("cadastro","Operador cadastrado",{nome:n});state.ops.push({id:"op"+Date.now(),name:n,matricula:$("newMatricula").value.trim(),email,cpf:$("newCpf").value.trim(),phones,phone:phones[0]||"",birthDate});["newName","newMatricula","newEmail","newCpf","newPhone","newBirthDate"].forEach(id=>$(id).value="");$("newOperatorForm").style.display="none";save()};
@@ -2268,12 +2267,12 @@ function adminVacationRanges(){return [...$("adminVacationParcels").querySelecto
 $("adminAddVacationParcel").onclick=addAdminVacationParcel;wireAdminVacationRow($("adminVacationParcels").querySelector(".vacation-parcel"));
 $("addVacation").onclick=()=>{const op=$("vacOperator").value,ranges=adminVacationRanges();if(!op||!ranges.length||ranges.some(r=>!r.start||!r.end||!Number.isInteger(r.days)||r.days<1||r.days>120||r.end!==calcVacationEnd(r.start,r.days)))return alert("Informe o operador, a data inicial e uma quantidade inteira de dias (1 a 120). Confira o fim calculado de cada parcela.");for(let i=0;i<ranges.length;i++){const r=ranges[i];if(ranges.some((x,j)=>j!==i&&x.start<=r.end&&x.end>=r.start))return alert("Existem parcelas com datas sobrepostas.");if((state.vacations||[]).some(v=>v.op===op&&v.start<=r.end&&v.end>=r.start))return alert("Uma das parcelas se sobrepõe a férias já cadastradas.")}const clash=ranges.map(r=>vacationClash(op,r.start,r.end)).find(Boolean);if(clash)return alert(clash);ranges.forEach(r=>{audit("ausencia","Férias cadastradas",{operador:op,periodo:fmt(r.start)+" a "+fmt(r.end),dias:r.days});state.vacations.push({op,start:r.start,end:r.end})});save();const affected=[];ranges.forEach(r=>{for(let d=new Date(r.start+"T12:00:00"),last=new Date(r.end+"T12:00:00");d<=last;d.setDate(d.getDate()+1))affected.push(iso(d))});$("adminVacationParcels").innerHTML=`<div class="vacation-parcel grid" data-parcel="0"><div><label>Início da parcela 1</label><input type="date" class="admin-vac-start"></div><div><label>Quantidade de dias</label><input type="number" class="admin-vac-days" min="1" max="120" value="30"></div><div><label>Fim calculado</label><input type="date" class="admin-vac-end" readonly></div></div>`;wireAdminVacationRow($("adminVacationParcels").querySelector(".vacation-parcel"));renderVacList()};
 $("generate").onclick=()=>{if(confirm('Gerar a escala do ano inteiro?'))generate('annual')};
-$("generateMonth").onclick=()=>generate('monthly',{year:Number($('monthlyGenerateYear').value),month:Number($('monthlyGenerateMonth').value)});if($("bankMonthSelect"))$("bankMonthSelect").onchange=renderBank;if($("bankYearSelect"))$("bankYearSelect").onchange=renderBank;$("saveConfig").onclick=()=>{state.config.year=Number($("baseYear").value);state.config.start=$("defaultStart").value;state.config.hours=Number($("shiftHours").value);state.config.credit=Number($("shiftCredit").value);audit("escala","Parâmetros da escala alterados",{inicio:state.config.start,horas:state.config.hours});viewYear=new Date().getFullYear();viewMonth=new Date().getMonth();save();alert("Parâmetros salvos.")};
+$("generateMonth").onclick=()=>generate('monthly',{year:Number($('monthlyGenerateYear').value),month:Number($('monthlyGenerateMonth').value)});$("bankMonthSelect").onchange=renderBank;$("bankYearSelect").onchange=renderBank;$("saveConfig").onclick=()=>{state.config.year=Number($("baseYear").value);state.config.start=$("defaultStart").value;state.config.hours=Number($("shiftHours").value);state.config.credit=Number($("shiftCredit").value);audit("escala","Parâmetros da escala alterados",{inicio:state.config.start,horas:state.config.hours});viewYear=new Date().getFullYear();viewMonth=new Date().getMonth();save();alert("Parâmetros salvos.")};
 $("monthSelect").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2020,i,1).toLocaleDateString("pt-BR",{month:"long"})}</option>`).join("");
-$("yearSelect").innerHTML=Array.from({length:15},(_,i)=>`<option>${new Date().getFullYear()-2+i}</option>`).join("");if($("monthSelect"))$("monthSelect").onchange=()=>{viewMonth=Number($("monthSelect").value);renderCalendar()};if($("yearSelect"))$("yearSelect").onchange=()=>{viewYear=Number($("yearSelect").value);renderCalendar()};
+$("yearSelect").innerHTML=Array.from({length:15},(_,i)=>`<option>${new Date().getFullYear()-2+i}</option>`).join("");$("monthSelect").onchange=()=>{viewMonth=Number($("monthSelect").value);renderCalendar()};$("yearSelect").onchange=()=>{viewYear=Number($("yearSelect").value);renderCalendar()};
 $("prevMonth").onclick=()=>{viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--}renderCalendar()};$("nextMonth").onclick=()=>{viewMonth++;if(viewMonth>11){viewMonth=0;viewYear++}renderCalendar()};
 $("export").onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});download(blob,"backup_escala_prf.json")};
-$("downloadSchedule").onclick=()=>{$("downloadScheduleMonth").value=String(viewMonth);$("downloadScheduleYear").value=String(viewYear);$("scheduleDownloadModal").style.display="flex"};$("downloadMonthlySchedule").onclick=()=>downloadScheduleCsv("monthly",Number($("downloadScheduleYear").value),Number($("downloadScheduleMonth").value));$("downloadAnnualSchedule").onclick=()=>downloadScheduleCsv("annual",Number($("downloadScheduleYear").value),Number($("downloadScheduleMonth").value));$("closeScheduleDownload").onclick=()=>$("scheduleDownloadModal").style.display="none";$("scheduleDownloadModal").onclick=e=>{if(e.target.id==="scheduleDownloadModal")e.currentTarget.style.display="none"};$("uploadSchedule").onclick=()=>$ ("scheduleFile").click();if($("scheduleFile"))$("scheduleFile").onchange=handleScheduleUpload;
+$("downloadSchedule").onclick=()=>{$("downloadScheduleMonth").value=String(viewMonth);$("downloadScheduleYear").value=String(viewYear);$("scheduleDownloadModal").style.display="flex"};$("downloadMonthlySchedule").onclick=()=>downloadScheduleCsv("monthly",Number($("downloadScheduleYear").value),Number($("downloadScheduleMonth").value));$("downloadAnnualSchedule").onclick=()=>downloadScheduleCsv("annual",Number($("downloadScheduleYear").value),Number($("downloadScheduleMonth").value));$("closeScheduleDownload").onclick=()=>$("scheduleDownloadModal").style.display="none";$("scheduleDownloadModal").onclick=e=>{if(e.target.id==="scheduleDownloadModal")e.currentTarget.style.display="none"};$("uploadSchedule").onclick=()=>$ ("scheduleFile").click();$("scheduleFile").onchange=handleScheduleUpload;
 
 }
 
@@ -3541,7 +3540,7 @@ html[data-tema="escuro"] .pill.info{color:#8fc0f5;border-color:#5b8fcb}
 #personalMonthGrid .personal-shift-assignment{display:block;white-space:normal;line-height:1.15;padding:3px 4px;margin-top:3px;border-radius:5px;font-size:9px;text-align:left}
 #personalMonthGrid .personal-shift-assignment .schedule-operator-list{display:block;list-style:disc;margin:2px 0 0;padding-left:14px;gap:1px}
 #personalMonthGrid .personal-shift-assignment .schedule-operator-name{font-size:9px;line-height:1.15;overflow-wrap:anywhere}
-#personalMonthGrid .personal-shift-assignment .schedule-operator-name.is-profile-operator{color:#123f91!important;font-weight:900!important;text-decoration:underline;text-underline-offset:2px}
+#personalMonthGrid .personal-shift-assignment .schedule-operator-name.is-profile-operator{color:#087b43!important;font-weight:900!important;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:650px){#personalMonthGrid .personal-shift-assignment{font-size:8px;padding:2px}#personalMonthGrid .personal-shift-assignment .schedule-operator-name{font-size:8px}}
 </style>
 
@@ -3648,13 +3647,4 @@ header #syncStatus { color:#e8f3ff !important; }
 .admin-shortcuts button:focus-visible { outline:3px solid #ffd43b !important; outline-offset:3px; }
 .admin-note, .admin-note b, .admin-note span { color:#172b40 !important; }
 [data-tema="escuro"] .admin-note, [data-tema="escuro"] .admin-note b, [data-tema="escuro"] .admin-note span { color:#172b40 !important; }
-</style>
-
-<style id="profile-operator-blue-contrast-fix">
-#personalMonthGrid .personal-shift-assignment .schedule-operator-name.is-profile-operator,
-#operatorHome .schedule-operator-name.is-profile-operator,
-.personal-dashboard .schedule-operator-name.is-profile-operator,
-.personal-dashboard .schedule-profile-name,
-#calendar .schedule-calendar-team .schedule-operator-name.is-profile-operator,
-#adminCalendar .schedule-calendar-team .schedule-operator-name.is-profile-operator { color:#123f91 !important; font-weight:900 !important; text-decoration:underline; text-decoration-color:#123f91 !important; text-underline-offset:2px; }
 </style>
